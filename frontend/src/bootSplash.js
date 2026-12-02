@@ -54,6 +54,8 @@ export function initBootSplash() {
   }
 
   document.documentElement.classList.add("vmeste-boot-splash-active");
+  el.hidden = false;
+  el.removeAttribute("hidden");
 
   const started = performance.now();
   const reduced = prefersReducedMotion();

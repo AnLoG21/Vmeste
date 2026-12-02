@@ -8,6 +8,27 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Вместе" />
+    <script>
+      /* Hide SEO shell + boot splash before first paint (keep HTML for crawlers / native). */
+      document.documentElement.classList.add("vmeste-client");
+    </script>
+    <style>
+      /* Default: never paint splash/SEO shell in real browsers; opt-in only for native/PWA. */
+      #vmeste-boot-splash {
+        display: none !important;
+      }
+      html.vmeste-client #root > .static-home {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        position: absolute !important;
+        pointer-events: none !important;
+      }
+      html.vmeste-boot-splash-active #vmeste-boot-splash {
+        display: grid !important;
+      }
+    </style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -248,12 +269,11 @@
         color: #9a4000;
       }
 
-      /* Native boot splash — pin flies into «Вместе» */
+      /* Native boot splash — pin flies into «Вместе» (shown only with html.vmeste-boot-splash-active) */
       #vmeste-boot-splash {
         position: fixed;
         inset: 0;
         z-index: 99999;
-        display: grid;
         place-items: center;
         background:
           radial-gradient(110% 70% at 50% 32%, #ffe0c2 0%, transparent 58%),
@@ -390,7 +410,7 @@
     </style>
   </head>
   <body>
-    <div id="vmeste-boot-splash" aria-hidden="true">
+    <div id="vmeste-boot-splash" hidden aria-hidden="true">
       <div class="vmeste-boot-splash__inner">
         <div class="vmeste-boot-splash__lockup" role="img" aria-label="Вместе">
           <span class="vmeste-boot-splash__letter vmeste-boot-splash__letter--left">В</span>
@@ -410,6 +430,7 @@
     </div>
     <script>
       (function () {
+        /* Splash stays hidden via CSS until bootSplash.js opts in for native/PWA. */
         try {
           var native =
             window.Capacitor &&
@@ -581,6 +602,9 @@
           <a href="https://twelve.tools" rel="noopener noreferrer">Featured on twelve.tools</a>
           <a href="https://zapustilis.ru/p/vmeste" rel="noopener noreferrer">
             <img src="https://zapustilis.ru/badge.svg" alt="Мы в «Запустились»" width="194" height="64" loading="lazy" decoding="async" />
+          </a>
+          <a href="https://www.verifiedtools.info/tools/vmeste" target="_blank" rel="noopener noreferrer">
+            <img src="https://www.verifiedtools.info/badge.svg" alt="Vmeste on Verified Tools — AI & SaaS tools directory" width="200" height="54" loading="lazy" decoding="async" />
           </a>
         </p>
       </main>

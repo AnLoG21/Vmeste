@@ -44,6 +44,7 @@ export function useAuthOnboarding({
   setRefreshToken,
   setMe,
   setCurrentView,
+  leavePublicHome,
   mapRef,
   placemarkRef,
   setDetectedCity,
@@ -157,6 +158,7 @@ export function useAuthOnboarding({
     localStorage.setItem("vmeste_refresh", data.refresh);
     localStorage.setItem("vmeste_demo", "1");
     setShowAuthModal(false);
+    leavePublicHome?.();
     setCurrentView(
       sphere === "cafe_restaurant"
         ? "cafe"
@@ -397,6 +399,7 @@ export function useAuthOnboarding({
     setStatus("");
     setAuthStatus("");
     onboardingPrefillIdRef.current = null;
+    leavePublicHome?.();
     if (data.role === "provider" && data.provider_sphere === "cafe_restaurant") setCurrentView("cafe_orders");
     else if (
       data.role === "staff" &&

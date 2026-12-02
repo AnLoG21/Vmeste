@@ -203,6 +203,16 @@ function consumeOAuthCallback() {
 
 const oauthBoot = consumeOAuthCallback();
 
+function isWebMarketingHomePath() {
+  try {
+    if (Capacitor.isNativePlatform()) return false;
+  } catch {
+    /* ignore */
+  }
+  const path = (window.location.pathname || "/").replace(/\/+$/, "") || "/";
+  return path === "/";
+}
+
 export default function App() {
   const [authMode, setAuthMode] = useState("login");
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -215,9 +225,23 @@ export default function App() {
   const [quickStartBusy, setQuickStartBusy] = useState(false);
   const platformTourOfferedRef = useRef(false);
   const [currentView, setCurrentViewState] = useState(() => viewFromPath(window.location.pathname) || "bookings");
+  /** Web `/` stays a public landing even if tokens exist (no silent jump into cabinet). */
+  const [forcePublicHome, setForcePublicHome] = useState(() => {
+    // Fresh OAuth redirect intentionally continues into the cabinet.
+    if (oauthBoot.access && oauthBoot.refresh) return false;
+    return isWebMarketingHomePath();
+  });
+  const forcePublicHomeRef = useRef(forcePublicHome);
+  forcePublicHomeRef.current = forcePublicHome;
   const setCurrentView = useCallback((view) => {
+    // Ignore cabinet redirects while marketing home is forced (session may still exist).
+    if (forcePublicHomeRef.current) return;
     setCurrentViewState(view);
     navigateView(view);
+  }, []);
+  const leavePublicHome = useCallback(() => {
+    forcePublicHomeRef.current = false;
+    setForcePublicHome(false);
   }, []);
   const [cafeWorkspaceTab, setCafeWorkspaceTab] = useState("floor");
   const [marketplaceInitialTab, setMarketplaceInitialTab] = useState(null);
@@ -757,6 +781,7 @@ export default function App() {
 
   useEffect(() => {
     if (!accessToken || !me?.id) return;
+    if (forcePublicHomeRef.current) return;
     if (platformTourOfferedRef.current) return;
     if (me.role !== "provider" && me.role !== "staff") return;
     if (needsOnboarding || needsCredentialsSetup || me.profile_complete === false) return;
@@ -782,7 +807,7 @@ export default function App() {
     platformTourOfferedRef.current = true;
     setPlatformTourStep(0);
     setPlatformTourPhase("welcome");
-  }, [accessToken, me, needsOnboarding, needsCredentialsSetup]);
+  }, [accessToken, me, needsOnboarding, needsCredentialsSetup, forcePublicHome]);
 
   useEffect(() => {
     if (!me?.id) {
@@ -915,7 +940,7 @@ export default function App() {
   }, [me?.role, me?.provider_sphere, currentView, setCurrentView]);
 
   useEffect(() => {
-    if (!accessToken) {
+    if (!accessToken || forcePublicHome) {
       setPageMeta({
         title: "Вместе (vsevmeste) — онлайн-запись клиентов и автоматизация бизнеса",
         description:
@@ -925,7 +950,7 @@ export default function App() {
       return;
     }
     setNoIndexAppMeta();
-  }, [accessToken, currentView]);
+  }, [accessToken, currentView, forcePublicHome]);
 
   useEffect(() => {
     if (!accessToken) {
@@ -965,6 +990,13 @@ export default function App() {
 
   useEffect(() => {
     function onPop() {
+      if (isWebMarketingHomePath()) {
+        forcePublicHomeRef.current = true;
+        setForcePublicHome(true);
+        return;
+      }
+      forcePublicHomeRef.current = false;
+      setForcePublicHome(false);
       const v = viewFromPath(window.location.pathname);
       if (v) setCurrentViewState(v);
     }
@@ -1193,13 +1225,14 @@ export default function App() {
 
   useEffect(() => {
     if (!accessToken || !me || me.role !== "client") return;
+    if (forcePublicHomeRef.current) return;
     if (!clientMeBootstrappedRef.current) {
       clientMeBootstrappedRef.current = true;
       const fromPath = viewFromPath(window.location.pathname);
       if (fromPath && fromPath !== "bookings") return;
       setCurrentView("client_map");
     }
-  }, [accessToken, me?.id, me?.role]);
+  }, [accessToken, me?.id, me?.role, setCurrentView]);
 
   useEffect(() => {
     if (!accessToken || (me?.role !== "client" && me?.role !== "provider")) return;
@@ -2138,6 +2171,7 @@ export default function App() {
 
   function applyAuthTokens(data) {
     if (!data?.access || !data?.refresh) return false;
+    leavePublicHome();
     setAccessToken(data.access);
     setRefreshToken(data.refresh);
     localStorage.setItem("vmeste_access", data.access);
@@ -2145,6 +2179,15 @@ export default function App() {
     setAuthStatus("Вход выполнен.");
     setShowAuthModal(false);
     return true;
+  }
+
+  function enterCabinetFromLanding() {
+    leavePublicHome();
+    if (me?.role === "client") setCurrentView("client_map");
+    else if (me?.provider_sphere === "marketplaces") setCurrentView("marketplaces");
+    else if (me?.provider_sphere === "cafe_restaurant") setCurrentView("cafe_orders");
+    else if (me?.provider_sphere === "shops") setCurrentView("shop");
+    else setCurrentView("bookings");
   }
 
   const {
@@ -2191,6 +2234,7 @@ export default function App() {
     setRefreshToken,
     setMe,
     setCurrentView,
+    leavePublicHome,
     mapRef,
     placemarkRef,
     setDetectedCity,
@@ -2307,6 +2351,19 @@ export default function App() {
       if (meRes.ok) {
         const meData = await meRes.json();
         setMe(meData);
+        leavePublicHome();
+        const nextView =
+          meData.role === "client"
+            ? "client_map"
+            : meData.provider_sphere === "marketplaces"
+              ? "marketplaces"
+              : meData.provider_sphere === "cafe_restaurant"
+                ? "cafe_orders"
+                : meData.provider_sphere === "shops"
+                  ? "shop"
+                  : "bookings";
+        setCurrentViewState(nextView);
+        navigateView(nextView);
       }
     } catch {
       /* loadMe effect will retry */
@@ -2322,7 +2379,12 @@ export default function App() {
     setRefreshToken("");
     setMe(null);
     clientMeBootstrappedRef.current = false;
-    setCurrentView("bookings");
+    setCurrentViewState("bookings");
+    forcePublicHomeRef.current = true;
+    setForcePublicHome(true);
+    if (typeof window !== "undefined") {
+      window.history.replaceState({}, document.title, "/");
+    }
     setAuthStatus("Вы вышли.");
     resetPushRegistration();
     clearBookingWidget();
@@ -3043,15 +3105,18 @@ export default function App() {
     currentView === "vmenu" || currentView === "vmagazine" ? vmenuChatsHostEl : mainChatsHostEl;
   const centeredWorkspace = accessToken && ["profile", "organization", "staff", "settings", "subscriptions", "cafe", "cafe_orders", "cafe_my_orders", "loyalty", "activity", "inspections", "marketplaces", "shop", "service_apps", "vmenu", "vmagazine", "vkvartire", "vefire", "vsayte", "vmagnitol", "barrier"].includes(currentView);
   const profileWide = accessToken && ["profile", "subscriptions"].includes(currentView);
+  const showPublicLanding = forcePublicHome || !accessToken;
+  const inCabinet = Boolean(accessToken) && !showPublicLanding;
+  const chromeAccessToken = showPublicLanding ? "" : accessToken;
 
   return (
     <div
-      className={`page${accessToken ? " page-logged" : " page--guest"}`}
-      data-cabinet-view={accessToken ? currentView : undefined}
+      className={`page${chromeAccessToken ? " page-logged" : " page--guest"}`}
+      data-cabinet-view={chromeAccessToken ? currentView : undefined}
     >
-      <CabinetErrorBoundary resetKey={accessToken ? `${me?.id || 0}:${currentView}` : "guest"}>
+      <CabinetErrorBoundary resetKey={chromeAccessToken ? `${me?.id || 0}:${currentView}` : "guest"}>
       <CabinetChrome
-        accessToken={accessToken}
+        accessToken={chromeAccessToken}
         me={me}
         currentView={currentView}
         setCurrentView={setCurrentView}
@@ -3082,6 +3147,8 @@ export default function App() {
         canManageOrgSettings={canManageOrgSettings}
         exitDemoSession={exitDemoSession}
         openAuth={openAuth}
+        sessionResume={Boolean(accessToken && showPublicLanding)}
+        onOpenCabinet={enterCabinetFromLanding}
         intervalToast={intervalToast}
         onMicroserviceBack={() => {
           if (currentView === "vmagazine" && typeof vmagazineBackRef.current === "function") {
@@ -3090,8 +3157,9 @@ export default function App() {
           return false;
         }}
       >
-      <main className={`grid${centeredWorkspace ? " grid-centered-workspace" : ""}${profileWide ? " grid-profile-wide" : ""}`}>
-        {accessToken &&
+      <main className={`grid${centeredWorkspace && !showPublicLanding ? " grid-centered-workspace" : ""}${profileWide && !showPublicLanding ? " grid-profile-wide" : ""}`}>
+        {!showPublicLanding &&
+        accessToken &&
         (me?.role === "provider" || me?.role === "staff") &&
         !me?.is_demo &&
         me?.platform_tour_completed &&
@@ -3115,11 +3183,13 @@ export default function App() {
             onDismiss={dismissSetupChecklist}
           />
         ) : null}
-        {!accessToken && (
+        {showPublicLanding && (
           <LandingPage
             onLogin={() => openAuth("login")}
             onRegister={() => openAuth("register")}
             onStartDemo={startDemo}
+            sessionActive={Boolean(accessToken)}
+            onOpenCabinet={enterCabinetFromLanding}
           />
         )}
 
@@ -3173,7 +3243,7 @@ export default function App() {
           document.body,
         )}
 
-        {accessToken && currentView === "profile" && (
+        {inCabinet && currentView === "profile" && (
           <ProfileCabinetPanel
             chatActivity={chatActivity}
             fullName={fullName}
@@ -3203,7 +3273,7 @@ export default function App() {
           />
         )}
 
-        {accessToken && me?.role !== "client" && currentView === "subscriptions" && (
+        {inCabinet && me?.role !== "client" && currentView === "subscriptions" && (
           <SubscriptionsPage
             apiUrl={API_URL}
             authFetch={authFetch}
@@ -3211,7 +3281,7 @@ export default function App() {
           />
         )}
 
-        {accessToken && (me?.role === "provider" || me?.role === "staff") && currentView === "analytics" && (
+        {inCabinet && (me?.role === "provider" || me?.role === "staff") && currentView === "analytics" && (
           <AnalyticsPage
             apiUrl={API_URL}
             authFetch={authFetch}
@@ -3219,9 +3289,9 @@ export default function App() {
           />
         )}
 
-        {accessToken && currentView === "settings" && renderGeneralSettings()}
-        {accessToken && currentView === "organization" && canManageOrgSettings && renderOrganizationSettings()}
-        {accessToken && currentView === "cafe" && isCafeOrgUser && (cafeAccessPerms.cafe_menu || cafeAccessPerms.cafe_settings || cafeAccessPerms.cafe_seating) && (
+        {inCabinet && currentView === "settings" && renderGeneralSettings()}
+        {inCabinet && currentView === "organization" && canManageOrgSettings && renderOrganizationSettings()}
+        {inCabinet && currentView === "cafe" && isCafeOrgUser && (cafeAccessPerms.cafe_menu || cafeAccessPerms.cafe_settings || cafeAccessPerms.cafe_seating) && (
           <CafeProviderWorkspace
             authFetch={authFetch}
             API_URL={API_URL}
@@ -3230,7 +3300,7 @@ export default function App() {
             accessPerms={cafeAccessPerms}
           />
         )}
-        {accessToken &&
+        {inCabinet &&
           currentView === "cafe_orders" &&
           isCafeOrgUser &&
           (cafeAccessPerms.cafe_orders ||
@@ -3245,7 +3315,7 @@ export default function App() {
             providerId={me?.role === "provider" ? me.id : me?.employer_id}
           />
         )}
-        {accessToken && currentView === "service_apps" && (
+        {inCabinet && currentView === "service_apps" && (
           <ServicesHub
             me={me}
             authFetch={authFetch}
@@ -3258,7 +3328,7 @@ export default function App() {
             onOpenBarrier={() => setCurrentView("barrier")}
           />
         )}
-        {accessToken && currentView === "vsayte" && (
+        {inCabinet && currentView === "vsayte" && (
           <Suspense fallback={<p className="muted">Загрузка Всайте…</p>}>
             <VsayteApp
               me={me}
@@ -3268,7 +3338,7 @@ export default function App() {
             />
           </Suspense>
         )}
-        {accessToken && currentView === "vmagnitol" && canAccessVmagnitol(me) && (
+        {inCabinet && currentView === "vmagnitol" && canAccessVmagnitol(me) && (
           <VmagnitolApp
             me={me}
             authFetch={authFetch}
@@ -3276,7 +3346,7 @@ export default function App() {
             onExit={() => setCurrentView("service_apps")}
           />
         )}
-        {accessToken && currentView === "barrier" && (
+        {inCabinet && currentView === "barrier" && (
           <BarrierApp
             me={me}
             authFetch={authFetch}
@@ -3284,7 +3354,7 @@ export default function App() {
             onExit={() => setCurrentView("service_apps")}
           />
         )}
-        {accessToken && currentView === "vmenu" && (
+        {inCabinet && currentView === "vmenu" && (
           <VmenuApp
             authFetch={authFetch}
             API_URL={API_URL}
@@ -3296,7 +3366,7 @@ export default function App() {
             onExit={() => setCurrentView("service_apps")}
           />
         )}
-        {accessToken && currentView === "vmagazine" && (
+        {inCabinet && currentView === "vmagazine" && (
           <VmagazineApp
             authFetch={authFetch}
             API_URL={API_URL}
@@ -3310,7 +3380,7 @@ export default function App() {
             }}
           />
         )}
-        {accessToken && currentView === "vkvartire" && (
+        {inCabinet && currentView === "vkvartire" && (
           <VkvartireApp
             authFetch={authFetch}
             API_URL={API_URL}
@@ -3321,7 +3391,7 @@ export default function App() {
             }}
           />
         )}
-        {accessToken && currentView === "vefire" && canAccessVefire(me) && (
+        {inCabinet && currentView === "vefire" && canAccessVefire(me) && (
           <VefireApp
             me={me}
             authFetch={authFetch}
@@ -3329,7 +3399,7 @@ export default function App() {
             onExit={() => setCurrentView("service_apps")}
           />
         )}
-        {accessToken &&
+        {inCabinet &&
           currentView === "marketplaces" &&
           ((me?.role === "provider" && me?.provider_sphere === "marketplaces") ||
             (me?.role === "staff" &&
@@ -3356,7 +3426,7 @@ export default function App() {
             }
           />
         )}
-        {accessToken && currentView === "inspections" && (me?.role === "provider" || me?.role === "staff") && (
+        {inCabinet && currentView === "inspections" && (me?.role === "provider" || me?.role === "staff") && (
           <InspectionWorkspace
             authFetch={authFetch}
             API_URL={API_URL}
@@ -3367,7 +3437,7 @@ export default function App() {
             onOpenPhotos={openOrgPhotoLightbox}
           />
         )}
-        {accessToken && currentView === "inspections" && me?.role === "client" && (
+        {inCabinet && currentView === "inspections" && me?.role === "client" && (
           <ClientInspectionsPanel
             authFetch={authFetch}
             API_URL={API_URL}
@@ -3377,10 +3447,10 @@ export default function App() {
             onOpenPhotos={openOrgPhotoLightbox}
           />
         )}
-        {accessToken && currentView === "staff" && canAccessStaffPage && renderStaffManagement()}
+        {inCabinet && currentView === "staff" && canAccessStaffPage && renderStaffManagement()}
 
-        {accessToken && canViewOrgReviews() && currentView === "reviews" && renderProviderReviewsBlock()}
-        {accessToken && me?.role === "provider" && currentView === "bookings" && me?.provider_sphere !== "cafe_restaurant" && me?.provider_sphere !== "marketplaces" && me?.provider_sphere !== "shops" && (
+        {inCabinet && canViewOrgReviews() && currentView === "reviews" && renderProviderReviewsBlock()}
+        {inCabinet && me?.role === "provider" && currentView === "bookings" && me?.provider_sphere !== "cafe_restaurant" && me?.provider_sphere !== "marketplaces" && me?.provider_sphere !== "shops" && (
           <>
             {cabinetLoadError ? (
               <LoadErrorBanner message={cabinetLoadError} onRetry={() => void loadSellerData()} />
@@ -3391,8 +3461,8 @@ export default function App() {
             ) : null}
           </>
         )}
-        {accessToken && me?.role === "provider" && currentView === "intervals" && me?.provider_sphere !== "cafe_restaurant" && me?.provider_sphere !== "shops" && renderSlotCalendar(true)}
-        {accessToken &&
+        {inCabinet && me?.role === "provider" && currentView === "intervals" && me?.provider_sphere !== "cafe_restaurant" && me?.provider_sphere !== "shops" && renderSlotCalendar(true)}
+        {inCabinet &&
           me?.role === "staff" &&
           currentView === "intervals" &&
           staffHasPerm("manage_intervals") &&
@@ -3401,7 +3471,7 @@ export default function App() {
           me?.employer_sphere !== "shops" &&
           me?.provider_sphere !== "shops" &&
           renderSlotCalendar(true)}
-        {accessToken && me?.role === "staff" && currentView === "bookings" && staffHasPerm("manage_bookings") && me?.provider_sphere !== "cafe_restaurant" && me?.employer_sphere !== "cafe_restaurant" && me?.provider_sphere !== "shops" && me?.employer_sphere !== "shops" && (
+        {inCabinet && me?.role === "staff" && currentView === "bookings" && staffHasPerm("manage_bookings") && me?.provider_sphere !== "cafe_restaurant" && me?.employer_sphere !== "cafe_restaurant" && me?.provider_sphere !== "shops" && me?.employer_sphere !== "shops" && (
           <>
             {cabinetLoadError ? (
               <LoadErrorBanner message={cabinetLoadError} onRetry={() => void loadStaffWorkspace()} />
@@ -3412,7 +3482,7 @@ export default function App() {
             ) : null}
           </>
         )}
-        {accessToken &&
+        {inCabinet &&
           ((me?.role === "provider" &&
             me?.provider_sphere !== "marketplaces" &&
             me?.provider_sphere !== "cafe_restaurant") ||
@@ -3432,10 +3502,10 @@ export default function App() {
               }
             />
           )}
-        {accessToken && currentView === "chats" && chatsRoleOk && (
+        {inCabinet && currentView === "chats" && chatsRoleOk && (
           <div ref={setMainChatsHostEl} className="tg-chats-portal-host card full-width" />
         )}
-        {accessToken && chatsSurfaceActive && chatsRoleOk && chatsPortalTarget && createPortal(
+        {inCabinet && chatsSurfaceActive && chatsRoleOk && chatsPortalTarget && createPortal(
           <ChatsWorkspace
             addMembersToSelectedGroup={addMembersToSelectedGroup}
             cancelChatRecording={cancelChatRecording}
@@ -3579,11 +3649,11 @@ export default function App() {
           chatsPortalTarget,
         )}
 
-        {accessToken && currentView === "shop" && isBookmarkAvailable("shop") && (
+        {inCabinet && currentView === "shop" && isBookmarkAvailable("shop") && (
           <ShopWorkspace authFetch={authFetch} me={me} />
         )}
 
-        {accessToken &&
+        {inCabinet &&
           currentView === "services" &&
           me?.provider_sphere !== "cafe_restaurant" &&
           me?.provider_sphere !== "marketplaces" &&
@@ -3644,7 +3714,7 @@ export default function App() {
           </div>
         )}
 
-        {accessToken && (me?.role === "client" || me?.role === "provider") && currentView === "client_map" && (
+        {inCabinet && (me?.role === "client" || me?.role === "provider") && currentView === "client_map" && (
           <ClientMapPanel
             allLocations={allLocations}
             locateMeNow={locateMeNow}
@@ -3694,7 +3764,7 @@ export default function App() {
           />
         )}
 
-        {accessToken && me?.role === "client" && currentView === "activity" && (
+        {inCabinet && me?.role === "client" && currentView === "activity" && (
           <ClientActivityFeed
             authFetch={authFetch}
             API_URL={API_URL}
@@ -3703,18 +3773,18 @@ export default function App() {
             resumeBookingPayment={resumeBookingPayment}
           />
         )}
-        {accessToken && me?.role === "client" && currentView === "bookings" && renderBookingsBlock("Мои записи")}
-        {accessToken && me?.role === "client" && currentView === "cafe_my_orders" && (
+        {inCabinet && me?.role === "client" && currentView === "bookings" && renderBookingsBlock("Мои записи")}
+        {inCabinet && me?.role === "client" && currentView === "cafe_my_orders" && (
           <ClientCafeOrdersPage authFetch={authFetch} API_URL={API_URL} />
         )}
-        {accessToken && me?.role === "client" && currentView === "loyalty" && (
+        {inCabinet && me?.role === "client" && currentView === "loyalty" && (
           <ClientLoyaltyPage authFetch={authFetch} API_URL={API_URL} />
         )}
-        {accessToken && me?.role === "provider" && currentView === "my_bookings" && me?.provider_sphere !== "cafe_restaurant" && me?.provider_sphere !== "marketplaces" && me?.provider_sphere !== "shops" && renderBookingsBlock("Мои записи")}
+        {inCabinet && me?.role === "provider" && currentView === "my_bookings" && me?.provider_sphere !== "cafe_restaurant" && me?.provider_sphere !== "marketplaces" && me?.provider_sphere !== "shops" && renderBookingsBlock("Мои записи")}
 
-        {accessToken && currentView === "booking_history" && renderBookingHistory()}
+        {inCabinet && currentView === "booking_history" && renderBookingHistory()}
 
-        {accessToken && (me?.role === "client" || me?.role === "provider") && clientFiltersOpen && typeof document !== "undefined" && createPortal(
+        {inCabinet && (me?.role === "client" || me?.role === "provider") && clientFiltersOpen && typeof document !== "undefined" && createPortal(
           <ClientMapFiltersModal
             clientFilterModalDraft={clientFilterModalDraft}
             setClientFilterModalDraft={setClientFilterModalDraft}
@@ -3884,19 +3954,21 @@ export default function App() {
             document.body
           )}
 
-        <PlatformTour
-          phase={platformTourPhase}
-          step={platformTourStep}
-          steps={platformTourSteps}
-          onStart={startPlatformTour}
-          onSkip={finishPlatformTour}
-          onFinish={finishPlatformTour}
-          onNext={() => setPlatformTourStep((s) => Math.min(s + 1, platformTourSteps.length - 1))}
-          onBack={() => setPlatformTourStep((s) => Math.max(0, s - 1))}
-          onPrepareStep={preparePlatformTourStep}
-        />
+        {inCabinet && (
+          <PlatformTour
+            phase={platformTourPhase}
+            step={platformTourStep}
+            steps={platformTourSteps}
+            onStart={startPlatformTour}
+            onSkip={finishPlatformTour}
+            onFinish={finishPlatformTour}
+            onNext={() => setPlatformTourStep((s) => Math.min(s + 1, platformTourSteps.length - 1))}
+            onBack={() => setPlatformTourStep((s) => Math.max(0, s - 1))}
+            onPrepareStep={preparePlatformTourStep}
+          />
+        )}
         <ProviderQuickStartModal
-          open={quickStartOpen}
+          open={quickStartOpen && inCabinet}
           onClose={() => setQuickStartOpen(false)}
           authFetch={authFetch}
           API_URL={API_URL}

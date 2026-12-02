@@ -257,15 +257,18 @@ export default function CabinetChrome({
   canManageOrgSettings,
   exitDemoSession,
   openAuth,
+  sessionResume = false,
+  onOpenCabinet,
   intervalToast,
   onMicroserviceBack,
   children,
 }) {
   const overflowIds = menuOverflowBookmarkIds(me, subnavBookmarks, isBookmarkAvailable);
+  const guestChrome = !accessToken;
 
   return (
     <>
-      <header className={`hero top-row${!accessToken ? " page-header-guest" : ""}`}>
+      <header className={`hero top-row${guestChrome ? " page-header-guest" : ""}`}>
         <button
           type="button"
           className="brand-link brand-btn"
@@ -275,7 +278,7 @@ export default function CabinetChrome({
               setCurrentView("service_apps");
               return;
             }
-            if (!accessToken) window.scrollTo({ top: 0, behavior: "smooth" });
+            if (guestChrome) window.scrollTo({ top: 0, behavior: "smooth" });
             else if (me?.role === "client") setCurrentView("client_map");
             else if (me?.provider_sphere === "marketplaces") setCurrentView("marketplaces");
             else if (me?.provider_sphere === "cafe_restaurant") setCurrentView("cafe_orders");
@@ -419,7 +422,7 @@ export default function CabinetChrome({
             </button>
           </div>
         )}
-        {!accessToken && (
+        {guestChrome && (
           <div className="landing-header-auth">
             <nav className="landing-header-nav" aria-label="Разделы">
               <a href="#demo" data-nav="demo">
@@ -435,12 +438,24 @@ export default function CabinetChrome({
                 Вопросы
               </a>
             </nav>
-            <button type="button" className="landing-header-btn landing-header-btn--login" onClick={() => openAuth("login")}>
-              Войти
-            </button>
-            <button type="button" className="landing-header-btn landing-header-btn--primary" onClick={() => openAuth("register")}>
-              Регистрация
-            </button>
+            {sessionResume ? (
+              <button
+                type="button"
+                className="landing-header-btn landing-header-btn--primary"
+                onClick={() => onOpenCabinet?.()}
+              >
+                В кабинет
+              </button>
+            ) : (
+              <>
+                <button type="button" className="landing-header-btn landing-header-btn--login" onClick={() => openAuth("login")}>
+                  Войти
+                </button>
+                <button type="button" className="landing-header-btn landing-header-btn--primary" onClick={() => openAuth("register")}>
+                  Регистрация
+                </button>
+              </>
+            )}
           </div>
         )}
         {accessToken && (

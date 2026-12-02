@@ -102,7 +102,7 @@ const INTEGRATIONS = [
     text: "ЮKassa, Т‑Банк, CloudPayments и Robokassa — предоплата записи и онлайн-заказы через магазин организации.",
   },
 ];
-export default function LandingPage({ onLogin, onRegister, onStartDemo }) {
+export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionActive = false, onOpenCabinet }) {
   const requestRef = useRef(null);
   const pricingRef = useRef(null);
   const [plans, setPlans] = useState([]);
@@ -200,16 +200,33 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo }) {
               Клиенты записываются сами. Вы видите расписание, чаты и команду в одном месте.
             </p>
             <div className="landing-hero-actions">
-              <button type="button" className="landing-btn landing-btn--primary" onClick={onRegister}>
-                Попробовать бесплатно
-              </button>
-              <button
-                type="button"
-                className="landing-btn landing-btn--outline"
-                onClick={() => setDemoOpen(true)}
-              >
-                Открыть демо
-              </button>
+              {sessionActive ? (
+                <>
+                  <button type="button" className="landing-btn landing-btn--primary" onClick={() => onOpenCabinet?.()}>
+                    В кабинет
+                  </button>
+                  <button
+                    type="button"
+                    className="landing-btn landing-btn--outline"
+                    onClick={() => setDemoOpen(true)}
+                  >
+                    Открыть демо
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className="landing-btn landing-btn--primary" onClick={onRegister}>
+                    Попробовать бесплатно
+                  </button>
+                  <button
+                    type="button"
+                    className="landing-btn landing-btn--outline"
+                    onClick={() => setDemoOpen(true)}
+                  >
+                    Открыть демо
+                  </button>
+                </>
+              )}
             </div>
           </div>
           <div className="landing-hero-visual" aria-hidden="true">
@@ -845,15 +862,23 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo }) {
             Онлайн-запись без срока. Команда и аналитика — в тарифе Бизнес. Или сначала откройте демо.
           </p>
           <div className="landing-hero-actions">
-            <button type="button" className="landing-btn landing-btn--primary" onClick={onRegister}>
-              Попробовать бесплатно
-            </button>
-            <button type="button" className="landing-btn landing-btn--outline" onClick={() => setDemoOpen(true)}>
-              Посмотреть демо
-            </button>
-            <button type="button" className="landing-btn landing-btn--ghost" onClick={onLogin}>
-              Уже есть аккаунт — войти
-            </button>
+            {sessionActive ? (
+              <button type="button" className="landing-btn landing-btn--primary" onClick={() => onOpenCabinet?.()}>
+                Перейти в кабинет
+              </button>
+            ) : (
+              <>
+                <button type="button" className="landing-btn landing-btn--primary" onClick={onRegister}>
+                  Попробовать бесплатно
+                </button>
+                <button type="button" className="landing-btn landing-btn--outline" onClick={() => setDemoOpen(true)}>
+                  Посмотреть демо
+                </button>
+                <button type="button" className="landing-btn landing-btn--ghost" onClick={onLogin}>
+                  Уже есть аккаунт — войти
+                </button>
+              </>
+            )}
           </div>
         </section>
 
@@ -948,6 +973,16 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo }) {
               alt="Launched on MarketingDB"
               width="190"
               height="44"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <a href="https://www.verifiedtools.info/tools/vmeste" target="_blank" rel="noopener noreferrer">
+            <img
+              src="https://www.verifiedtools.info/badge.svg"
+              alt="Vmeste on Verified Tools — AI & SaaS tools directory"
+              width="200"
+              height="54"
               loading="lazy"
               decoding="async"
             />
