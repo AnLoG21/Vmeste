@@ -50,8 +50,8 @@
   }
 
   .menu-btn--icon {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     background: #fff;
     border-color: #e0c2a8;
     color: #8d3e00;
@@ -59,6 +59,79 @@
 
   .menu-wrap {
     z-index: 300;
+  }
+
+  .menu-sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 320;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: rgba(26, 18, 8, 0.42);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .menu-dropdown.menu-sheet {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: min(100vw, 380px);
+    max-height: none;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    border-left: 1px solid #ffd0a8;
+    padding:
+      calc(10px + env(safe-area-inset-top, 0px))
+      calc(12px + env(safe-area-inset-right, 0px))
+      calc(16px + env(safe-area-inset-bottom, 0px))
+      12px;
+    z-index: 330;
+    box-shadow: -12px 0 40px rgba(26, 18, 8, 0.18);
+    animation: menu-sheet-in 0.22s ease-out;
+  }
+
+  .menu-sheet-head {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #fff;
+  }
+
+  .menu-dropdown .menu-dropdown-item {
+    min-height: 52px;
+    padding: 14px 14px;
+  }
+
+  .app-subnav {
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
+  }
+
+  .app-subnav.app-subnav--scroll {
+    mask-image: none;
+  }
+
+  @keyframes menu-sheet-in {
+    from {
+      transform: translateX(12px);
+      opacity: 0.72;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-dropdown.menu-sheet {
+      animation: none;
+    }
   }
 
   .page-logged .hero.top-row {
@@ -171,10 +244,10 @@
   .app-subnav {
     padding: 8px 10px 10px;
     flex-wrap: nowrap;
-    overflow-x: hidden;
+    overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    gap: 6px;
+    gap: 8px;
   }
 
   .app-subnav.app-subnav--scroll {
@@ -187,7 +260,8 @@
 
   .app-subnav button {
     flex-shrink: 0;
-    padding: 8px 12px;
+    min-height: 40px;
+    padding: 8px 14px;
     font-size: 13px;
     border-radius: 999px;
   }

@@ -1,46 +1,47 @@
 /** Закладки верхней панели / пункты меню (вынесено из App.jsx). */
 
-export const SUBNAV_BOOKMARKS_KEY = "vmeste_subnav_bookmarks_v1";
+export const SUBNAV_BOOKMARKS_KEY = "vmeste_subnav_bookmarks_v2";
 
 /** Закладки верхней панели / пункты меню (id → метаданные). */
 export const BOOKMARK_CATALOG = [
   { id: "client_map", label: "Карта", roles: ["client", "provider"] },
   { id: "bookings", label: "Записи", labelClient: "Мои записи", roles: ["client", "provider", "staff"] },
-  { id: "clients", label: "База клиентов", roles: ["provider", "staff"] },
+  { id: "clients", label: "База клиентов", labelShort: "Клиенты", roles: ["provider", "staff"] },
   { id: "my_bookings", label: "Мои записи", roles: ["provider"] },
   { id: "reviews", label: "Отзывы", roles: ["provider", "staff"] },
-  { id: "intervals", label: "Календарь интервалов", roles: ["provider", "staff"], menuIcon: "calendar" },
-  { id: "services", label: "Услуги и категории", roles: ["provider", "staff"], menuIcon: "services" },
-  { id: "shop", label: "Магазин / склад", roles: ["provider", "staff"], menuIcon: "shop" },
+  { id: "intervals", label: "Календарь интервалов", labelShort: "Интервалы", roles: ["provider", "staff"], menuIcon: "calendar" },
+  { id: "services", label: "Услуги и категории", labelShort: "Услуги", roles: ["provider", "staff"], menuIcon: "services" },
+  { id: "shop", label: "Магазин / склад", labelShort: "Магазин", roles: ["provider", "staff"], menuIcon: "shop" },
   { id: "chats", label: "Чаты", roles: ["client", "provider", "staff"] },
   { id: "service_apps", label: "Сервисы", roles: ["client", "provider", "staff"] },
   { id: "settings", label: "Настройки", roles: ["client", "provider", "staff"] },
-  { id: "profile", label: "Личный кабинет", roles: ["client", "provider", "staff"] },
-  { id: "booking_history", label: "История записей", roles: ["client", "provider", "staff"] },
+  { id: "profile", label: "Личный кабинет", labelShort: "Профиль", roles: ["client", "provider", "staff"] },
+  { id: "booking_history", label: "История записей", labelShort: "История", roles: ["client", "provider", "staff"] },
   { id: "subscriptions", label: "Подписки", roles: ["provider", "staff"] },
   { id: "staff", label: "Сотрудники", roles: ["provider"] },
   { id: "organization", label: "Организация", roles: ["provider"] },
   { id: "cafe", label: "Зал и меню", roles: ["provider", "staff"] },
   { id: "cafe_orders", label: "Заказы", roles: ["provider", "staff"] },
-  { id: "cafe_my_orders", label: "Заказы из ресторанов", roles: ["client"] },
+  { id: "cafe_my_orders", label: "Заказы из ресторанов", labelShort: "Заказы кафе", roles: ["client"] },
   { id: "activity", label: "Моё", roles: ["client"] },
   { id: "loyalty", label: "Лояльность", roles: ["client"] },
   { id: "inspections", label: "Приёмка", roles: ["client", "provider", "staff"] },
-  { id: "marketplaces", label: "Маркетплейсы", roles: ["provider"], menuIcon: "market" },
+  { id: "marketplaces", label: "Маркетплейсы", labelShort: "МП", roles: ["provider"], menuIcon: "market" },
   { id: "analytics", label: "Аналитика", roles: ["provider", "staff"], menuIcon: "analytics" },
 ];
 
+/** Primary strip: keep ≤5 items so mobile pills stay glanceable; the rest lives in the menu sheet. */
 export const DEFAULT_SUBNAV_BOOKMARKS = {
   client: ["client_map", "activity", "service_apps", "chats"],
-  provider: ["bookings", "clients", "client_map", "analytics", "my_bookings", "service_apps", "chats"],
-  staff: ["bookings", "clients", "reviews", "analytics", "service_apps", "chats"],
-  provider_cafe: ["cafe_orders", "cafe", "reviews", "analytics", "client_map", "service_apps", "chats"],
-  staff_cafe: ["cafe_orders", "cafe", "analytics", "service_apps", "chats"],
-  provider_service: ["bookings", "clients", "client_map", "my_bookings", "analytics", "shop", "service_apps", "chats", "inspections"],
-  provider_salon: ["bookings", "clients", "client_map", "my_bookings", "analytics", "shop", "service_apps", "chats"],
-  provider_marketplaces: ["marketplaces", "analytics", "reviews", "service_apps", "chats"],
-  provider_shops: ["shop", "clients", "reviews", "analytics", "client_map", "service_apps", "chats"],
-  staff_shops: ["shop", "clients", "analytics", "service_apps", "chats"],
+  provider: ["bookings", "clients", "service_apps", "chats"],
+  staff: ["bookings", "clients", "service_apps", "chats"],
+  provider_cafe: ["cafe_orders", "cafe", "service_apps", "chats"],
+  staff_cafe: ["cafe_orders", "cafe", "service_apps", "chats"],
+  provider_service: ["bookings", "clients", "inspections", "service_apps", "chats"],
+  provider_salon: ["bookings", "clients", "service_apps", "chats"],
+  provider_marketplaces: ["marketplaces", "analytics", "service_apps", "chats"],
+  provider_shops: ["shop", "clients", "service_apps", "chats"],
+  staff_shops: ["shop", "clients", "service_apps", "chats"],
 };
 
 function ensureServiceAppsBookmark(list, allowed) {
@@ -164,9 +165,10 @@ export function loadSubnavBookmarks(role, sphere) {
   }
 }
 
-export function bookmarkLabel(id, role, sphere) {
+export function bookmarkLabel(id, role, sphere, { short = false } = {}) {
   const b = BOOKMARK_CATALOG.find((x) => x.id === id);
   if (!b) return id;
   if (role === "client" && b.labelClient) return b.labelClient;
+  if (short && b.labelShort) return b.labelShort;
   return b.label;
 }

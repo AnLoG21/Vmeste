@@ -1,3 +1,4 @@
+import { Children, useEffect } from "react";
 import logoMain from "./assets/logo-main.png";
 import VmenuLogo from "./vmenu/VmenuLogo.jsx";
 import VmagazineLogo from "./vmagazine/VmagazineLogo.jsx";
@@ -143,7 +144,7 @@ function SubnavBookmarkButton({
     (id === "reviews" &&
       currentView === "marketplaces" &&
       marketplaceInitialTab === "reviews");
-  const label = bookmarkLabel(id, me?.role, me?.provider_sphere);
+  const label = bookmarkLabel(id, me?.role, me?.provider_sphere, { short: true });
   if (id === "chats") {
     return (
       <button
@@ -191,6 +192,7 @@ function SubnavBookmarkButton({
       type="button"
       className={active ? "active" : ""}
       data-platform-tour={`nav-${id}`}
+      title={bookmarkLabel(id, me?.role, me?.provider_sphere)}
       onClick={() => navigateBookmark(id)}
     >
       {label}
@@ -220,8 +222,58 @@ function menuOverflowBookmarkIds(me, subnavBookmarks, isBookmarkAvailable) {
     "bookings",
     "reviews",
     "chats",
+    "inspections",
   ];
   return preferred.filter((id) => !inSubnav.has(id) && isBookmarkAvailable(id));
+}
+
+const MENU_WORK_IDS = new Set([
+  "marketplaces",
+  "cafe",
+  "cafe_orders",
+  "activity",
+  "cafe_my_orders",
+  "loyalty",
+  "clients",
+  "client_map",
+  "my_bookings",
+  "intervals",
+  "services",
+  "shop",
+  "service_apps",
+  "analytics",
+  "bookings",
+  "reviews",
+  "chats",
+  "inspections",
+]);
+
+function MenuItemButton({ id, label, badge, onClick, danger = false }) {
+  return (
+    <button
+      type="button"
+      className={["menu-dropdown-item", danger && "menu-dropdown-item--danger"].filter(Boolean).join(" ")}
+      role="menuitem"
+      onClick={onClick}
+    >
+      <span className="menu-item-icon" aria-hidden="true">
+        {bookmarkMenuIcon(id)}
+      </span>
+      <span className="menu-item-label">{label}</span>
+      {badge ? <span className="menu-item-badge">{badge}</span> : null}
+    </button>
+  );
+}
+
+function MenuGroup({ title, children }) {
+  const items = Children.toArray(children).filter(Boolean);
+  if (!items.length) return null;
+  return (
+    <div className="menu-group">
+      {title ? <p className="menu-group-title">{title}</p> : null}
+      <div className="menu-group-items">{items}</div>
+    </div>
+  );
 }
 
 /** Logged-in / guest cabinet chrome: header, menu drawer, demo banner, toast, subnav. */
@@ -264,7 +316,23 @@ export default function CabinetChrome({
   children,
 }) {
   const overflowIds = menuOverflowBookmarkIds(me, subnavBookmarks, isBookmarkAvailable);
+  const workOverflowIds = overflowIds.filter((id) => MENU_WORK_IDS.has(id));
   const guestChrome = !accessToken;
+  const badgeCount = (n) => (n > 99 ? "99+" : String(n));
+  const closeMenu = () => setMenuOpen(false);
+  const go = (view) => {
+    setCurrentView(view);
+    closeMenu();
+  };
+
+  useEffect(() => {
+    if (!menuOpen || typeof document === "undefined") return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [menuOpen]);
 
   return (
     <>
@@ -481,114 +549,91 @@ export default function CabinetChrome({
               )}
             </div>
             {menuOpen && (
-              <div className="menu-dropdown">
-                <button type="button" className="menu-dropdown-item" onClick={() => { setCurrentView("profile"); setMenuOpen(false); }}>
-                  <span className="menu-item-icon" aria-hidden="true">
-                    {bookmarkMenuIcon("profile")}
-                  </span>
-                  <span className="menu-item-label">Личный кабинет</span>
-                  {(chatActivity?.badge_count ?? 0) > 0 && (
-                    <span className="menu-item-badge">{chatActivity.badge_count > 99 ? "99+" : chatActivity.badge_count}</span>
-                  )}
-                </button>
-                {overflowIds.map((id) => (
-                  <button
-                    key={`menu-overflow-${id}`}
-                    type="button"
-                    className="menu-dropdown-item"
-                    onClick={() => navigateBookmark(id)}
-                  >
-                    <span className="menu-item-icon" aria-hidden="true">
-                      {bookmarkMenuIcon(id)}
-                    </span>
-                    <span className="menu-item-label">{bookmarkLabel(id, me?.role, me?.provider_sphere)}</span>
-                    {id === "chats" && unreadMessagesCount > 0 && (
-                      <span className="menu-item-badge">{unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}</span>
-                    )}
-                    {id === "reviews" && missedReviewsCount > 0 && (
-                      <span className="menu-item-badge">{missedReviewsCount > 99 ? "99+" : missedReviewsCount}</span>
-                    )}
-                  </button>
-                ))}
-
+              <>
                 <button
                   type="button"
-                  className="menu-dropdown-item"
-                  data-platform-tour="menu-settings"
-                  onClick={() => { setCurrentView("settings"); setMenuOpen(false); }}
-                >
-                  <span className="menu-item-icon" aria-hidden="true">
-                    {bookmarkMenuIcon("settings")}
-                  </span>
-                  <span className="menu-item-label">Настройки</span>
-                </button>
-                {me?.provider_sphere !== "cafe_restaurant" && me?.provider_sphere !== "marketplaces" && me?.provider_sphere !== "shops" ? (
-                  <button type="button" className="menu-dropdown-item" onClick={() => { setCurrentView("booking_history"); setMenuOpen(false); }}>
-                    <span className="menu-item-icon" aria-hidden="true">
-                      {bookmarkMenuIcon("booking_history")}
-                    </span>
-                    <span className="menu-item-label">История записей</span>
-                  </button>
-                ) : null}
-                {me?.role !== "client" && (
-                  <button type="button" className="menu-dropdown-item" onClick={() => { setCurrentView("subscriptions"); setMenuOpen(false); }}>
-                    <span className="menu-item-icon" aria-hidden="true">
-                      {bookmarkMenuIcon("subscriptions")}
-                    </span>
-                    <span className="menu-item-label">Подписки</span>
-                  </button>
-                )}
-                {canAccessStaffPage && (
-                  <button
-                    type="button"
-                    className="menu-dropdown-item"
-                    data-platform-tour="menu-staff"
-                    onClick={() => { setCurrentView("staff"); setMenuOpen(false); }}
-                  >
-                    <span className="menu-item-icon" aria-hidden="true">
-                      {bookmarkMenuIcon("staff")}
-                    </span>
-                    <span className="menu-item-label">Сотрудники</span>
-                  </button>
-                )}
-                {canManageOrgSettings && (
-                  <button
-                    type="button"
-                    className="menu-dropdown-item"
-                    data-platform-tour="menu-org"
-                    onClick={() => { setCurrentView("organization"); setMenuOpen(false); }}
-                  >
-                    <span className="menu-item-icon" aria-hidden="true">
-                      {bookmarkMenuIcon("organization")}
-                    </span>
-                    <span className="menu-item-label">Организация</span>
-                  </button>
-                )}
-                {canManageOrgSettings && me?.provider_sphere === "cafe_restaurant" && !subnavBookmarks.includes("cafe") && (
-                  <button type="button" className="menu-dropdown-item" onClick={() => { setCurrentView("cafe"); setMenuOpen(false); }}>
-                    <span className="menu-item-icon" aria-hidden="true">{bookmarkMenuIcon("cafe")}</span>
-                    <span className="menu-item-label">Зал и меню</span>
-                  </button>
-                )}
-                {canManageOrgSettings && me?.provider_sphere === "cafe_restaurant" && !subnavBookmarks.includes("cafe_orders") && (
-                  <button type="button" className="menu-dropdown-item" onClick={() => { setCurrentView("cafe_orders"); setMenuOpen(false); }}>
-                    <span className="menu-item-icon" aria-hidden="true">{bookmarkMenuIcon("cafe_orders")}</span>
-                    <span className="menu-item-label">Заказы</span>
-                  </button>
-                )}
-                {isBookmarkAvailable("inspections") && !subnavBookmarks.includes("inspections") && (
-                  <button type="button" className="menu-dropdown-item" onClick={() => { setCurrentView("inspections"); setMenuOpen(false); }}>
-                    <span className="menu-item-icon" aria-hidden="true">{bookmarkMenuIcon("inspections")}</span>
-                    <span className="menu-item-label">Приёмка</span>
-                  </button>
-                )}
-                <button type="button" className="menu-dropdown-item" onClick={exitDemoSession}>
-                  <span className="menu-item-icon" aria-hidden="true">
-                    {bookmarkMenuIcon("logout")}
-                  </span>
-                  <span className="menu-item-label">{me?.is_demo ? "Выйти из демо" : "Выйти"}</span>
-                </button>
-              </div>
+                  className="menu-sheet-backdrop"
+                  aria-label="Закрыть меню"
+                  onClick={closeMenu}
+                />
+                <div className="menu-dropdown menu-sheet" role="menu" aria-label="Меню кабинета">
+                  <div className="menu-sheet-head">
+                    <strong className="menu-sheet-title">Меню</strong>
+                    <button type="button" className="menu-sheet-close" aria-label="Закрыть" onClick={closeMenu}>
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                        <path d="M18.3 5.71 12 12.01 5.7 5.7 4.29 7.11 10.59 13.4 4.29 19.7 5.7 21.11 12 14.82l6.3 6.29 1.41-1.41-6.29-6.3 6.29-6.29z" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <MenuGroup>
+                    <MenuItemButton
+                      id="profile"
+                      label="Личный кабинет"
+                      badge={(chatActivity?.badge_count ?? 0) > 0 ? badgeCount(chatActivity.badge_count) : null}
+                      onClick={() => go("profile")}
+                    />
+                  </MenuGroup>
+
+                  <MenuGroup title="Разделы">
+                    {workOverflowIds.map((id) => (
+                      <MenuItemButton
+                        key={`menu-work-${id}`}
+                        id={id}
+                        label={bookmarkLabel(id, me?.role, me?.provider_sphere)}
+                        badge={
+                          id === "chats" && unreadMessagesCount > 0
+                            ? badgeCount(unreadMessagesCount)
+                            : id === "reviews" && missedReviewsCount > 0
+                              ? badgeCount(missedReviewsCount)
+                              : null
+                        }
+                        onClick={() => navigateBookmark(id)}
+                      />
+                    ))}
+                  </MenuGroup>
+
+                  <MenuGroup title="Организация">
+                    {canAccessStaffPage ? (
+                      <MenuItemButton id="staff" label="Сотрудники" onClick={() => go("staff")} />
+                    ) : null}
+                    {canManageOrgSettings ? (
+                      <MenuItemButton id="organization" label="Организация" onClick={() => go("organization")} />
+                    ) : null}
+                    {me?.role !== "client" ? (
+                      <MenuItemButton id="subscriptions" label="Подписки" onClick={() => go("subscriptions")} />
+                    ) : null}
+                    {canManageOrgSettings &&
+                    me?.provider_sphere === "cafe_restaurant" &&
+                    !subnavBookmarks.includes("cafe") ? (
+                      <MenuItemButton id="cafe" label="Зал и меню" onClick={() => go("cafe")} />
+                    ) : null}
+                    {canManageOrgSettings &&
+                    me?.provider_sphere === "cafe_restaurant" &&
+                    !subnavBookmarks.includes("cafe_orders") ? (
+                      <MenuItemButton id="cafe_orders" label="Заказы" onClick={() => go("cafe_orders")} />
+                    ) : null}
+                  </MenuGroup>
+
+                  <MenuGroup title="Ещё">
+                    <MenuItemButton id="settings" label="Настройки" onClick={() => go("settings")} />
+                    {me?.provider_sphere !== "cafe_restaurant" &&
+                    me?.provider_sphere !== "marketplaces" &&
+                    me?.provider_sphere !== "shops" ? (
+                      <MenuItemButton id="booking_history" label="История записей" onClick={() => go("booking_history")} />
+                    ) : null}
+                  </MenuGroup>
+
+                  <MenuGroup>
+                    <MenuItemButton
+                      id="logout"
+                      label={me?.is_demo ? "Выйти из демо" : "Выйти"}
+                      danger
+                      onClick={exitDemoSession}
+                    />
+                  </MenuGroup>
+                </div>
+              </>
             )}
           </div>
         )}
