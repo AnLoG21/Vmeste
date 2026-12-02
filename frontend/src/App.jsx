@@ -2811,6 +2811,9 @@ export default function App() {
           );
         }}
         authFetch={authFetch}
+        serviceSavingAll={serviceSavingAll}
+        saveAllServiceChanges={saveAllServiceChanges}
+        sellerStatus={sellerStatus}
       />
     );
   }
@@ -3669,33 +3672,7 @@ export default function App() {
                 onRetry={() => void (me?.role === "provider" ? loadSellerData() : loadStaffWorkspace())}
               />
             ) : null}
-            <section className="card">
-              {renderServiceTree()}
-            </section>
-            <section className="card right-stack catalog-help-panel">
-              <h2>Как настроить</h2>
-              <ol className="catalog-help-list">
-                <li>Загрузите готовый каталог для вашей сферы.</li>
-                <li>Включите «Оказываем» у нужных услуг.</li>
-                <li>Укажите цену и длительность и нажмите «Сохранить все изменения».</li>
-              </ol>
-              {dirtyServiceCount > 0 && (
-                <button
-                  type="button"
-                  className="catalog-save-all-btn"
-                  disabled={serviceSavingAll}
-                  onClick={saveAllServiceChanges}
-                >
-                  {serviceSavingAll ? "Сохранение…" : `Сохранить все изменения (${dirtyServiceCount})`}
-                </button>
-              )}
-              {catalogStatus?.catalog_seeded && (
-                <button type="button" className="ghost-btn" disabled={catalogSeeding} onClick={seedProviderCatalog}>
-                  Обновить каталог из шаблона
-                </button>
-              )}
-              <p className="status">{sellerStatus}</p>
-            </section>
+            <section className="card catalog-main-card">{renderServiceTree()}</section>
             {(me?.provider_sphere === "hair_salon") && (
               <SalonLoyaltyPackagesPanel
                 authFetch={authFetch}
@@ -3707,7 +3684,7 @@ export default function App() {
               />
             )}
             {me?.provider_sphere === "service_center" ? (
-              <p className="muted small">
+              <p className="muted small catalog-sphere-note">
                 Абонементы и баллы — для салонов. В автосервисе используйте приёмку и заказ-наряды.
               </p>
             ) : null}

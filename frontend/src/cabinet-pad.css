@@ -1573,11 +1573,15 @@ body.theme-dark .calendar-day-sheet--tearoff .calendar-day-sheet-item {
 }
 
 .page-logged .client-map-locate-btn {
-  border-radius: var(--vm-radius-sm);
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+  border-radius: 10px;
   border: 1px solid var(--vm-hairline);
   background: #fff;
   color: var(--vm-ink);
-  box-shadow: 0 6px 16px rgba(26, 18, 8, 0.08);
+  box-shadow: 0 2px 10px rgba(26, 18, 8, 0.12);
 }
 
 .page-logged .loyalty-package-card {

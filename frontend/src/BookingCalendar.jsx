@@ -48,7 +48,6 @@ export default function BookingCalendar({
           aria-label="Месяц записей"
         />
       </header>
-      <p className="muted small calendar-mobile-hint">На телефоне нажмите на день, чтобы открыть записи</p>
       <div className="calendar-grid calendar-pad-sheet">
         {weekdays.map((wd, wi) => (
           <div key={wd} className={`calendar-head ${wi >= 5 ? "weekend-head" : ""}`}>
