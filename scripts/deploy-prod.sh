@@ -65,6 +65,17 @@ git fetch --prune origin
 git checkout main
 git reset --hard origin/main
 
+# Temporary: locate Android signing material for RuStore APK publish (safe: paths only).
+echo "[keystore-hunt] begin $(date -Is)"
+find /root /opt /home /var/www -type f \( \
+  -name '*.jks' -o -name '*.keystore' -o -name 'keystore.properties' \
+  -o -name 'vmeste-upload*' -o -name 'debug.keystore' \
+\) 2>/dev/null | head -100 || true
+ls -la /root/.android 2>/dev/null || true
+ls -la /opt/vmeste/frontend/android 2>/dev/null | head -40 || true
+ls -la /opt/vmeste/frontend/public/downloads 2>/dev/null || true
+echo "[keystore-hunt] end"
+
 export COMPOSE_PARALLEL_LIMIT=1
 export COMPOSE_BAKE=false
 export DOCKER_BUILDKIT="${DOCKER_BUILDKIT:-1}"
