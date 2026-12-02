@@ -30,6 +30,7 @@ urlpatterns = [
     path("api/vefire/", include("vefire.urls")),
     path("api/vsayte/", include("vsayte.urls")),
     path("api/vmagnitol/", include("vmagnitol.urls")),
+    path("api/barrier/", include("barrier.urls")),
     path("api/moy-nalog/", include("moy_nalog.urls")),
     path("api/shop/", include("shop.urls")),
 ]

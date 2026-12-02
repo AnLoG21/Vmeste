@@ -6,8 +6,12 @@ import VkvartireLogo from "../vkvartire/VkvartireLogo.jsx";
 import VefireLogo from "../vefire/VefireLogo.jsx";
 import VsayteLogo from "../vsayte/VsayteLogo.jsx";
 import VmagnitolLogo from "../vmagnitol/VmagnitolLogo.jsx";
+import BarrierLogo from "../barrier/BarrierLogo.jsx";
 import { canAccessVefire } from "../vefire/vefireAccess.js";
 import { canAccessVmagnitol } from "../vmagnitol/vmagnitolAccess.js";
+import { isBarrierOwner } from "../barrier/barrierAccess.js";
+import { fetchBarrierAccess } from "../barrier/barrierApi.js";
+import { API_URL } from "../config.js";
 import { vmenuFetch, VMENU_DRAFT_KEY } from "./vmenuApi.js";
 import { VmenuErrorBoundary } from "./VmenuErrorBoundary.jsx";
 import { readVmenuUrlState, writeVmenuUrlState } from "./vmenuUrl.js";
@@ -303,9 +307,43 @@ export default function VmenuApp({
   );
 }
 
-export function ServicesHub({ me, onOpenVmenu, onOpenVmagazine, onOpenVkvartire, onOpenVefire, onOpenVsayte, onOpenVmagnitol }) {
+export function ServicesHub({
+  me,
+  authFetch,
+  onOpenVmenu,
+  onOpenVmagazine,
+  onOpenVkvartire,
+  onOpenVefire,
+  onOpenVsayte,
+  onOpenVmagnitol,
+  onOpenBarrier,
+}) {
   const showVefire = canAccessVefire(me);
   const showVmagnitol = canAccessVmagnitol(me);
+  const [showBarrier, setShowBarrier] = useState(() => isBarrierOwner(me));
+
+  useEffect(() => {
+    if (!authFetch || !me) {
+      setShowBarrier(isBarrierOwner(me));
+      return undefined;
+    }
+    if (isBarrierOwner(me)) {
+      setShowBarrier(true);
+      return undefined;
+    }
+    let cancelled = false;
+    fetchBarrierAccess(authFetch, API_URL)
+      .then((acc) => {
+        if (!cancelled) setShowBarrier(Boolean(acc?.can_access));
+      })
+      .catch(() => {
+        if (!cancelled) setShowBarrier(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authFetch, me]);
+
   return (
     <section className="card services-hub cabinet-sheet">
       <h2>Сервисы</h2>
@@ -353,6 +391,15 @@ export function ServicesHub({ me, onOpenVmenu, onOpenVmagazine, onOpenVkvartire,
           <div>
             <strong>Вмагнитоле</strong>
             <p className="muted small">Прошивка и русификация штатных ГУ: марки, модели, инструкции и файлы.</p>
+          </div>
+        </button>
+      ) : null}
+      {showBarrier ? (
+        <button type="button" className="services-hub-card services-hub-card--barrier" onClick={onOpenBarrier}>
+          <BarrierLogo size={48} />
+          <div>
+            <strong>Шлагбаум</strong>
+            <p className="muted small">Открытие двора звонком с телефона владельца — без АТС и оплаты за минуты.</p>
           </div>
         </button>
       ) : null}

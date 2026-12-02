@@ -1,0 +1,381 @@
+import { useCallback, useEffect, useState } from "react";
+import "./barrier.css";
+import BarrierLogo from "./BarrierLogo.jsx";
+import {
+  isBarrierOwner,
+  readGatewayEnabled,
+  writeGatewayEnabled,
+} from "./barrierAccess.js";
+import {
+  isBarrierGatewayRunning,
+  startBarrierGateway,
+  stopBarrierGateway,
+} from "./barrierAgent.js";
+import { ensureCallPermission } from "./barrierDial.js";
+import {
+  createBarrier,
+  createGrant,
+  deleteGrant,
+  fetchBarrierAccess,
+  fetchOpenLatest,
+  listBarriers,
+  listGrants,
+  openBarrier,
+  updateBarrier,
+} from "./barrierApi.js";
+
+export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
+  const ownerLocal = isBarrierOwner(me);
+  const [access, setAccess] = useState({ can_access: ownerLocal, is_owner: ownerLocal });
+  const [ready, setReady] = useState(ownerLocal);
+  const [barriers, setBarriers] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+  const [grants, setGrants] = useState([]);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("Шлагбаум");
+  const [dialNumber, setDialNumber] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [msg, setMsg] = useState("");
+  const [latest, setLatest] = useState(null);
+  const [gatewayOn, setGatewayOn] = useState(() => readGatewayEnabled());
+  const [gatewayStatus, setGatewayStatus] = useState({ online: false, last: "" });
+
+  const isOwner = Boolean(access.is_owner || ownerLocal);
+  const allowed = Boolean(access.can_access || isOwner);
+  const selected = barriers.find((b) => b.id === selectedId) || barriers[0] || null;
+
+  const refresh = useCallback(async () => {
+    const [acc, list, jobWrap] = await Promise.all([
+      fetchBarrierAccess(authFetch, API_URL),
+      listBarriers(authFetch, API_URL),
+      fetchOpenLatest(authFetch, API_URL).catch(() => ({ job: null })),
+    ]);
+    setAccess(acc || { can_access: false, is_owner: false });
+    const rows = Array.isArray(list) ? list : [];
+    setBarriers(rows);
+    setLatest(jobWrap?.job || null);
+    if (!selectedId && rows[0]) setSelectedId(rows[0].id);
+    return rows;
+  }, [authFetch, API_URL, selectedId]);
+
+  useEffect(() => {
+    if (!authFetch || !API_URL) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        await refresh();
+      } catch (e) {
+        if (!cancelled) setError(e?.message || "Ошибка загрузки");
+      } finally {
+        if (!cancelled) setReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authFetch, API_URL, refresh]);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (!allowed && typeof onExit === "function") onExit();
+  }, [ready, allowed, onExit]);
+
+  useEffect(() => {
+    if (!isOwner || !selected?.id || !authFetch) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        const g = await listGrants(authFetch, API_URL, selected.id);
+        if (!cancelled) setGrants(Array.isArray(g) ? g : []);
+      } catch {
+        if (!cancelled) setGrants([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwner, selected?.id, authFetch, API_URL]);
+
+  useEffect(() => {
+    if (!isOwner || !authFetch || !API_URL) return undefined;
+    if (gatewayOn) {
+      writeGatewayEnabled(true);
+      startBarrierGateway({
+        authFetch,
+        API_URL,
+        onStatus: setGatewayStatus,
+      });
+      ensureCallPermission().catch(() => {});
+    } else {
+      writeGatewayEnabled(false);
+      if (isBarrierGatewayRunning()) stopBarrierGateway();
+      setGatewayStatus({ online: false, last: "шлюз выключен" });
+    }
+  }, [gatewayOn, isOwner, authFetch, API_URL]);
+
+  async function onCreate(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const b = await createBarrier(authFetch, API_URL, { name, dial_number: dialNumber });
+      setMsg("Шлагбаум сохранён");
+      setDialNumber("");
+      const rows = await refresh();
+      if (b?.id) setSelectedId(b.id);
+      else if (rows[0]) setSelectedId(rows[0].id);
+    } catch (err) {
+      setError(err?.message || "Не удалось создать");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onSaveSelected(e) {
+    e.preventDefault();
+    if (!selected) return;
+    setBusy(true);
+    setError("");
+    try {
+      await updateBarrier(authFetch, API_URL, selected.id, {
+        name: name || selected.name,
+        dial_number: dialNumber || selected.dial_number,
+      });
+      setMsg("Сохранено");
+      await refresh();
+    } catch (err) {
+      setError(err?.message || "Не удалось сохранить");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onGrant(e) {
+    e.preventDefault();
+    if (!selected) return;
+    setBusy(true);
+    setError("");
+    try {
+      await createGrant(authFetch, API_URL, selected.id, email.trim());
+      setEmail("");
+      setMsg("Доступ выдан — сервис появится у пользователя в «Сервисы»");
+      const g = await listGrants(authFetch, API_URL, selected.id);
+      setGrants(Array.isArray(g) ? g : []);
+    } catch (err) {
+      setError(err?.message || "Не удалось выдать доступ");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onRevoke(grantId) {
+    if (!selected) return;
+    setBusy(true);
+    try {
+      await deleteGrant(authFetch, API_URL, selected.id, grantId);
+      setGrants((prev) => prev.filter((g) => g.id !== grantId));
+    } catch (err) {
+      setError(err?.message || "Не удалось отозвать");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onOpen(barrierId) {
+    setBusy(true);
+    setError("");
+    setMsg("");
+    try {
+      const job = await openBarrier(authFetch, API_URL, barrierId);
+      setLatest(job);
+      setMsg("Запрос отправлен на телефон владельца");
+    } catch (err) {
+      setError(err?.message || "Не удалось открыть");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (selected && isOwner) {
+      setName(selected.name || "Шлагбаум");
+      setDialNumber(selected.dial_number || "");
+    }
+  }, [selected?.id, isOwner]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!ready) {
+    return (
+      <section className="card barrier-app cabinet-sheet">
+        <p className="muted">Загрузка Шлагбаума…</p>
+      </section>
+    );
+  }
+
+  if (!allowed) {
+    return (
+      <section className="card barrier-app cabinet-sheet">
+        <p>Нет доступа к Шлагбауму.</p>
+        <button type="button" onClick={onExit}>
+          Назад к сервисам
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <section className="card barrier-app cabinet-sheet">
+      <div className="barrier-head">
+        <div className="barrier-brand">
+          <BarrierLogo size={40} />
+          <div>
+            <h2>Шлагбаум</h2>
+            <p className="muted small" style={{ margin: 0 }}>
+              {isOwner ? "Владелец · раздача доступа и GSM-шлюз" : "Открытие по кнопке"}
+            </p>
+          </div>
+        </div>
+        <button type="button" className="secondary" onClick={onExit}>
+          ← Сервисы
+        </button>
+      </div>
+
+      {error ? <p className="error">{error}</p> : null}
+      {msg ? <p className="muted barrier-status">{msg}</p> : null}
+
+      {barriers.map((b) => (
+        <div key={b.id} className="barrier-card">
+          <h3>{b.name}</h3>
+          {isOwner && b.dial_number ? (
+            <p className="muted small">Номер: {b.dial_number}</p>
+          ) : (
+            <p className="muted small">Нажмите — звонок пойдёт с телефона владельца</p>
+          )}
+          <div className="barrier-actions">
+            <button
+              type="button"
+              className="barrier-open-btn"
+              disabled={busy}
+              onClick={() => onOpen(b.id)}
+            >
+              Открыть
+            </button>
+            {isOwner ? (
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setSelectedId(b.id)}
+              >
+                Настроить
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ))}
+
+      {isOwner ? (
+        <>
+          <div className="barrier-card">
+            <h3>Режим шлюза (аналог Automate)</h3>
+            <p className="muted small">
+              Держите приложение открытым на телефоне с вашей SIM. Шлюз сам наберёт номер шлагбаума,
+              когда кто-то нажмёт «Открыть».
+            </p>
+            <label className="barrier-toggle">
+              <input
+                type="checkbox"
+                checked={gatewayOn}
+                onChange={(e) => setGatewayOn(e.target.checked)}
+              />
+              <span>Шлюз {gatewayOn ? "включён" : "выключен"}</span>
+            </label>
+            <p className="muted barrier-status">
+              {gatewayStatus.online ? "● онлайн" : "○ офлайн"}
+              {gatewayStatus.last ? ` · ${gatewayStatus.last}` : ""}
+            </p>
+          </div>
+
+          <div className="barrier-card">
+            <h3>{selected ? "Настройки шлагбаума" : "Добавить шлагбаум"}</h3>
+            <form className="barrier-form" onSubmit={selected ? onSaveSelected : onCreate}>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Название"
+                maxLength={120}
+              />
+              <input
+                value={dialNumber}
+                onChange={(e) => setDialNumber(e.target.value)}
+                placeholder="Номер шлагбаума +7…"
+                required={!selected}
+                inputMode="tel"
+              />
+              <div className="barrier-actions">
+                <button type="submit" disabled={busy}>
+                  {selected ? "Сохранить" : "Создать"}
+                </button>
+                {selected ? (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => {
+                      setSelectedId(null);
+                      setName("Шлагбаум");
+                      setDialNumber("");
+                    }}
+                  >
+                    Новый
+                  </button>
+                ) : null}
+              </div>
+            </form>
+          </div>
+
+          {selected ? (
+            <div className="barrier-card">
+              <h3>Доступ по почте</h3>
+              <p className="muted small">
+                Только аккаунт a.loginov150 может выдавать доступ. Укажите email пользователя Вместе —
+                у него появится этот сервис.
+              </p>
+              <form className="barrier-form" onSubmit={onGrant}>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="email@example.com"
+                  required
+                />
+                <button type="submit" disabled={busy || !email.trim()}>
+                  Выдать доступ
+                </button>
+              </form>
+              <ul className="barrier-grant-list">
+                {grants.map((g) => (
+                  <li key={g.id}>
+                    <span>
+                      {g.email || g.username}
+                      {g.username ? ` · @${g.username}` : ""}
+                    </span>
+                    <button type="button" className="secondary" onClick={() => onRevoke(g.id)}>
+                      Отозвать
+                    </button>
+                  </li>
+                ))}
+                {!grants.length ? <li className="muted">Пока никому не выдано</li> : null}
+              </ul>
+            </div>
+          ) : null}
+        </>
+      ) : null}
+
+      {latest ? (
+        <p className="muted barrier-status">
+          Последний запрос #{latest.id}: {latest.status}
+          {latest.barrier_name ? ` · ${latest.barrier_name}` : ""}
+        </p>
+      ) : null}
+    </section>
+  );
+}

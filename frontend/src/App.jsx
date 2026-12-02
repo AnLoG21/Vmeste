@@ -20,12 +20,17 @@ import VmagazineApp from "./vmagazine/VmagazineApp.jsx";
 import VkvartireApp from "./vkvartire/VkvartireApp.jsx";
 import VefireApp from "./vefire/VefireApp.jsx";
 import VmagnitolApp from "./vmagnitol/VmagnitolApp.jsx";
+import BarrierApp from "./barrier/BarrierApp.jsx";
 import { canAccessVefire } from "./vefire/vefireAccess.js";
 import { canAccessVmagnitol } from "./vmagnitol/vmagnitolAccess.js";
+import { isBarrierOwner, readGatewayEnabled } from "./barrier/barrierAccess.js";
+import { pokeBarrierGateway, startBarrierGateway } from "./barrier/barrierAgent.js";
+import { fetchBarrierAccess } from "./barrier/barrierApi.js";
 import "./vmagazine/vmagazine.css";
 import "./vkvartire/vkvartire.css";
 import "./vefire/vefire.css";
 import "./vmagnitol/vmagnitol.css";
+import "./barrier/barrier.css";
 
 const VsayteApp = lazy(() => import("./vsayte/VsayteApp.jsx"));
 import { CabinetErrorBoundary } from "./CabinetErrorBoundary.jsx";
@@ -969,6 +974,37 @@ export default function App() {
     if (!canAccessVmagnitol(me)) setCurrentView("service_apps");
   }, [me, currentView]);
 
+  useEffect(() => {
+    if (!me || currentView !== "barrier") return;
+    if (isBarrierOwner(me)) return;
+    let cancelled = false;
+    fetchBarrierAccess(authFetch, API_URL)
+      .then((acc) => {
+        if (!cancelled && !acc?.can_access) setCurrentView("service_apps");
+      })
+      .catch(() => {
+        if (!cancelled) setCurrentView("service_apps");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [me, currentView, authFetch]);
+
+  // Owner phone: keep Automate-like gateway alive across cabinet views when enabled.
+  useEffect(() => {
+    if (!accessToken || !me || !isBarrierOwner(me) || !readGatewayEnabled()) {
+      return undefined;
+    }
+    startBarrierGateway({ authFetch, API_URL });
+    function onPoke() {
+      pokeBarrierGateway();
+    }
+    window.addEventListener("vmeste:barrier-open", onPoke);
+    return () => {
+      window.removeEventListener("vmeste:barrier-open", onPoke);
+    };
+  }, [accessToken, me, authFetch]);
+
   const chatActivityBadgeRef = useRef(0);
   useEffect(() => {
     const next = Number(chatActivity?.badge_count) || 0;
@@ -1031,6 +1067,9 @@ export default function App() {
       setCurrentView("chats");
       if (conversationId) setSelectedChatId(conversationId);
     };
+    const onBarrier = () => {
+      if (isBarrierOwner(me)) setCurrentView("barrier");
+    };
     window.addEventListener("vmeste:open-cafe-orders", onCafe);
     window.addEventListener("vmeste:open-vmagazine", onVmagazine);
     window.addEventListener("vmeste:open-loyalty", onLoyalty);
@@ -1038,6 +1077,7 @@ export default function App() {
     window.addEventListener("vmeste:open-bookings", onBookings);
     window.addEventListener("vmeste:open-map", onMap);
     window.addEventListener("vmeste:open-chat", onChat);
+    window.addEventListener("vmeste:open-barrier", onBarrier);
     return () => {
       window.removeEventListener("vmeste:open-cafe-orders", onCafe);
       window.removeEventListener("vmeste:open-vmagazine", onVmagazine);
@@ -1046,8 +1086,9 @@ export default function App() {
       window.removeEventListener("vmeste:open-bookings", onBookings);
       window.removeEventListener("vmeste:open-map", onMap);
       window.removeEventListener("vmeste:open-chat", onChat);
+      window.removeEventListener("vmeste:open-barrier", onBarrier);
     };
-  }, [me?.role, allLocations]);
+  }, [me?.role, me?.username, allLocations]);
 
   useEffect(() => {
     if (!accessToken || !me?.role) return;
@@ -2969,7 +3010,7 @@ export default function App() {
     me?.role === "staff";
   const chatsPortalTarget =
     currentView === "vmenu" || currentView === "vmagazine" ? vmenuChatsHostEl : mainChatsHostEl;
-  const centeredWorkspace = accessToken && ["profile", "organization", "staff", "settings", "subscriptions", "cafe", "cafe_orders", "cafe_my_orders", "loyalty", "activity", "inspections", "marketplaces", "shop", "service_apps", "vmenu", "vmagazine", "vkvartire", "vefire", "vsayte", "vmagnitol"].includes(currentView);
+  const centeredWorkspace = accessToken && ["profile", "organization", "staff", "settings", "subscriptions", "cafe", "cafe_orders", "cafe_my_orders", "loyalty", "activity", "inspections", "marketplaces", "shop", "service_apps", "vmenu", "vmagazine", "vkvartire", "vefire", "vsayte", "vmagnitol", "barrier"].includes(currentView);
   const profileWide = accessToken && ["profile", "subscriptions"].includes(currentView);
 
   return (
@@ -3176,12 +3217,14 @@ export default function App() {
         {accessToken && currentView === "service_apps" && (
           <ServicesHub
             me={me}
+            authFetch={authFetch}
             onOpenVmenu={() => setCurrentView("vmenu")}
             onOpenVmagazine={() => setCurrentView("vmagazine")}
             onOpenVkvartire={() => setCurrentView("vkvartire")}
             onOpenVefire={() => setCurrentView("vefire")}
             onOpenVsayte={() => setCurrentView("vsayte")}
             onOpenVmagnitol={() => setCurrentView("vmagnitol")}
+            onOpenBarrier={() => setCurrentView("barrier")}
           />
         )}
         {accessToken && currentView === "vsayte" && (
@@ -3196,6 +3239,14 @@ export default function App() {
         )}
         {accessToken && currentView === "vmagnitol" && canAccessVmagnitol(me) && (
           <VmagnitolApp
+            me={me}
+            authFetch={authFetch}
+            API_URL={API_URL}
+            onExit={() => setCurrentView("service_apps")}
+          />
+        )}
+        {accessToken && currentView === "barrier" && (
+          <BarrierApp
             me={me}
             authFetch={authFetch}
             API_URL={API_URL}

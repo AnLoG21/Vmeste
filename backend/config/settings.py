@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     "vefire",
     "vsayte",
     "vmagnitol",
+    "barrier",
     "moy_nalog",
     "shop",
 ]

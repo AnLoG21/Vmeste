@@ -25,6 +25,7 @@ export const VIEW_PATHS = {
   vefire: "/vefire",
   vsayte: "/vsayte",
   vmagnitol: "/vmagnitol",
+  barrier: "/barrier",
   client_map: "/map",
   activity: "/activity",
   client_book: "/book",

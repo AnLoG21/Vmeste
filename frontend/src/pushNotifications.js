@@ -73,6 +73,21 @@ export async function initPushNotifications(authFetch, accessToken = "") {
           /* ignore */
         }
       }
+      if (data.view === "barrier" || data.kind === "barrier_open") {
+        try {
+          window.dispatchEvent(
+            new CustomEvent("vmeste:barrier-open", {
+              detail: {
+                requestId: data.request_id,
+                barrierId: data.barrier_id,
+                dialNumber: data.dial_number,
+              },
+            })
+          );
+        } catch {
+          /* ignore */
+        }
+      }
     });
 
     PushNotifications.addListener("pushNotificationActionPerformed", (action) => {
@@ -138,6 +153,22 @@ export async function initPushNotifications(authFetch, accessToken = "") {
               detail: { providerId: data.provider_id, serviceId: data.service_id },
             })
           );
+        } catch {
+          /* ignore */
+        }
+      }
+      if (data.view === "barrier" || data.kind === "barrier_open") {
+        try {
+          window.dispatchEvent(
+            new CustomEvent("vmeste:barrier-open", {
+              detail: {
+                requestId: data.request_id,
+                barrierId: data.barrier_id,
+                dialNumber: data.dial_number,
+              },
+            })
+          );
+          window.dispatchEvent(new CustomEvent("vmeste:open-barrier", { detail: {} }));
         } catch {
           /* ignore */
         }

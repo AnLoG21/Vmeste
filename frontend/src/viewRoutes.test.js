@@ -30,6 +30,11 @@ describe("viewRoutes", () => {
     expect(viewFromPath("/vmagnitol")).toBe("vmagnitol");
   });
 
+  it("maps barrier ↔ /barrier", () => {
+    expect(pathForView("barrier")).toBe("/barrier");
+    expect(viewFromPath("/barrier")).toBe("barrier");
+  });
+
   it("returns null for unknown paths", () => {
     expect(viewFromPath("/no-such-view")).toBeNull();
     expect(pathForView("unknown")).toBe("/");

@@ -20,6 +20,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BookingWidgetPlugin.class);
+        registerPlugin(BarrierDialPlugin.class);
         ensureNotificationChannel();
         super.onCreate(savedInstanceState);
         hardenWebView();
