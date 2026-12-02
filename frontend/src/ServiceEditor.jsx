@@ -299,25 +299,25 @@ export default function ServiceEditor({
         <CameraUploadBtn onFiles={(files) => onUploadPhotos?.(service.id, files)} />
       </div>
       <label className="service-editor-field">
-        <span className="small-label">Цена, ₽</span>
+        <span className="small-label">Цена</span>
         <input
           type="number"
           min="0"
           step="1"
           value={local.price}
           onChange={(e) => onDraftChange(service.id, { price: e.target.value })}
-          placeholder="0"
+          placeholder="Цена"
         />
       </label>
       <label className="service-editor-field">
-        <span className="small-label">Минуты</span>
+        <span className="small-label">Длительность (минуты)</span>
         <input
           type="number"
           min="5"
           step="5"
           value={local.duration_minutes}
           onChange={(e) => onDraftChange(service.id, { duration_minutes: e.target.value })}
-          placeholder="30"
+          placeholder="Мин"
         />
       </label>
       <label className="checkbox service-editor-active">
@@ -326,7 +326,7 @@ export default function ServiceEditor({
           checked={local.is_active}
           onChange={(e) => onDraftChange(service.id, { is_active: e.target.checked })}
         />
-        Включена
+        Оказываем
       </label>
 
       <div className="service-editor-options">

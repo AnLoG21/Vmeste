@@ -167,6 +167,23 @@ export function useClientMap({
     await resolveMyLocation({ force: false, center: !preferCityCenter, silent: true });
   }
 
+  function attachBrowserGeolocationControl(ymaps, map) {
+    try {
+      // provider=browser; placemark рисует сам Яндекс при клике по контролу.
+      const geoControl = new ymaps.control.GeolocationControl({
+        options: { provider: "browser" },
+      });
+      map.controls.add(geoControl);
+      geoControl.events.add("locationchange", (e) => {
+        const position = e.get("position");
+        if (!Array.isArray(position) || position.length < 2) return;
+        setMyLocationPin(position[0], position[1], { center: true });
+      });
+    } catch {
+      /* ignore */
+    }
+  }
+
   function paintClientDiscoverMapMarkers(locations, { fitView = false, selectedId = null } = {}) {
     const ymaps = window.ymaps;
     const map = clientDiscoverMapRef.current;
@@ -315,6 +332,7 @@ export function useClientMap({
             map.geoObjects.add(orgLayer);
             orgLayerRef.current = orgLayer;
             clientDiscoverMapRef.current = map;
+            attachBrowserGeolocationControl(ymaps, map);
             if (!map._vmesteZoomBound) {
               map._vmesteZoomBound = true;
               map.events.add("boundschange", () => {

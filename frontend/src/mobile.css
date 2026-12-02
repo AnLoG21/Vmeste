@@ -148,30 +148,20 @@
     gap: 12px;
   }
 
-  .services-layout .card,
-  .catalog-main-card {
-    padding: 0;
-  }
-
-  .catalog-toolbar {
-    padding: 14px 14px 12px;
-  }
-
-  .catalog-toolbar-copy h2 {
-    font-size: 1.1rem;
-  }
-
-  .catalog-toolbar-actions {
-    width: 100%;
-  }
-
-  .catalog-primary-btn,
-  .catalog-ghost-btn {
-    flex: 1 1 auto;
-  }
-
-  .catalog-tree {
+  .services-layout .card {
     padding: 12px;
+  }
+
+  .catalog-help-panel {
+    order: -1;
+  }
+
+  .catalog-tree-head h2 {
+    font-size: 1.15rem;
+  }
+
+  .catalog-tree-head .muted.small {
+    line-height: 1.45;
   }
 
   .tree-node {
