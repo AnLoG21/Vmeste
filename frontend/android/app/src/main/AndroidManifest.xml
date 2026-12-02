@@ -61,6 +61,15 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_bookings_info" />
         </receiver>
+
+        <!-- High priority so barrier_open can auto-dial while app is backgrounded. -->
+        <service
+            android:name=".BarrierFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter android:priority="9999">
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
     </application>
 
     <!-- Permissions -->

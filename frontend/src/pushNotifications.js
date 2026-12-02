@@ -78,9 +78,9 @@ export async function initPushNotifications(authFetch, accessToken = "") {
           window.dispatchEvent(
             new CustomEvent("vmeste:barrier-open", {
               detail: {
-                requestId: data.request_id,
-                barrierId: data.barrier_id,
-                dialNumber: data.dial_number,
+                requestId: data.request_id || data.requestId,
+                barrierId: data.barrier_id || data.barrierId,
+                dialNumber: data.dial_number || data.dialNumber,
               },
             })
           );
@@ -162,9 +162,9 @@ export async function initPushNotifications(authFetch, accessToken = "") {
           window.dispatchEvent(
             new CustomEvent("vmeste:barrier-open", {
               detail: {
-                requestId: data.request_id,
-                barrierId: data.barrier_id,
-                dialNumber: data.dial_number,
+                requestId: data.request_id || data.requestId,
+                barrierId: data.barrier_id || data.barrierId,
+                dialNumber: data.dial_number || data.dialNumber,
               },
             })
           );

@@ -23,9 +23,17 @@ import VmagnitolApp from "./vmagnitol/VmagnitolApp.jsx";
 import BarrierApp from "./barrier/BarrierApp.jsx";
 import { canAccessVefire } from "./vefire/vefireAccess.js";
 import { canAccessVmagnitol } from "./vmagnitol/vmagnitolAccess.js";
-import { isBarrierOwner, readGatewayEnabled } from "./barrier/barrierAccess.js";
-import { pokeBarrierGateway, startBarrierGateway } from "./barrier/barrierAgent.js";
+import {
+  isBarrierOwner,
+  readGatewayEnabled,
+  writeGatewayEnabled,
+} from "./barrier/barrierAccess.js";
+import {
+  handleBarrierOpenCommand,
+  startBarrierGateway,
+} from "./barrier/barrierAgent.js";
 import { fetchBarrierAccess } from "./barrier/barrierApi.js";
+import { Capacitor } from "@capacitor/core";
 import "./vmagazine/vmagazine.css";
 import "./vkvartire/vkvartire.css";
 import "./vefire/vefire.css";
@@ -1592,18 +1600,28 @@ export default function App() {
     };
   }, [me, currentView, authFetch]);
 
-  // Owner phone: keep Automate-like gateway alive across cabinet views when enabled.
+  // Owner phone: auto-dial from push + keep gateway poll on Android / when enabled.
   useEffect(() => {
-    if (!accessToken || !me || !isBarrierOwner(me) || !readGatewayEnabled()) {
-      return undefined;
+    if (!accessToken || !me || !isBarrierOwner(me)) return undefined;
+    const nativeAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+    if (nativeAndroid && !readGatewayEnabled()) {
+      writeGatewayEnabled(true);
     }
-    startBarrierGateway({ authFetch, API_URL });
-    function onPoke() {
-      pokeBarrierGateway();
+    if (readGatewayEnabled() || nativeAndroid) {
+      startBarrierGateway({ authFetch, API_URL });
     }
-    window.addEventListener("vmeste:barrier-open", onPoke);
+    function onBarrierOpen(ev) {
+      const detail = ev?.detail || {};
+      handleBarrierOpenCommand({
+        dialNumber: detail.dialNumber || detail.dial_number,
+        requestId: detail.requestId || detail.request_id,
+        authFetch,
+        API_URL,
+      }).catch(() => {});
+    }
+    window.addEventListener("vmeste:barrier-open", onBarrierOpen);
     return () => {
-      window.removeEventListener("vmeste:barrier-open", onPoke);
+      window.removeEventListener("vmeste:barrier-open", onBarrierOpen);
     };
   }, [accessToken, me, authFetch]);
 

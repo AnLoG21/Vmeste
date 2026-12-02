@@ -213,6 +213,8 @@ class BarrierOpenView(APIView):
                     "dial_number": barrier.dial_number,
                 },
                 inbox=False,
+                # Data-only: Android delivers to MessagingService in background → auto-dial.
+                data_only=True,
             )
         except Exception:
             pass

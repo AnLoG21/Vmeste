@@ -349,8 +349,8 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
           <div className="barrier-card">
             <h3>Режим шлюза (аналог Automate)</h3>
             <p className="muted small">
-              Держите приложение открытым на телефоне с вашей SIM. Шлюз сам наберёт номер шлагбаума,
-              когда кто-то нажмёт «Открыть».
+              На Android шлюз включается сам. Держите приложение открытым — звонок пойдёт сразу. Если
+              свернули: нажмите на push «Открыть шлагбаум» — тоже сразу наберёт номер.
             </p>
             <label className="barrier-toggle">
               <input

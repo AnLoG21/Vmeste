@@ -64,8 +64,19 @@ def _access_token() -> str | None:
     return creds.token
 
 
-def send_fcm_to_tokens(tokens: list[str], *, title: str, body: str, data: dict | None = None) -> int:
-    """Send via FCM HTTP v1. Returns number of successful sends."""
+def send_fcm_to_tokens(
+    tokens: list[str],
+    *,
+    title: str,
+    body: str,
+    data: dict | None = None,
+    data_only: bool = False,
+) -> int:
+    """Send via FCM HTTP v1. Returns number of successful sends.
+
+    data_only=True skips the notification payload so Android delivers to the app
+    process even in background (needed for barrier auto-dial).
+    """
     project_id = _project_id()
     token_auth = _access_token()
     if not project_id or not token_auth or not tokens:
@@ -75,27 +86,41 @@ def send_fcm_to_tokens(tokens: list[str], *, title: str, body: str, data: dict |
 
     ok = 0
     payload_data = {str(k): str(v) for k, v in (data or {}).items()}
+    if title and "title" not in payload_data:
+        payload_data["title"] = title[:120]
+    if body and "body" not in payload_data:
+        payload_data["body"] = body[:240]
     url = f"https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
 
     for device_token in tokens:
-        message = {
-            "message": {
-                "token": device_token,
-                "notification": {"title": title[:120], "body": body[:240]},
-                "data": payload_data,
-                "android": {"priority": "HIGH"},
-                # iOS / APNs via FCM (ignored by Android clients)
-                "apns": {
-                    "headers": {"apns-priority": "10"},
-                    "payload": {
-                        "aps": {
-                            "alert": {"title": title[:120], "body": body[:240]},
-                            "sound": "default",
-                        }
-                    },
+        msg_body: dict = {
+            "token": device_token,
+            "data": payload_data,
+            "android": {"priority": "HIGH"},
+        }
+        if not data_only:
+            msg_body["notification"] = {"title": title[:120], "body": body[:240]}
+            msg_body["android"]["notification"] = {
+                "channel_id": "vmeste_default",
+                "notification_priority": "PRIORITY_MAX",
+                "default_vibrate_timings": True,
+            }
+            msg_body["apns"] = {
+                "headers": {"apns-priority": "10"},
+                "payload": {
+                    "aps": {
+                        "alert": {"title": title[:120], "body": body[:240]},
+                        "sound": "default",
+                    }
                 },
             }
-        }
+        else:
+            # Still wake iOS / show something useful if Cap handles data.
+            msg_body["apns"] = {
+                "headers": {"apns-priority": "10", "apns-push-type": "background"},
+                "payload": {"aps": {"content-available": 1}},
+            }
+        message = {"message": msg_body}
         req = urllib.request.Request(
             url,
             data=json.dumps(message).encode("utf-8"),
@@ -126,7 +151,16 @@ def send_fcm_to_tokens(tokens: list[str], *, title: str, body: str, data: dict |
     return ok
 
 
-def notify_users(user_ids, *, kind: str, title: str, body: str, payload: dict | None = None, inbox: bool = True):
+def notify_users(
+    user_ids,
+    *,
+    kind: str,
+    title: str,
+    body: str,
+    payload: dict | None = None,
+    inbox: bool = True,
+    data_only: bool = False,
+):
     """Create in-app rows (optional) and push to registered devices."""
     ids = list({int(x) for x in user_ids if x})
     if not ids:
@@ -139,4 +173,10 @@ def notify_users(user_ids, *, kind: str, title: str, body: str, payload: dict | 
         ]
         InAppNotification.objects.bulk_create(rows)
     tokens = list(DevicePushToken.objects.filter(user_id__in=ids).values_list("token", flat=True))
-    send_fcm_to_tokens(tokens, title=title, body=body, data={"kind": kind, **{str(k): str(v) for k, v in payload.items()}})
+    send_fcm_to_tokens(
+        tokens,
+        title=title,
+        body=body,
+        data={"kind": kind, **{str(k): str(v) for k, v in payload.items()}},
+        data_only=data_only,
+    )
