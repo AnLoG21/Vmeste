@@ -974,37 +974,6 @@ export default function App() {
     if (!canAccessVmagnitol(me)) setCurrentView("service_apps");
   }, [me, currentView]);
 
-  useEffect(() => {
-    if (!me || currentView !== "barrier") return;
-    if (isBarrierOwner(me)) return;
-    let cancelled = false;
-    fetchBarrierAccess(authFetch, API_URL)
-      .then((acc) => {
-        if (!cancelled && !acc?.can_access) setCurrentView("service_apps");
-      })
-      .catch(() => {
-        if (!cancelled) setCurrentView("service_apps");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [me, currentView, authFetch]);
-
-  // Owner phone: keep Automate-like gateway alive across cabinet views when enabled.
-  useEffect(() => {
-    if (!accessToken || !me || !isBarrierOwner(me) || !readGatewayEnabled()) {
-      return undefined;
-    }
-    startBarrierGateway({ authFetch, API_URL });
-    function onPoke() {
-      pokeBarrierGateway();
-    }
-    window.addEventListener("vmeste:barrier-open", onPoke);
-    return () => {
-      window.removeEventListener("vmeste:barrier-open", onPoke);
-    };
-  }, [accessToken, me, authFetch]);
-
   const chatActivityBadgeRef = useRef(0);
   useEffect(() => {
     const next = Number(chatActivity?.badge_count) || 0;
@@ -1606,6 +1575,37 @@ export default function App() {
     [refreshAccessToken],
   );
   authFetchRef.current = authFetch;
+
+  useEffect(() => {
+    if (!me || currentView !== "barrier") return;
+    if (isBarrierOwner(me)) return;
+    let cancelled = false;
+    fetchBarrierAccess(authFetch, API_URL)
+      .then((acc) => {
+        if (!cancelled && !acc?.can_access) setCurrentView("service_apps");
+      })
+      .catch(() => {
+        if (!cancelled) setCurrentView("service_apps");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [me, currentView, authFetch]);
+
+  // Owner phone: keep Automate-like gateway alive across cabinet views when enabled.
+  useEffect(() => {
+    if (!accessToken || !me || !isBarrierOwner(me) || !readGatewayEnabled()) {
+      return undefined;
+    }
+    startBarrierGateway({ authFetch, API_URL });
+    function onPoke() {
+      pokeBarrierGateway();
+    }
+    window.addEventListener("vmeste:barrier-open", onPoke);
+    return () => {
+      window.removeEventListener("vmeste:barrier-open", onPoke);
+    };
+  }, [accessToken, me, authFetch]);
 
   // Chat messaging / send / mark-read — state (conversations, messages, …) stays above.
   const {
