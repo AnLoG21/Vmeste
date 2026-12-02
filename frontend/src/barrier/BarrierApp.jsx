@@ -15,6 +15,7 @@ import { ensureCallPermission } from "./barrierDial.js";
 import {
   createBarrier,
   createGrant,
+  deleteBarrier,
   deleteGrant,
   fetchBarrierAccess,
   fetchOpenLatest,
@@ -23,6 +24,15 @@ import {
   openBarrier,
   updateBarrier,
 } from "./barrierApi.js";
+
+function friendlyApiError(err) {
+  const status = err?.status;
+  const msg = String(err?.message || "");
+  if (status === 404 || /not found/i.test(msg)) {
+    return "API шлагбаума недоступен (404). Нужен деплой бэкенда / migrate barrier.";
+  }
+  return msg || "Ошибка запроса";
+}
 
 export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
   const ownerLocal = isBarrierOwner(me);
@@ -40,10 +50,16 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
   const [latest, setLatest] = useState(null);
   const [gatewayOn, setGatewayOn] = useState(() => readGatewayEnabled());
   const [gatewayStatus, setGatewayStatus] = useState({ online: false, last: "" });
+  const [creatingNew, setCreatingNew] = useState(false);
 
   const isOwner = Boolean(access.is_owner || ownerLocal);
   const allowed = Boolean(access.can_access || isOwner);
-  const selected = barriers.find((b) => b.id === selectedId) || barriers[0] || null;
+  const selected =
+    !creatingNew && selectedId != null
+      ? barriers.find((b) => b.id === selectedId) || null
+      : creatingNew
+        ? null
+        : barriers[0] || null;
 
   const refresh = useCallback(async () => {
     const [acc, list, jobWrap] = await Promise.all([
@@ -55,9 +71,12 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
     const rows = Array.isArray(list) ? list : [];
     setBarriers(rows);
     setLatest(jobWrap?.job || null);
-    if (!selectedId && rows[0]) setSelectedId(rows[0].id);
+    setSelectedId((prev) => {
+      if (prev && rows.some((b) => b.id === prev)) return prev;
+      return rows[0]?.id ?? null;
+    });
     return rows;
-  }, [authFetch, API_URL, selectedId]);
+  }, [authFetch, API_URL]);
 
   useEffect(() => {
     if (!authFetch || !API_URL) return undefined;
@@ -66,7 +85,7 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
       try {
         await refresh();
       } catch (e) {
-        if (!cancelled) setError(e?.message || "Ошибка загрузки");
+        if (!cancelled) setError(friendlyApiError(e));
       } finally {
         if (!cancelled) setReady(true);
       }
@@ -82,14 +101,20 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
   }, [ready, allowed, onExit]);
 
   useEffect(() => {
-    if (!isOwner || !selected?.id || !authFetch) return undefined;
+    if (!isOwner || !selected?.id || !authFetch) {
+      setGrants([]);
+      return undefined;
+    }
     let cancelled = false;
     (async () => {
       try {
         const g = await listGrants(authFetch, API_URL, selected.id);
         if (!cancelled) setGrants(Array.isArray(g) ? g : []);
-      } catch {
-        if (!cancelled) setGrants([]);
+      } catch (e) {
+        if (!cancelled) {
+          setGrants([]);
+          if (e?.status === 404) setError(friendlyApiError(e));
+        }
       }
     })();
     return () => {
@@ -104,7 +129,16 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
       startBarrierGateway({
         authFetch,
         API_URL,
-        onStatus: setGatewayStatus,
+        onStatus: (st) => {
+          if (st && !st.online && /404|not found/i.test(String(st.last || ""))) {
+            setGatewayStatus({
+              online: false,
+              last: "404 — бэкенд шлагбаума не задеплоен",
+            });
+            return;
+          }
+          setGatewayStatus(st || { online: false, last: "" });
+        },
       });
       ensureCallPermission().catch(() => {});
     } else {
@@ -114,6 +148,13 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
     }
   }, [gatewayOn, isOwner, authFetch, API_URL]);
 
+  useEffect(() => {
+    if (selected && isOwner) {
+      setName(selected.name || "Шлагбаум");
+      setDialNumber(selected.dial_number || "");
+    }
+  }, [selected?.id, isOwner]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function onCreate(e) {
     e.preventDefault();
     setBusy(true);
@@ -122,11 +163,12 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
       const b = await createBarrier(authFetch, API_URL, { name, dial_number: dialNumber });
       setMsg("Шлагбаум сохранён");
       setDialNumber("");
+      setCreatingNew(false);
       const rows = await refresh();
       if (b?.id) setSelectedId(b.id);
       else if (rows[0]) setSelectedId(rows[0].id);
     } catch (err) {
-      setError(err?.message || "Не удалось создать");
+      setError(friendlyApiError(err) || "Не удалось создать");
     } finally {
       setBusy(false);
     }
@@ -145,7 +187,24 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
       setMsg("Сохранено");
       await refresh();
     } catch (err) {
-      setError(err?.message || "Не удалось сохранить");
+      setError(friendlyApiError(err) || "Не удалось сохранить");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onDelete(barrierId) {
+    if (!barrierId) return;
+    if (!window.confirm("Удалить этот шлагбаум и все доступы?")) return;
+    setBusy(true);
+    setError("");
+    try {
+      await deleteBarrier(authFetch, API_URL, barrierId);
+      setMsg("Шлагбаум удалён");
+      setCreatingNew(false);
+      await refresh();
+    } catch (err) {
+      setError(friendlyApiError(err) || "Не удалось удалить");
     } finally {
       setBusy(false);
     }
@@ -153,7 +212,10 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
 
   async function onGrant(e) {
     e.preventDefault();
-    if (!selected) return;
+    if (!selected) {
+      setError("Сначала создайте или выберите шлагбаум");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -163,7 +225,7 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
       const g = await listGrants(authFetch, API_URL, selected.id);
       setGrants(Array.isArray(g) ? g : []);
     } catch (err) {
-      setError(err?.message || "Не удалось выдать доступ");
+      setError(friendlyApiError(err) || "Не удалось выдать доступ");
     } finally {
       setBusy(false);
     }
@@ -176,7 +238,7 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
       await deleteGrant(authFetch, API_URL, selected.id, grantId);
       setGrants((prev) => prev.filter((g) => g.id !== grantId));
     } catch (err) {
-      setError(err?.message || "Не удалось отозвать");
+      setError(friendlyApiError(err) || "Не удалось отозвать");
     } finally {
       setBusy(false);
     }
@@ -191,18 +253,11 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
       setLatest(job);
       setMsg("Запрос отправлен на телефон владельца");
     } catch (err) {
-      setError(err?.message || "Не удалось открыть");
+      setError(friendlyApiError(err) || "Не удалось открыть");
     } finally {
       setBusy(false);
     }
   }
-
-  useEffect(() => {
-    if (selected && isOwner) {
-      setName(selected.name || "Шлагбаум");
-      setDialNumber(selected.dial_number || "");
-    }
-  }, [selected?.id, isOwner]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!ready) {
     return (
@@ -244,7 +299,10 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
       {msg ? <p className="muted barrier-status">{msg}</p> : null}
 
       {barriers.map((b) => (
-        <div key={b.id} className="barrier-card">
+        <div
+          key={b.id}
+          className={`barrier-card${selected?.id === b.id && !creatingNew ? " barrier-card--active" : ""}`}
+        >
           <h3>{b.name}</h3>
           {isOwner && b.dial_number ? (
             <p className="muted small">Номер: {b.dial_number}</p>
@@ -261,13 +319,26 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
               Открыть
             </button>
             {isOwner ? (
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => setSelectedId(b.id)}
-              >
-                Настроить
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    setCreatingNew(false);
+                    setSelectedId(b.id);
+                  }}
+                >
+                  Настроить / доступ
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() => onDelete(b.id)}
+                >
+                  Удалить
+                </button>
+              </>
             ) : null}
           </div>
         </div>
@@ -296,8 +367,8 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
           </div>
 
           <div className="barrier-card">
-            <h3>{selected ? "Настройки шлагбаума" : "Добавить шлагбаум"}</h3>
-            <form className="barrier-form" onSubmit={selected ? onSaveSelected : onCreate}>
+            <h3>{selected && !creatingNew ? "Настройки шлагбаума" : "Добавить шлагбаум"}</h3>
+            <form className="barrier-form" onSubmit={selected && !creatingNew ? onSaveSelected : onCreate}>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -308,65 +379,82 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
                 value={dialNumber}
                 onChange={(e) => setDialNumber(e.target.value)}
                 placeholder="Номер шлагбаума +7…"
-                required={!selected}
+                required={!selected || creatingNew}
                 inputMode="tel"
               />
               <div className="barrier-actions">
                 <button type="submit" disabled={busy}>
-                  {selected ? "Сохранить" : "Создать"}
+                  {selected && !creatingNew ? "Сохранить" : "Создать"}
                 </button>
-                {selected ? (
+                {selected && !creatingNew ? (
                   <button
                     type="button"
                     className="secondary"
                     onClick={() => {
+                      setCreatingNew(true);
                       setSelectedId(null);
                       setName("Шлагбаум");
                       setDialNumber("");
+                      setGrants([]);
                     }}
                   >
                     Новый
+                  </button>
+                ) : barriers.length ? (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => {
+                      setCreatingNew(false);
+                      setSelectedId(barriers[0].id);
+                    }}
+                  >
+                    К списку
                   </button>
                 ) : null}
               </div>
             </form>
           </div>
 
-          {selected ? (
-            <div className="barrier-card">
-              <h3>Доступ по почте</h3>
-              <p className="muted small">
-                Только аккаунт a.loginov150 может выдавать доступ. Укажите email пользователя Вместе —
-                у него появится этот сервис.
-              </p>
-              <form className="barrier-form" onSubmit={onGrant}>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="email@example.com"
-                  required
-                />
-                <button type="submit" disabled={busy || !email.trim()}>
-                  Выдать доступ
-                </button>
-              </form>
-              <ul className="barrier-grant-list">
-                {grants.map((g) => (
-                  <li key={g.id}>
-                    <span>
-                      {g.email || g.username}
-                      {g.username ? ` · @${g.username}` : ""}
-                    </span>
-                    <button type="button" className="secondary" onClick={() => onRevoke(g.id)}>
-                      Отозвать
-                    </button>
-                  </li>
-                ))}
-                {!grants.length ? <li className="muted">Пока никому не выдано</li> : null}
-              </ul>
-            </div>
-          ) : null}
+          <div className="barrier-card">
+            <h3>Доступ по почте</h3>
+            {!selected || creatingNew ? (
+              <p className="muted small">Сначала создайте или выберите шлагбаум кнопкой «Настроить / доступ».</p>
+            ) : (
+              <>
+                <p className="muted small">
+                  Для «{selected.name}»: укажите email пользователя Вместе — у него появится этот сервис.
+                </p>
+                <form className="barrier-form" onSubmit={onGrant}>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="email@example.com"
+                    required
+                    autoComplete="email"
+                  />
+                  <button type="submit" disabled={busy || !email.trim()}>
+                    Выдать доступ
+                  </button>
+                </form>
+                <ul className="barrier-grant-list">
+                  {grants.map((g) => (
+                    <li key={g.id}>
+                      <span>
+                        {g.email || g.username}
+                        {g.username ? ` · @${g.username}` : ""}
+                      </span>
+                      <button type="button" className="secondary" onClick={() => onRevoke(g.id)}>
+                        Отозвать
+                      </button>
+                    </li>
+                  ))}
+                  {!grants.length ? <li className="muted">Пока никому не выдано</li> : null}
+                </ul>
+              </>
+            )}
+          </div>
         </>
       ) : null}
 

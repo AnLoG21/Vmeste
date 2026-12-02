@@ -108,6 +108,14 @@ class BarrierDetailView(APIView):
         barrier.save()
         return Response(BarrierSerializer(barrier, context={"request": request}).data)
 
+    def delete(self, request, pk: int):
+        if not user_is_barrier_owner(request.user):
+            return Response({"detail": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        deleted, _ = Barrier.objects.filter(pk=pk, owner=request.user).delete()
+        if not deleted:
+            return Response({"detail": "Not found"}, status=status.HTTP_404_NOT_FOUND)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 class BarrierGrantListCreateView(APIView):
     permission_classes = [IsAuthenticated]

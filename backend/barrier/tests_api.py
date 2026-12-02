@@ -60,6 +60,18 @@ class BarrierApiTests(APITestCase):
         )
         self.assertEqual(guest_denied.status_code, 403)
 
+    def test_owner_can_delete_barrier(self):
+        created = self.owner_api.post(
+            "/api/barrier/", {"name": "Временный", "dial_number": "+79001112233"}, format="json"
+        )
+        self.assertEqual(created.status_code, 201)
+        pk = created.data["id"]
+        gone = self.owner_api.delete(f"/api/barrier/{pk}/")
+        self.assertEqual(gone.status_code, 204)
+        listed = self.owner_api.get("/api/barrier/")
+        self.assertEqual(listed.status_code, 200)
+        self.assertFalse(any(row["id"] == pk for row in listed.data))
+
     def test_open_queue_claim_ack(self):
         barrier = Barrier.objects.create(owner=self.owner, dial_number="+79007654321")
         BarrierGrant.objects.create(

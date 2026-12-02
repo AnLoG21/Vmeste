@@ -40,6 +40,14 @@ export function updateBarrier(authFetch, API_URL, id, body) {
   }).then(parse);
 }
 
+export function deleteBarrier(authFetch, API_URL, id) {
+  return authFetch(`${API_URL}/barrier/${id}/`, { method: "DELETE" }).then((res) => {
+    if (!res.ok && res.status !== 204) {
+      return parse(res);
+    }
+  });
+}
+
 export function listGrants(authFetch, API_URL, barrierId) {
   return authFetch(`${API_URL}/barrier/${barrierId}/grants/`).then(parse);
 }

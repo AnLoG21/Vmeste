@@ -11,6 +11,9 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
   color: var(--ink);
   font-family: Manrope, Segoe UI, system-ui, sans-serif;
   background: var(--warm-chrome);
@@ -147,7 +150,7 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
 .landing-hero::before {
   content: "";
   position: absolute;
-  inset: -8% -12% auto;
+  inset: -8% 0 auto;
   height: min(70%, 520px);
   background:
     radial-gradient(ellipse 70% 80% at 78% 30%, rgba(255, 122, 0, 0.16), transparent 62%),
@@ -838,9 +841,11 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
 .landing-footer-badges {
   margin: 16px 0 0;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 12px;
+  gap: 10px 12px;
+  max-width: 100%;
 }
 
 .landing-footer-badge {
@@ -848,6 +853,7 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
   line-height: 0;
   opacity: 0.92;
   transition: opacity 0.15s ease;
+  max-width: min(194px, 42vw);
 }
 
 .landing-footer-badge:hover {
@@ -856,9 +862,9 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
 
 .landing-footer-badge img {
   display: block;
-  width: 194px;
+  width: 100%;
   height: auto;
-  max-width: 100%;
+  max-width: 194px;
 }
 
 /* Zapustilis badge: keep natural aspect from SVG */
@@ -1374,7 +1380,12 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
     grid-template-areas: "logo auth";
     align-items: center;
     gap: 8px;
-    padding: 8px 10px;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 8px 16px;
+    max-width: none;
+    width: auto;
+    box-sizing: border-box;
   }
 
   .page--guest .hero.top-row.page-header-guest > .brand-btn {

@@ -29,6 +29,10 @@
   margin-bottom: 12px;
 }
 
+.barrier-card--active {
+  border-color: color-mix(in srgb, #1b4d3e 55%, transparent);
+}
+
 .barrier-card h3 {
   margin: 0 0 6px;
   font-size: 1.05rem;

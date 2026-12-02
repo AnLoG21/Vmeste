@@ -1,5 +1,6 @@
 """Who may own / administer the barrier microservice."""
 
+# Keep in sync with frontend/src/barrier/barrierAccess.js
 OWNER_USERNAMES = {"a.loginov150"}
 
 
