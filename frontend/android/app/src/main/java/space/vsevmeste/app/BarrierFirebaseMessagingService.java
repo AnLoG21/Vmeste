@@ -1,17 +1,13 @@
 package space.vsevmeste.app;
 
-import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
-import androidx.core.content.ContextCompat;
 
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
@@ -19,8 +15,7 @@ import com.google.firebase.messaging.RemoteMessage;
 import java.util.Map;
 
 /**
- * Auto-dials the barrier GSM number when a barrier_open FCM arrives,
- * even if the WebView is backgrounded. Other pushes fall through to default UX.
+ * On barrier_open: place a real call even if the phone is locked / app backgrounded.
  */
 public class BarrierFirebaseMessagingService extends FirebaseMessagingService {
     private static final String TAG = "BarrierFcm";
@@ -31,7 +26,6 @@ public class BarrierFirebaseMessagingService extends FirebaseMessagingService {
         Map<String, String> data = message.getData();
         String kind = data != null ? data.get("kind") : null;
         if (!"barrier_open".equals(kind)) {
-            // Let Capacitor / system handle non-barrier pushes.
             super.onMessageReceived(message);
             return;
         }
@@ -39,37 +33,21 @@ public class BarrierFirebaseMessagingService extends FirebaseMessagingService {
         String number = data.get("dial_number");
         String title = data.containsKey("title") ? data.get("title") : "Шлагбаум";
         String body = data.containsKey("body") ? data.get("body") : "Открыть";
-        if (message.getNotification() != null) {
-            if (message.getNotification().getTitle() != null) {
-                title = message.getNotification().getTitle();
-            }
-            if (message.getNotification().getBody() != null) {
-                body = message.getNotification().getBody();
-            }
-        }
 
         boolean dialed = false;
         if (number != null && !number.trim().isEmpty()) {
-            dialed = tryPlaceCall(number.trim());
+            try {
+                if (BarrierCallHelper.hasCallPermission(this)) {
+                    BarrierCallHelper.placeCallOverLock(this, number.trim());
+                    dialed = true;
+                } else {
+                    Log.w(TAG, "CALL_PHONE missing — cannot auto-call");
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "auto-call failed", e);
+            }
         }
-        showNotification(title, dialed ? (body + " · звонок") : body, data);
-    }
-
-    private boolean tryPlaceCall(String number) {
-        try {
-            boolean canCall =
-                ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE)
-                    == PackageManager.PERMISSION_GRANTED;
-            Uri uri = Uri.parse("tel:" + number);
-            Intent intent = new Intent(canCall ? Intent.ACTION_CALL : Intent.ACTION_DIAL, uri);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-            Log.i(TAG, "barrier dial " + (canCall ? "CALL" : "DIAL") + " " + number);
-            return canCall;
-        } catch (Exception e) {
-            Log.e(TAG, "barrier dial failed", e);
-            return false;
-        }
+        showNotification(title, dialed ? (body + " · звонок") : (body + " · нет разрешения на звонки"), data);
     }
 
     private void showNotification(String title, String body, Map<String, String> data) {
@@ -92,6 +70,7 @@ public class BarrierFirebaseMessagingService extends FirebaseMessagingService {
             .setContentTitle(title != null ? title : "Шлагбаум")
             .setContentText(body != null ? body : "Открыть")
             .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_CALL)
             .setAutoCancel(true)
             .setContentIntent(pi);
         NotificationManager nm = getSystemService(NotificationManager.class);

@@ -320,18 +320,22 @@ export function ServicesHub({
 }) {
   const showVefire = canAccessVefire(me);
   const showVmagnitol = canAccessVmagnitol(me);
-  const [showBarrier, setShowBarrier] = useState(() => isBarrierOwner(me));
+  const [showBarrier, setShowBarrier] = useState(
+    () => isBarrierOwner(me) || Boolean(me?.barrier_can_access || me?.barrier_is_owner),
+  );
 
   useEffect(() => {
-    if (!authFetch || !me) {
-      setShowBarrier(isBarrierOwner(me));
-      return undefined;
-    }
-    if (isBarrierOwner(me)) {
+    const fromMe = isBarrierOwner(me) || Boolean(me?.barrier_can_access || me?.barrier_is_owner);
+    if (fromMe) {
       setShowBarrier(true);
       return undefined;
     }
+    if (!authFetch || !me) {
+      setShowBarrier(false);
+      return undefined;
+    }
     let cancelled = false;
+    // Fallback if older /me/ without barrier fields.
     fetchBarrierAccess(authFetch, API_URL)
       .then((acc) => {
         if (!cancelled) setShowBarrier(Boolean(acc?.can_access));
@@ -342,7 +346,7 @@ export function ServicesHub({
     return () => {
       cancelled = true;
     };
-  }, [authFetch, me]);
+  }, [authFetch, me, me?.barrier_can_access, me?.barrier_is_owner, me?.username]);
 
   return (
     <section className="card services-hub cabinet-sheet">

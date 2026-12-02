@@ -3,24 +3,24 @@ import { Capacitor, registerPlugin } from "@capacitor/core";
 const BarrierDial = registerPlugin("BarrierDial");
 
 /**
- * Place a call to the barrier GSM number from the owner phone.
- * Native Android: ACTION_CALL (Automate-like). Web: tel: fallback.
+ * Place a real outgoing call from the owner phone.
+ * Android: TelecomManager / ACTION_CALL via native plugin (never dialer-only).
+ * Web: tel: fallback (browser cannot auto-call).
  */
 export async function dialBarrierNumber(number) {
   const n = String(number || "").trim();
   if (!n) throw new Error("Нет номера шлагбаума");
 
   if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") {
-    try {
-      const res = await BarrierDial.dial({ number: n });
-      return { ok: true, mode: res?.mode || "call" };
-    } catch (e) {
-      // Fallback: open dialer UI
-      window.location.href = `tel:${n}`;
-      return { ok: true, mode: "tel_fallback", error: e?.message || "" };
+    const perm = await ensureCallPermission();
+    if (!perm.granted) {
+      throw new Error("Разрешите звонки в настройках Android для приложения Вместе");
     }
+    const res = await BarrierDial.dial({ number: n });
+    return { ok: true, mode: res?.mode || "call" };
   }
 
+  // Browser cannot place a call without user confirmation.
   window.location.href = `tel:${n}`;
   return { ok: true, mode: "tel" };
 }

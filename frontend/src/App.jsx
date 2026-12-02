@@ -2299,6 +2299,19 @@ export default function App() {
     }
     const data = await response.json();
     applyAuthTokens(data);
+    // Warm /me/ immediately so cabinet paints without waiting on the effect tick.
+    try {
+      const meRes = await fetch(`${API_URL}/users/me/`, {
+        headers: { Authorization: `Bearer ${data.access}` },
+      });
+      if (meRes.ok) {
+        const meData = await meRes.json();
+        setMe(meData);
+      }
+    } catch {
+      /* loadMe effect will retry */
+    }
+    setAuthStatus("");
   }
 
   function logout() {

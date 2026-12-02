@@ -1,8 +1,6 @@
 package space.vsevmeste.app;
 
 import android.Manifest;
-import android.content.Intent;
-import android.net.Uri;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -13,8 +11,7 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
 /**
- * Places a phone call (ACTION_CALL) — Automate-like gateway for the barrier microservice.
- * Requires CALL_PHONE; falls back to ACTION_DIAL if permission is denied.
+ * Places a real outgoing call (TelecomManager / ACTION_CALL). Never opens dialer-only UI.
  */
 @CapacitorPlugin(
     name = "BarrierDial",
@@ -34,19 +31,21 @@ public class BarrierDialPlugin extends Plugin {
             call.reject("number required");
             return;
         }
-        String cleaned = number.trim();
         if (getPermissionState("phone") != com.getcapacitor.PermissionState.GRANTED) {
             requestPermissionForAlias("phone", call, "phonePermsCallback");
             return;
         }
-        placeCall(call, cleaned, true);
+        doCall(call, number.trim());
     }
 
     @PermissionCallback
     private void phonePermsCallback(PluginCall call) {
         String number = call.getString("number", "");
-        boolean granted = getPermissionState("phone") == com.getcapacitor.PermissionState.GRANTED;
-        placeCall(call, number == null ? "" : number.trim(), granted);
+        if (getPermissionState("phone") != com.getcapacitor.PermissionState.GRANTED) {
+            call.reject("Нужно разрешение «Телефон / звонки» для автооткрытия шлагбаума");
+            return;
+        }
+        doCall(call, number == null ? "" : number.trim());
     }
 
     @PluginMethod
@@ -74,22 +73,20 @@ public class BarrierDialPlugin extends Plugin {
         call.resolve(ret);
     }
 
-    private void placeCall(PluginCall call, String number, boolean autoCall) {
+    private void doCall(PluginCall call, String number) {
         if (number.isEmpty()) {
             call.reject("number required");
             return;
         }
         try {
-            Uri uri = Uri.parse("tel:" + number);
-            Intent intent = new Intent(autoCall ? Intent.ACTION_CALL : Intent.ACTION_DIAL, uri);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getActivity().startActivity(intent);
+            // Over-lock activity so a locked phone still places the call.
+            BarrierCallHelper.placeCallOverLock(getContext(), number);
             JSObject ret = new JSObject();
             ret.put("ok", true);
-            ret.put("mode", autoCall ? "call" : "dial");
+            ret.put("mode", "call");
             call.resolve(ret);
         } catch (Exception e) {
-            call.reject(e.getMessage() != null ? e.getMessage() : "dial failed");
+            call.reject(e.getMessage() != null ? e.getMessage() : "call failed");
         }
     }
 }

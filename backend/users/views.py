@@ -250,6 +250,15 @@ class MeView(APIView):
             data["setup_progress"] = build_setup_progress(u)
         else:
             data["setup_progress"] = []
+        # Barrier hub visibility without a second round-trip after login.
+        try:
+            from barrier.access import user_can_see_barrier_app, user_is_barrier_owner
+
+            data["barrier_is_owner"] = user_is_barrier_owner(u)
+            data["barrier_can_access"] = user_can_see_barrier_app(u)
+        except Exception:
+            data["barrier_is_owner"] = False
+            data["barrier_can_access"] = False
         return Response(data)
 
     def patch(self, request):

@@ -35,9 +35,15 @@ function friendlyApiError(err) {
 }
 
 export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
-  const ownerLocal = isBarrierOwner(me);
-  const [access, setAccess] = useState({ can_access: ownerLocal, is_owner: ownerLocal });
-  const [ready, setReady] = useState(ownerLocal);
+  const ownerLocal = isBarrierOwner(me) || Boolean(me?.barrier_is_owner);
+  const accessFromMe = ownerLocal || Boolean(me?.barrier_can_access);
+  const [access, setAccess] = useState({
+    can_access: accessFromMe,
+    is_owner: ownerLocal,
+  });
+  // Don't block the whole screen on network — show shell immediately when access known.
+  const [ready, setReady] = useState(accessFromMe);
+  const [loadingData, setLoadingData] = useState(true);
   const [barriers, setBarriers] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [grants, setGrants] = useState([]);
@@ -81,13 +87,17 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
   useEffect(() => {
     if (!authFetch || !API_URL) return undefined;
     let cancelled = false;
+    setLoadingData(true);
     (async () => {
       try {
         await refresh();
       } catch (e) {
         if (!cancelled) setError(friendlyApiError(e));
       } finally {
-        if (!cancelled) setReady(true);
+        if (!cancelled) {
+          setReady(true);
+          setLoadingData(false);
+        }
       }
     })();
     return () => {
@@ -297,6 +307,7 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
 
       {error ? <p className="error">{error}</p> : null}
       {msg ? <p className="muted barrier-status">{msg}</p> : null}
+      {loadingData ? <p className="muted barrier-status">Обновляю данные…</p> : null}
 
       {barriers.map((b) => (
         <div
@@ -349,9 +360,27 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
           <div className="barrier-card">
             <h3>Режим шлюза (аналог Automate)</h3>
             <p className="muted small">
-              На Android шлюз включается сам. Держите приложение открытым — звонок пойдёт сразу. Если
-              свернули: нажмите на push «Открыть шлагбаум» — тоже сразу наберёт номер.
+              Нужно разрешение Android «Телефон / совершать звонки». Тогда при «Открыть» телефон сам
+              начнёт звонок на номер шлагбаума — даже на блокировке. Без разрешения будет только
+              набор номера вручную.
             </p>
+            <div className="barrier-actions">
+              <button
+                type="button"
+                className="secondary"
+                onClick={() =>
+                  ensureCallPermission().then((p) => {
+                    setMsg(
+                      p.granted
+                        ? "Разрешение на звонки получено"
+                        : "Разрешение не выдано — откройте настройки приложения",
+                    );
+                  })
+                }
+              >
+                Разрешить звонки
+              </button>
+            </div>
             <label className="barrier-toggle">
               <input
                 type="checkbox"
