@@ -39,7 +39,11 @@ test.describe("Client review supplement", () => {
     await page.goto("/activity");
     await expect(page.getByRole("button", { name: "Меню" })).toBeVisible({ timeout: 20_000 });
     await page.getByRole("button", { name: "Меню" }).click();
-    await page.getByRole("button", { name: "История записей" }).click();
+    // Cabinet menu items use role="menuitem" (menu sheet), not button.
+    const historyItem = page.getByRole("menuitem", { name: "История записей" });
+    await expect(historyItem).toBeVisible({ timeout: 15_000 });
+    await historyItem.scrollIntoViewIfNeeded();
+    await historyItem.click();
 
     await expect(page.getByRole("heading", { name: "История записей", exact: true })).toBeVisible({
       timeout: 15_000,
