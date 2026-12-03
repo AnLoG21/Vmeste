@@ -344,6 +344,84 @@
   background: #fff;
 }
 
+/* Dual horizontal scroll (top + bottom), landing peach scrollbar */
+.mp-hscroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #ffd9bd;
+  overflow: hidden;
+}
+
+.mp-hscroll-bar {
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 14px;
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, #fff8f2 0%, #fff 100%);
+  border-bottom: 1px solid #ffe6d2;
+}
+
+.mp-hscroll-spacer {
+  height: 1px;
+  pointer-events: none;
+}
+
+.mp-hscroll-body {
+  overflow-x: auto;
+  overflow-y: visible;
+  max-width: 100%;
+}
+
+.mp-table-wrap--products.mp-hscroll {
+  overflow: hidden;
+}
+
+.mp-table-wrap--products .mp-table-products {
+  min-width: 980px;
+  width: max-content;
+  max-width: none;
+}
+
+/* Override cabinet-wide hidden scrollbars for this control */
+.page-logged .mp-hscroll-bar,
+.page-logged .mp-hscroll-body,
+.mp-hscroll-bar,
+.mp-hscroll-body {
+  scrollbar-width: thin;
+  scrollbar-color: #ffbf8a transparent;
+  -ms-overflow-style: auto;
+}
+
+.page-logged .mp-hscroll-bar::-webkit-scrollbar,
+.page-logged .mp-hscroll-body::-webkit-scrollbar,
+.mp-hscroll-bar::-webkit-scrollbar,
+.mp-hscroll-body::-webkit-scrollbar {
+  width: 10px !important;
+  height: 10px !important;
+  display: block !important;
+  background: transparent;
+}
+
+.page-logged .mp-hscroll-bar::-webkit-scrollbar-thumb,
+.page-logged .mp-hscroll-body::-webkit-scrollbar-thumb,
+.mp-hscroll-bar::-webkit-scrollbar-thumb,
+.mp-hscroll-body::-webkit-scrollbar-thumb {
+  background: #ffbf8a !important;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.page-logged .mp-hscroll-bar::-webkit-scrollbar-track,
+.page-logged .mp-hscroll-body::-webkit-scrollbar-track,
+.mp-hscroll-bar::-webkit-scrollbar-track,
+.mp-hscroll-body::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
 .mp-table-products .mp-cell-name {
   max-width: 220px;
   overflow: hidden;

@@ -797,6 +797,61 @@ function holdRuleKey(row, draft = {}) {
   return `sku:${offer}|${nm}`;
 }
 
+/** Horizontal scroll with mirrored top + bottom bars (landing peach scrollbar). */
+function MpDualHScroll({ children, className = "", depsKey = "" }) {
+  const topRef = useRef(null);
+  const bodyRef = useRef(null);
+  const spacerRef = useRef(null);
+  const syncingRef = useRef(false);
+
+  const syncSpacer = useCallback(() => {
+    const body = bodyRef.current;
+    const spacer = spacerRef.current;
+    if (!body || !spacer) return;
+    spacer.style.width = `${Math.max(body.scrollWidth, body.clientWidth)}px`;
+  }, []);
+
+  useEffect(() => {
+    syncSpacer();
+    const body = bodyRef.current;
+    if (!body || typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(() => syncSpacer());
+    ro.observe(body);
+    const table = body.querySelector("table");
+    if (table) ro.observe(table);
+    window.addEventListener("resize", syncSpacer);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", syncSpacer);
+    };
+  }, [syncSpacer, depsKey, children]);
+
+  function onScroll(source) {
+    if (syncingRef.current) return;
+    syncingRef.current = true;
+    const left = source.scrollLeft;
+    if (topRef.current && source !== topRef.current) topRef.current.scrollLeft = left;
+    if (bodyRef.current && source !== bodyRef.current) bodyRef.current.scrollLeft = left;
+    syncingRef.current = false;
+  }
+
+  return (
+    <div className={`mp-hscroll ${className}`.trim()}>
+      <div
+        className="mp-hscroll-bar mp-hscroll-bar--top"
+        ref={topRef}
+        onScroll={(e) => onScroll(e.currentTarget)}
+        aria-hidden
+      >
+        <div className="mp-hscroll-spacer" ref={spacerRef} />
+      </div>
+      <div className="mp-hscroll-body" ref={bodyRef} onScroll={(e) => onScroll(e.currentTarget)}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function validateProductForImport(row, marketplace, fields) {
   const errors = [];
   const offerId = String(row.offer_id || row.wb_sku || "").trim();
@@ -4343,7 +4398,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             </div>
           </div>
 
-          <div className="mp-table-wrap">
+          <MpDualHScroll className="mp-table-wrap mp-table-wrap--products" depsKey={`${mp}-${filteredHistory.length}-${search}`}>
             <table className="mp-table mp-table-products">
               <thead>
                 <tr>
@@ -4535,7 +4590,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                 <p className="muted">Создайте карточку товара или нажмите «Подтянуть с площадки».</p>
               </EmptyState>
             ) : null}
-          </div>
+          </MpDualHScroll>
           {repricePlans.length ? (
             <div className="mp-reprice-plans">
               <h4>План удержания</h4>
