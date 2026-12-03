@@ -29,7 +29,8 @@ def _active_rules(settings_obj: MarketplaceSettings, rules: list | None = None) 
     for item in raw:
         if not isinstance(item, dict):
             continue
-        if item.get("enabled") is False:
+        # Only explicitly enabled rules participate in auto hold
+        if not item.get("enabled"):
             continue
         try:
             target = float(item.get("target_buyer_price") or 0)

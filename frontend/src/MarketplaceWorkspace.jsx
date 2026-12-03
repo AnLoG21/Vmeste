@@ -775,14 +775,26 @@ function variantGroupKey(row) {
 
 function sppRuleForRow(rules, row) {
   const list = Array.isArray(rules) ? rules : [];
+  if (!row) return null;
   const ids = marketplaceIdsFromRow(row);
   const offer = String(row?.offer_id || ids.vendorCode || "").trim();
   const nm = String(ids.nmId || "").trim();
+  const hid = Number(row.id);
   return (
-    list.find((r) => offer && String(r.offer_id || "") === offer) ||
-    list.find((r) => nm && String(r.nm_id || "") === nm) ||
+    list.find((r) => hid && Number(r.history_id) === hid) ||
+    list.find((r) => offer && String(r.offer_id || "") === offer && String(r.nm_id || "") === nm) ||
+    list.find((r) => offer && String(r.offer_id || "") === offer && !String(r.nm_id || "").trim()) ||
     null
   );
+}
+
+function holdRuleKey(row, draft = {}) {
+  const ids = row ? marketplaceIdsFromRow(row) : { vendorCode: "", nmId: "" };
+  const offer = String(draft.offer_id || row?.offer_id || ids.vendorCode || "").trim();
+  const nm = String(draft.nm_id || ids.nmId || "").trim();
+  const hid = Number(draft.history_id || row?.id || 0);
+  if (hid) return `id:${hid}`;
+  return `sku:${offer}|${nm}`;
 }
 
 function validateProductForImport(row, marketplace, fields) {
@@ -2164,9 +2176,15 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     const rule = sppRuleForRow(keysForm.spp_rules || settings?.spp_rules, row);
     const ids = marketplaceIdsFromRow(row);
     return {
-      target_buyer_price: rule?.target_buyer_price != null ? String(rule.target_buyer_price) : row.product?.price != null ? String(row.product.price) : "",
+      history_id: row.id,
+      target_buyer_price:
+        rule?.target_buyer_price != null
+          ? String(rule.target_buyer_price)
+          : row.product?.price != null
+            ? String(row.product.price)
+            : "",
       spp_percent: rule?.spp_percent != null ? String(rule.spp_percent) : "0",
-      enabled: rule ? rule.enabled !== false : false,
+      enabled: Boolean(rule?.enabled),
       offer_id: String(row.offer_id || ids.vendorCode || ""),
       nm_id: String(ids.nmId || ""),
     };
@@ -2175,7 +2193,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
   function updateHoldDraft(row, patch) {
     setPriceHoldDraft((prev) => ({
       ...prev,
-      [row.id]: { ...holdDraftFor(row), ...patch },
+      [row.id]: { ...holdDraftFor(row), history_id: row.id, ...patch },
     }));
   }
 
@@ -2183,17 +2201,21 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     const baseRules = Array.isArray(keysForm.spp_rules) ? [...keysForm.spp_rules] : [];
     const byKey = new Map();
     for (const r of baseRules) {
-      const k = `${r.offer_id || ""}|${r.nm_id || ""}`;
+      const k = r.history_id ? `id:${Number(r.history_id)}` : `sku:${r.offer_id || ""}|${r.nm_id || ""}`;
       byKey.set(k, { ...r });
     }
-    const drafts = extraRules || Object.entries(priceHoldDraft).map(([id, d]) => ({ id: Number(id), ...d }));
+    const drafts = extraRules || Object.entries(priceHoldDraft).map(([id, d]) => ({ id: Number(id), history_id: Number(id), ...d }));
     for (const d of drafts) {
-      const row = history.find((h) => h.id === Number(d.id)) || filteredHistory.find((h) => h.id === Number(d.id));
+      const row =
+        history.find((h) => h.id === Number(d.history_id || d.id)) ||
+        filteredHistory.find((h) => h.id === Number(d.history_id || d.id));
       const ids = row ? marketplaceIdsFromRow(row) : { vendorCode: d.offer_id, nmId: d.nm_id };
       const offer = String(d.offer_id || row?.offer_id || ids.vendorCode || "").trim();
       const nm = String(d.nm_id || ids.nmId || "").trim();
-      const key = `${offer}|${nm}`;
+      const historyId = Number(d.history_id || d.id || row?.id || 0) || null;
+      const key = holdRuleKey(row, { ...d, history_id: historyId, offer_id: offer, nm_id: nm });
       byKey.set(key, {
+        history_id: historyId,
         offer_id: offer,
         nm_id: nm,
         target_buyer_price: Number(String(d.target_buyer_price || "0").replace(",", ".")) || 0,
@@ -2202,23 +2224,44 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
         enabled: Boolean(d.enabled),
       });
     }
-    const nextRules = Array.from(byKey.values()).filter((r) => r.offer_id || r.nm_id);
-    updateKeysForm({ spp_rules: nextRules, spp_reprice_enabled: true });
+    const nextRules = Array.from(byKey.values()).filter((r) => r.offer_id || r.nm_id || r.history_id);
+    const anyEnabled = nextRules.some((r) => r.enabled && Number(r.target_buyer_price) > 0);
+    updateKeysForm({ spp_rules: nextRules, spp_reprice_enabled: anyEnabled ? true : Boolean(keysForm.spp_reprice_enabled) });
     const res = await authFetch(`${base}/settings/`, {
       method: "PATCH",
-      body: JSON.stringify({ spp_rules: nextRules, spp_reprice_enabled: true }),
+      body: JSON.stringify({
+        spp_rules: nextRules,
+        // Keep global auto on if at least one SKU is held; do not force-on when only disabling one
+        ...(anyEnabled ? { spp_reprice_enabled: true } : {}),
+      }),
     });
     if (!res.ok) throw new Error(await readError(res));
     await loadSettings({ syncForm: true });
     return nextRules;
   }
 
-  async function saveHoldForRow(row) {
-    await withBusy("price-hold", async () => {
+  async function toggleHoldForRow(row) {
+    await withBusy(`price-hold-${row.id}`, async () => {
       const draft = holdDraftFor(row);
-      await savePriceHoldRules([{ id: row.id, ...draft, enabled: true }]);
-      updateHoldDraft(row, { enabled: true });
-      setStatus(`Удержание цены включено для ${row.offer_id}: цель ${draft.target_buyer_price} ₽.`);
+      const nextEnabled = !draft.enabled;
+      if (nextEnabled && !(Number(String(draft.target_buyer_price || "0").replace(",", ".")) > 0)) {
+        throw new Error("Укажите целевую цену для покупателя, затем включите удержание.");
+      }
+      await savePriceHoldRules([
+        {
+          id: row.id,
+          history_id: row.id,
+          ...draft,
+          enabled: nextEnabled,
+        },
+      ]);
+      // Reset drafts so each row re-reads its own rule (no shared/stale enabled flag)
+      setPriceHoldDraft({});
+      setStatus(
+        nextEnabled
+          ? `Удержание включено для ${row.offer_id}: цель ${draft.target_buyer_price} ₽.`
+          : `Удержание выключено для ${row.offer_id}.`,
+      );
     });
   }
 
@@ -4390,9 +4433,9 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                             <button
                               type="button"
                               className={`mp-hold-toggle ${hold.enabled ? "is-on" : ""}`}
-                              title="Удерживать цену"
-                              disabled={busy === "price-hold"}
-                              onClick={() => saveHoldForRow(row)}
+                              title={hold.enabled ? "Выключить удержание" : "Включить удержание"}
+                              disabled={busy === `price-hold-${row.id}` || busy === "price-hold"}
+                              onClick={() => toggleHoldForRow(row)}
                             >
                               {hold.enabled ? "Вкл" : "Выкл"}
                             </button>

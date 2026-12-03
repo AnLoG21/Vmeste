@@ -482,14 +482,20 @@ class MarketplaceSettingsView(APIView):
                     spp_pct = float(item.get("spp_percent") or 0)
                 except (TypeError, ValueError):
                     spp_pct = 0
+                history_id = item.get("history_id")
+                try:
+                    history_id = int(history_id) if history_id not in (None, "") else None
+                except (TypeError, ValueError):
+                    history_id = None
                 rules.append(
                     {
+                        "history_id": history_id,
                         "offer_id": str(item.get("offer_id") or "")[:128],
                         "nm_id": str(item.get("nm_id") or "")[:64],
                         "target_buyer_price": target,
                         "supplier_discount": max(0, min(disc, 99)),
                         "spp_percent": max(0, min(spp_pct, 99)),
-                        "enabled": bool(item.get("enabled", True)),
+                        "enabled": bool(item.get("enabled")),
                     }
                 )
             s.spp_rules = rules
