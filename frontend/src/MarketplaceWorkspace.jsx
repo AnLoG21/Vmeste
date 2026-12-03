@@ -719,11 +719,28 @@ function publicUrlFor(item) {
   return item.public_url || item.disk_url || item.url || "";
 }
 
+function productStatusLabel(status) {
+  const s = String(status || "").toLowerCase().trim();
+  const map = {
+    pending: "Ожидает",
+    success: "Готово",
+    failed: "Ошибка",
+    synced: "С площадки",
+    sandbox: "Тест",
+    imported: "Загружен",
+    processing: "В обработке",
+    error: "Ошибка",
+    done: "Готово",
+  };
+  if (!s) return "—";
+  return map[s] || status;
+}
+
 function importStatusLabel(row) {
   if (!row) return "—";
-  if (row.import_status) return row.import_status;
-  if (row.import_task_id) return "pending";
-  return row.status || "—";
+  if (row.import_status) return productStatusLabel(row.import_status);
+  if (row.import_task_id) return "Ожидает";
+  return productStatusLabel(row.status);
 }
 
 function formatMarketplaceId(value) {
@@ -1915,7 +1932,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
 
   async function applyPricesStocks() {
     await withBusy("prices", async () => {
-      if (!priceStock.offer_id && !priceStock.nm_id) throw new Error("Укажите артикул или nmID.");
+      if (!priceStock.offer_id && !priceStock.nm_id) throw new Error("Укажите артикул или код товара на площадке.");
       const data = await sendPriceStockRows([
         {
           offer_id: priceStock.offer_id,
@@ -2339,8 +2356,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       const err = (data.items || []).map((x) => x.errors).filter(Boolean).join("; ");
       setStatus(
         err
-          ? `Статус импорта: ${data.import_status}. ${err}`
-          : `Статус импорта Ozon: ${data.import_status || "pending"}`,
+          ? `Статус импорта: ${productStatusLabel(data.import_status)}. ${err}`
+          : `Статус импорта Ozon: ${productStatusLabel(data.import_status || "pending")}`,
       );
     });
   }
@@ -4204,7 +4221,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
           <div className="mp-toolbar">
             <input
               className="mp-toolbar-search"
-              placeholder="Поиск: артикул, vendorCode, nmID…"
+              placeholder="Поиск: артикул, название, код площадки…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -4278,7 +4295,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                 {busy === "spp-apply" ? "Отправляем…" : "Удержать цены сейчас"}
               </button>
               <span className="muted small">
-                Цель — цена для покупателя. Фон каждые ~10 мин опрашивает МП и сам подкручивает цену продавца под скидки/СПП; кнопки — ручной прогон сейчас
+                Цель — цена для покупателя. Раз в ~10 минут система сама подстраивает вашу цену под скидки площадки; кнопки — проверить или обновить сейчас
               </span>
             </div>
           </div>
@@ -4298,13 +4315,13 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                   <th className="mp-col-thumb">Фото</th>
                   <th>Артикул</th>
                   <th>Код</th>
-                  {mp === "wildberries" ? <th>nmID</th> : <th>product_id</th>}
+                  {mp === "wildberries" ? <th>Код WB</th> : <th>Код Ozon</th>}
                   <th>Название</th>
                   <th>Цена</th>
                   <th>Удержание</th>
                   <th>Ост.</th>
                   <th>Статус</th>
-                  {mp === "ozon" ? <th>Импорт</th> : null}
+                  {mp === "ozon" ? <th>Загрузка</th> : null}
                   <th className="mp-col-menu">Этикетка</th>
                 </tr>
               </thead>
@@ -4364,10 +4381,10 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                                 max={99}
                                 step="0.1"
                                 className="mp-hold-input mp-hold-input--spp"
-                                title="СПП %"
+                                title="Скидка площадки, %"
                                 value={hold.spp_percent}
                                 onChange={(e) => updateHoldDraft(row, { spp_percent: e.target.value })}
-                                placeholder="СПП%"
+                                placeholder="Скидка%"
                               />
                             ) : null}
                             <button
@@ -4377,13 +4394,15 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                               disabled={busy === "price-hold"}
                               onClick={() => saveHoldForRow(row)}
                             >
-                              {hold.enabled ? "ON" : "OFF"}
+                              {hold.enabled ? "Вкл" : "Выкл"}
                             </button>
                           </div>
                         </td>
                         <td>{row.product?.stock ?? "—"}</td>
                         <td>
-                          <span className={`mp-pill mp-pill--${String(row.status || "").slice(0, 12)}`}>{row.status}</span>
+                          <span className={`mp-pill mp-pill--${String(row.status || "").slice(0, 12)}`}>
+                            {productStatusLabel(row.status)}
+                          </span>
                         </td>
                         {mp === "ozon" ? (
                           <td>
@@ -4683,8 +4702,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
               </label>
               <label className="mp-switch-row">
                 <span className="mp-switch-text">
-                  <strong>Ozon: не включать в автоакции при смене цены</strong>
-                  <em>В API уходит auto_action_enabled = DISABLED</em>
+                  <strong>Ozon: не подключать товар к автоакциям при смене цены</strong>
+                  <em>Площадка не будет сама втягивать товар в акции при обновлении цены</em>
                 </span>
                 <input
                   type="checkbox"
@@ -4723,8 +4742,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
               <span className="mp-switch-text">
                 <strong>Удержание цены покупателя (авто, каждые ~10 мин)</strong>
                 <em>
-                  Пока включено — воркер опрашивает цены на МП и правит цену продавца, чтобы покупатель видел вашу цель после СПП/скидок.
-                  Сбои и смена API уходят в логи кабинета и на почту поддержки. Правила — во вкладке «Товары».
+                  Пока включено — раз в ~10 минут сверяем цены на площадке и подкручиваем вашу цену, чтобы покупатель видел нужную сумму после скидок.
+                  Если что-то сломается — запись в «Логи» и письмо на почту поддержки. Правила — во вкладке «Товары».
                 </em>
               </span>
               <input
@@ -4936,12 +4955,12 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             <h3>Цены, остатки, склады</h3>
             <div className="cafe-form-grid">
               <label>
-                Артикул (vendorCode)
+                Ваш артикул
                 <input value={priceStock.offer_id} onChange={(e) => setPriceStock((p) => ({ ...p, offer_id: e.target.value }))} />
               </label>
               {mp === "wildberries" ? (
                 <label>
-                  nmID (для цен/удаления)
+                  Код товара на WB
                   <input value={priceStock.nm_id} onChange={(e) => setPriceStock((p) => ({ ...p, nm_id: e.target.value }))} />
                 </label>
               ) : null}
