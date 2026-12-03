@@ -33,6 +33,13 @@ REQUIRED_OZON_PATHS = {
     "finance.list": "/v1/finance/accrual/by-day",
     "products.list": "/v3/product/list",
     "products.stocks_info": "/v4/product/info/stocks",
+    "products.prices": "/v1/product/import/prices",
+}
+
+REQUIRED_WB_PATHS = {
+    "products.prices": "/api/v2/upload/task",
+    "products.prices_list": "/api/v2/list/goods/filter",
+    "products.moveNm": "/content/v2/cards/moveNm",
 }
 
 def structural_audit() -> list[dict[str, Any]]:
@@ -40,10 +47,41 @@ def structural_audit() -> list[dict[str, Any]]:
     issues: list[dict[str, Any]] = []
     for key, needle in REQUIRED_OZON_PATHS.items():
         url = (OZON_ACTIONS.get(key) or ("", ""))[1]
+        if key not in OZON_ACTIONS:
+            issues.append(
+                {
+                    "marketplace": "ozon",
+                    "check": f"structural:{key}",
+                    "ok": False,
+                    "detail": f"Нет Ozon action «{key}» в таблице",
+                }
+            )
+            continue
         if needle not in url:
             issues.append(
                 {
                     "marketplace": "ozon",
+                    "check": f"structural:{key}",
+                    "ok": False,
+                    "detail": f"Ожидался путь с «{needle}», сейчас: {url}",
+                }
+            )
+    for key, needle in REQUIRED_WB_PATHS.items():
+        url = (WB_ACTIONS.get(key) or ("", ""))[1]
+        if key not in WB_ACTIONS:
+            issues.append(
+                {
+                    "marketplace": "wildberries",
+                    "check": f"structural:{key}",
+                    "ok": False,
+                    "detail": f"Нет WB action «{key}» в таблице (нужен для удержания/склейки)",
+                }
+            )
+            continue
+        if needle not in url:
+            issues.append(
+                {
+                    "marketplace": "wildberries",
                     "check": f"structural:{key}",
                     "ok": False,
                     "detail": f"Ожидался путь с «{needle}», сейчас: {url}",

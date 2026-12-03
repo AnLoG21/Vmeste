@@ -14,10 +14,13 @@ from .clients import (
     resolve_url,
     wb_headers,
 )
-from .models import MarketplaceProductHistory, MarketplaceRepriceLog, MarketplaceSettings
+from .models import MarketplaceApiLog, MarketplaceProductHistory, MarketplaceRepriceLog, MarketplaceSettings
 from .spp_reprice import plan_spp_update
 
 logger = logging.getLogger(__name__)
+
+# Dedup email storms when the same failure repeats every beat tick.
+PRICE_HOLD_ALERT_DEDUP_SECONDS = 6 * 60 * 60
 
 
 def _active_rules(settings_obj: MarketplaceSettings, rules: list | None = None) -> list[dict]:
@@ -61,7 +64,19 @@ def _fetch_wb_observations(provider, settings_obj: MarketplaceSettings, rules: l
             json_body={"nmID": nm_need[:1000]},
         )
     except MarketplaceError as exc:
-        logger.warning("price hold: WB prices_list failed: %s", exc)
+        logger.warning(
+            "price hold: WB prices_list failed provider=%s detail=%s",
+            getattr(provider, "id", None),
+            exc,
+        )
+        _write_api_log(
+            provider,
+            marketplace="wildberries",
+            endpoint=WB_ACTIONS["products.prices_list"][1],
+            method="POST",
+            status_code=getattr(exc, "status_code", None),
+            error=str(exc),
+        )
         return obs_by_key
 
     goods = (
@@ -230,10 +245,32 @@ def plan_and_apply_wb_hold(
                         pdata["price"] = str(plan["new_price"])
                         hist.product_data = pdata
                         hist.save(update_fields=["product_data", "updated_at"])
+                logger.info(
+                    "price hold WB applied provider=%s offer=%s nm=%s %s→%s spp=%s",
+                    getattr(provider, "id", None),
+                    plan.get("offer_id"),
+                    nm,
+                    plan.get("old_price"),
+                    plan.get("new_price"),
+                    plan.get("spp_percent"),
+                )
                 applied_rows.append({"id": log.id, "applied": True, **plan})
             except Exception as exc:
+                logger.exception(
+                    "price hold WB push failed provider=%s nm=%s",
+                    getattr(provider, "id", None),
+                    nm,
+                )
                 log.reason = (f"{log.reason} | ошибка: {exc}")[:400]
                 log.save(update_fields=["reason"])
+                _write_api_log(
+                    provider,
+                    marketplace="wildberries",
+                    endpoint=WB_ACTIONS["products.prices"][1],
+                    method="POST",
+                    status_code=getattr(exc, "status_code", None),
+                    error=str(exc),
+                )
                 applied_rows.append({"id": log.id, "error": str(exc), **plan})
 
     return {"plans": plans, "applied": applied_rows, "sandbox": sandbox}
@@ -340,8 +377,20 @@ def plan_and_apply_ozon_hold(
                         applied=True,
                         sandbox=False,
                     )
+                logger.info(
+                    "price hold Ozon applied provider=%s offer=%s %s→%s",
+                    getattr(provider, "id", None),
+                    plan.get("offer_id"),
+                    plan.get("old_price"),
+                    plan.get("new_price"),
+                )
                 applied_rows.append({"id": getattr(log, "id", None), "applied": True, **plan})
             except Exception as exc:
+                logger.exception(
+                    "price hold Ozon push failed provider=%s offer=%s",
+                    getattr(provider, "id", None),
+                    plan.get("offer_id"),
+                )
                 log = MarketplaceRepriceLog.objects.create(
                     provider=provider,
                     marketplace="ozon",
@@ -353,6 +402,14 @@ def plan_and_apply_ozon_hold(
                     reason=(f"{plan.get('reason') or ''} | ошибка: {exc}")[:400],
                     applied=False,
                     sandbox=False,
+                )
+                _write_api_log(
+                    provider,
+                    marketplace="ozon",
+                    endpoint=OZON_ACTIONS["products.prices"][1],
+                    method="POST",
+                    status_code=getattr(exc, "status_code", None),
+                    error=str(exc),
                 )
                 applied_rows.append({"id": log.id, "error": str(exc), **plan})
 
@@ -455,8 +512,162 @@ def run_price_hold_for_settings(settings_obj: MarketplaceSettings, *, apply: boo
     }
 
 
+def _write_api_log(provider, *, marketplace: str, endpoint: str, method: str, status_code, error: str) -> None:
+    try:
+        MarketplaceApiLog.objects.create(
+            provider=provider if getattr(provider, "id", None) else None,
+            marketplace=marketplace[:20],
+            endpoint=(endpoint or "price_hold")[:255],
+            method=(method or "POST")[:8],
+            status_code=status_code if isinstance(status_code, int) else None,
+            error_message=str(error or "")[:2000],
+        )
+    except Exception:
+        logger.exception("price hold: failed to write MarketplaceApiLog")
+
+
+def collect_price_hold_failures(summaries: list[dict]) -> list[dict[str, Any]]:
+    """Flatten per-account failures for alerts/tests."""
+    failures: list[dict[str, Any]] = []
+    for row in summaries or []:
+        if not isinstance(row, dict):
+            continue
+        pid = row.get("provider_id")
+        if row.get("ok") is False and row.get("error"):
+            failures.append(
+                {
+                    "provider_id": pid,
+                    "marketplace": "all",
+                    "check": "price_hold_crash",
+                    "detail": str(row.get("error"))[:400],
+                }
+            )
+        if int(row.get("errors") or 0) <= 0:
+            continue
+        details = row.get("details") if isinstance(row.get("details"), dict) else {}
+        for mp_key in ("wb", "ozon"):
+            applied = (details.get(mp_key) or {}).get("applied") or []
+            for item in applied:
+                if not isinstance(item, dict) or not item.get("error"):
+                    continue
+                failures.append(
+                    {
+                        "provider_id": pid,
+                        "marketplace": "wildberries" if mp_key == "wb" else "ozon",
+                        "check": "price_hold_push",
+                        "offer_id": item.get("offer_id") or item.get("nm_id") or "",
+                        "detail": str(item.get("error"))[:400],
+                    }
+                )
+    return failures
+
+
+def send_price_hold_failure_email(failures: list[dict[str, Any]], *, meta: dict | None = None) -> bool:
+    """Email MARKETPLACE_HEALTH_EMAIL / SUPPORT when price hold breaks or API rejects."""
+    from django.conf import settings as dj_settings
+    from django.core.cache import cache
+    from django.utils import timezone
+
+    from users.email_service import _send_branded
+
+    from .health import health_alert_email
+
+    if not failures:
+        return False
+
+    # Structural API drift (missing/changed paths) always alerts; push errors are deduped.
+    fingerprint = "|".join(
+        sorted(
+            {
+                f"{f.get('marketplace')}:{f.get('check')}:{str(f.get('detail') or '')[:80]}"
+                for f in failures
+            }
+        )
+    )[:220]
+    cache_key = f"mp:price_hold:alert:{fingerprint}"
+    if not cache.add(cache_key, "1", timeout=PRICE_HOLD_ALERT_DEDUP_SECONDS):
+        logger.info("price hold alert suppressed (dedup) fingerprint=%s", fingerprint[:80])
+        return False
+
+    to = health_alert_email()
+    meta = meta or {}
+    lines = []
+    for f in failures[:40]:
+        bit = f"- [{f.get('marketplace')}] {f.get('check')}"
+        if f.get("provider_id"):
+            bit += f" provider={f.get('provider_id')}"
+        if f.get("offer_id"):
+            bit += f" offer={f.get('offer_id')}"
+        bit += f": {f.get('detail')}"
+        lines.append(bit)
+    checked_at = meta.get("checked_at") or timezone.now().isoformat()
+    text = (
+        f"Удержание цены маркетплейсов ({checked_at})\n"
+        f"Аккаунтов в прогоне: {meta.get('accounts', '—')}\n"
+        f"Успешно обновлено цен: {meta.get('applied_total', '—')}\n\n"
+        f"Сбои ({len(failures)}):\n"
+        + "\n".join(lines)
+        + "\n\nВозможные причины: смена API МП, 401/403 ключей, rate limit, невалидный nmID.\n"
+        f"Расписание: каждые ~10 мин (Celery Beat marketplaces.price_hold_tick).\n"
+        f"Получатель по умолчанию: {getattr(dj_settings, 'SUPPORT_EMAIL', '')}."
+    )
+    subject = f"[Вместе] Удержание цены: сбой ({len(failures)})"
+    logger.error("price hold failures email to=%s count=%s", to, len(failures))
+    try:
+        return bool(
+            _send_branded(
+                to=to,
+                subject=subject,
+                text_body=text,
+                html_body=(
+                    "<pre style='font-family:Segoe UI,Arial,sans-serif;white-space:pre-wrap;'>"
+                    + text.replace("&", "&amp;").replace("<", "&lt;")
+                    + "</pre>"
+                ),
+            )
+        )
+    except Exception:
+        logger.exception("price hold failure email failed")
+        return False
+
+
+def structural_price_hold_failures() -> list[dict[str, Any]]:
+    """Detect if price-hold critical action URLs drifted (no network)."""
+    from .health import REQUIRED_OZON_PATHS, REQUIRED_WB_PATHS
+
+    fails: list[dict[str, Any]] = []
+    for key, needle in REQUIRED_WB_PATHS.items():
+        url = (WB_ACTIONS.get(key) or ("", ""))[1]
+        if key not in WB_ACTIONS or needle not in url:
+            fails.append(
+                {
+                    "marketplace": "wildberries",
+                    "check": f"api_drift:{key}",
+                    "detail": f"Ожидался «{needle}», сейчас: {url or 'MISSING'}",
+                }
+            )
+    ozon_price = REQUIRED_OZON_PATHS.get("products.prices")
+    if ozon_price:
+        url = (OZON_ACTIONS.get("products.prices") or ("", ""))[1]
+        if "products.prices" not in OZON_ACTIONS or ozon_price not in url:
+            fails.append(
+                {
+                    "marketplace": "ozon",
+                    "check": "api_drift:products.prices",
+                    "detail": f"Ожидался «{ozon_price}», сейчас: {url or 'MISSING'}",
+                }
+            )
+    return fails
+
+
 def run_price_hold_all(*, apply: bool = True, limit: int = 80) -> dict[str, Any]:
-    """Beat entry: all prod accounts with spp_reprice_enabled."""
+    """Beat entry: all prod accounts with spp_reprice_enabled + alert on failures/API drift."""
+    from django.utils import timezone
+
+    structural = structural_price_hold_failures()
+    if structural:
+        logger.error("price hold structural API drift: %s", structural)
+
     qs = (
         MarketplaceSettings.objects.filter(environment="prod", spp_reprice_enabled=True)
         .select_related("provider")
@@ -469,12 +680,41 @@ def run_price_hold_all(*, apply: bool = True, limit: int = 80) -> dict[str, Any]
             result = run_price_hold_for_settings(s, apply=apply)
             summaries.append(result)
             applied_total += int(result.get("applied") or 0)
+            if int(result.get("errors") or 0) > 0:
+                logger.warning(
+                    "price hold provider=%s errors=%s applied=%s",
+                    result.get("provider_id"),
+                    result.get("errors"),
+                    result.get("applied"),
+                )
         except Exception as exc:
             logger.exception("price hold failed for provider %s", getattr(s, "provider_id", None))
             summaries.append({"ok": False, "provider_id": s.provider_id, "error": str(exc)[:200]})
+
+    failures = structural + collect_price_hold_failures(summaries)
+    emailed = False
+    if failures:
+        emailed = send_price_hold_failure_email(
+            failures,
+            meta={
+                "checked_at": timezone.now().isoformat(),
+                "accounts": len(summaries),
+                "applied_total": applied_total,
+            },
+        )
+
+    logger.info(
+        "price hold tick accounts=%s applied_total=%s failures=%s emailed=%s",
+        len(summaries),
+        applied_total,
+        len(failures),
+        emailed,
+    )
     return {
-        "ok": True,
+        "ok": not failures,
         "accounts": len(summaries),
         "applied_total": applied_total,
+        "failures": failures,
+        "emailed": emailed,
         "results": summaries,
     }

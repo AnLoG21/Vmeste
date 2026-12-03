@@ -200,12 +200,23 @@ def price_hold_tick_task(self):
     """
     Every ~10 min: for accounts with spp_reprice_enabled, poll MP prices and
     push seller prices so the buyer still sees the target after discounts/SPP.
+    Failures / API drift → MarketplaceApiLog + email to MARKETPLACE_HEALTH_EMAIL.
     """
+    import logging
+
+    log = logging.getLogger(__name__)
 
     def _run():
         from .price_hold import run_price_hold_all
 
-        return run_price_hold_all(apply=True, limit=80)
+        result = run_price_hold_all(apply=True, limit=80)
+        if not result.get("ok"):
+            log.error(
+                "price_hold_tick failures=%s emailed=%s",
+                len(result.get("failures") or []),
+                result.get("emailed"),
+            )
+        return result
 
     return _with_lock("mp:lock:price_hold", 540, _run)
 
