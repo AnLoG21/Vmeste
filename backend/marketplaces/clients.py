@@ -667,6 +667,74 @@ def build_wb_card(product: dict) -> dict:
     return card
 
 
+def _wb_photo_url(photo: Any) -> str:
+    if isinstance(photo, str) and photo.startswith("http"):
+        return photo.strip()
+    if not isinstance(photo, dict):
+        return ""
+    for key in ("big", "c516x688", "hq", "c246x328", "square", "tm", "url"):
+        val = photo.get(key)
+        if isinstance(val, str) and val.startswith("http"):
+            return val.strip()
+    return ""
+
+
+def parse_wb_card(card: dict) -> dict:
+    """Map WB content card (flat or legacy variants[]) to cabinet product form."""
+    if not isinstance(card, dict):
+        return {}
+    variants = card.get("variants")
+    if isinstance(variants, list) and variants and isinstance(variants[0], dict):
+        variant = variants[0]
+    else:
+        variant = card
+
+    images: list[dict] = []
+    seen: set[str] = set()
+    media = variant.get("mediaFiles") or card.get("mediaFiles") or []
+    photos = variant.get("photos") or card.get("photos") or []
+    for raw in list(media) + list(photos):
+        url = _wb_photo_url(raw)
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        images.append({"url": url, "public_url": url})
+
+    sizes = variant.get("sizes") or card.get("sizes") or []
+    first_size = sizes[0] if isinstance(sizes, list) and sizes and isinstance(sizes[0], dict) else {}
+    price_raw = first_size.get("price")
+    price = ""
+    if price_raw not in (None, ""):
+        try:
+            price = str(int(round(float(price_raw))))
+        except (TypeError, ValueError):
+            price = str(price_raw)
+    skus = first_size.get("skus") or []
+    barcode = str(skus[0] if skus else "") if isinstance(skus, list) else ""
+
+    offer = str(variant.get("vendorCode") or card.get("vendorCode") or "").strip()
+    nm_id = card.get("nmID") or card.get("nmId") or variant.get("nmID") or variant.get("nmId")
+    imt_id = card.get("imtID") or card.get("imtId") or variant.get("imtID") or variant.get("imtId")
+    subject = card.get("subjectID") or card.get("subjectId") or variant.get("subjectID")
+
+    return {
+        "offer_id": offer,
+        "vendor_code": offer,
+        "name": str(variant.get("title") or card.get("title") or offer).strip(),
+        "brand": str(variant.get("brand") or card.get("brand") or "").strip(),
+        "price": price,
+        "description": str(variant.get("description") or card.get("description") or "").strip(),
+        "barcode": barcode,
+        "category": str(subject or ""),
+        "type": "",
+        "characteristics": {},
+        "images": images,
+        "nm_id": nm_id,
+        "imt_id": imt_id,
+        "variant_group_id": str(imt_id) if imt_id not in (None, "") else "",
+    }
+
+
 def parse_ozon_product_item(item: dict) -> dict:
     """Map Ozon product info item to cabinet product form."""
     if not isinstance(item, dict):
@@ -691,8 +759,14 @@ def parse_ozon_product_item(item: dict) -> dict:
         elif isinstance(raw, dict) and raw.get("url"):
             image_urls.append(str(raw["url"]))
     primary = item.get("primary_image")
+    if isinstance(primary, list) and primary:
+        primary = primary[0]
     if isinstance(primary, str) and primary.strip() and primary not in image_urls:
         image_urls.insert(0, primary.strip())
+    elif isinstance(primary, dict) and primary.get("url"):
+        u = str(primary["url"]).strip()
+        if u and u not in image_urls:
+            image_urls.insert(0, u)
 
     images = [{"url": u, "public_url": u} for u in image_urls]
     price = item.get("price") or item.get("marketing_price") or item.get("min_price") or ""
@@ -703,6 +777,8 @@ def parse_ozon_product_item(item: dict) -> dict:
             if isinstance(row, dict):
                 stock = max(stock, int(row.get("present") or row.get("stock") or 0))
 
+    # Ozon model merge key: attribute 8292 «Название модели»
+    model_name = str(attrs.get("8292") or "").strip()
     return {
         "offer_id": str(item.get("offer_id") or "").strip(),
         "vendor_code": str(item.get("offer_id") or item.get("vendor_code") or "").strip(),
@@ -718,6 +794,8 @@ def parse_ozon_product_item(item: dict) -> dict:
         "images": images,
         "product_id": item.get("product_id") or item.get("id"),
         "nm_id": item.get("sku") or item.get("nm_id"),
+        "model_name": model_name,
+        "variant_group_id": model_name,
     }
 
 
@@ -805,10 +883,10 @@ def fetch_wb_nm_id(provider, settings_obj: MarketplaceSettings, vendor_code: str
     for card in cards:
         if not isinstance(card, dict):
             continue
-        variant = (card.get("variants") or [{}])[0]
-        vc = str(variant.get("vendorCode") or card.get("vendorCode") or "").strip()
+        parsed = parse_wb_card(card)
+        vc = str(parsed.get("vendor_code") or "").strip()
         if vc == vendor_code:
-            nm = card.get("nmID") or card.get("nmId")
+            nm = parsed.get("nm_id")
             if nm is not None:
                 try:
                     return int(nm)
@@ -936,6 +1014,8 @@ WB_ACTIONS = {
     "categories.charcs": ("GET", f"{WB_CONTENT}/content/v2/object/charcs/{{subject_id}}"),
     "barcode.generate": ("POST", f"{WB_CONTENT}/content/v2/barcodes"),
     "products.upload": ("POST", f"{WB_CONTENT}/content/v2/cards/upload"),
+    "products.upload_add": ("POST", f"{WB_CONTENT}/content/v2/cards/upload/add"),
+    "products.moveNm": ("POST", f"{WB_CONTENT}/content/v2/cards/moveNm"),
     "products.list": ("POST", f"{WB_CONTENT}/content/v2/get/cards/list"),
     "products.filter": ("POST", f"{WB_CONTENT}/content/v2/get/cards/list"),
     "products.delete": ("POST", f"{WB_CONTENT}/content/v2/cards/delete/trash"),

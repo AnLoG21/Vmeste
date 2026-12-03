@@ -251,6 +251,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "marketplaces.poll_new_orders",
         "schedule": 600.0,
     },
+    "marketplaces-price-hold-every-10-min": {
+        "task": "marketplaces.price_hold_tick",
+        "schedule": 600.0,
+    },
     "marketplaces-api-health-lunch": {
         "task": "marketplaces.check_apis_health",
         "schedule": crontab(hour=13, minute=0),

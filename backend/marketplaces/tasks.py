@@ -190,6 +190,28 @@ def poll_new_orders_task(self):
 
 @shared_task(
     bind=True,
+    name="marketplaces.price_hold_tick",
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    retry_kwargs={"max_retries": 2},
+    acks_late=True,
+)
+def price_hold_tick_task(self):
+    """
+    Every ~10 min: for accounts with spp_reprice_enabled, poll MP prices and
+    push seller prices so the buyer still sees the target after discounts/SPP.
+    """
+
+    def _run():
+        from .price_hold import run_price_hold_all
+
+        return run_price_hold_all(apply=True, limit=80)
+
+    return _with_lock("mp:lock:price_hold", 540, _run)
+
+
+@shared_task(
+    bind=True,
     name="marketplaces.check_apis_health",
     autoretry_for=(Exception,),
     retry_backoff=True,

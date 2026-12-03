@@ -31,6 +31,7 @@ from .clients import (
     normalize_product_identifiers,
     ozon_headers,
     parse_ozon_product_item,
+    parse_wb_card,
     request_json,
     resolve_url,
     summarize_ozon_import_status,
@@ -265,6 +266,17 @@ def _is_video_upload(upload) -> bool:
 def _history_item(row: MarketplaceProductHistory) -> dict:
     resp = row.response if isinstance(row.response, dict) else {}
     product = row.product_data if isinstance(row.product_data, dict) else {}
+    images = product.get("images") if isinstance(product.get("images"), list) else []
+    thumb = ""
+    for img in images:
+        if isinstance(img, str) and img.startswith("http"):
+            thumb = img
+            break
+        if isinstance(img, dict):
+            thumb = str(img.get("public_url") or img.get("url") or img.get("thumb_url") or "").strip()
+            if thumb.startswith("http"):
+                break
+            thumb = ""
     return {
         "id": row.id,
         "marketplace": row.marketplace,
@@ -272,6 +284,9 @@ def _history_item(row: MarketplaceProductHistory) -> dict:
         "vendor_code": product.get("vendor_code") or row.offer_id,
         "nm_id": product.get("nm_id"),
         "product_id": product.get("product_id"),
+        "imt_id": product.get("imt_id"),
+        "variant_group_id": product.get("variant_group_id") or product.get("imt_id") or product.get("model_name") or "",
+        "image_url": thumb,
         "product": product,
         "status": row.status,
         "response": row.response,
@@ -463,12 +478,18 @@ class MarketplaceSettingsView(APIView):
                     disc = float(item.get("supplier_discount") or 0)
                 except (TypeError, ValueError):
                     disc = 0
+                try:
+                    spp_pct = float(item.get("spp_percent") or 0)
+                except (TypeError, ValueError):
+                    spp_pct = 0
                 rules.append(
                     {
                         "offer_id": str(item.get("offer_id") or "")[:128],
                         "nm_id": str(item.get("nm_id") or "")[:64],
                         "target_buyer_price": target,
                         "supplier_discount": max(0, min(disc, 99)),
+                        "spp_percent": max(0, min(spp_pct, 99)),
+                        "enabled": bool(item.get("enabled", True)),
                     }
                 )
             s.spp_rules = rules
@@ -1334,23 +1355,10 @@ class MarketplaceProductFetchView(APIView):
                 card = cards[0] if cards else None
                 if not card:
                     return Response({"detail": "Товар не найден на Wildberries."}, status=404)
-                variant = (card.get("variants") or [{}])[0]
-                media = variant.get("mediaFiles") or variant.get("photos") or []
-                images = [{"url": u, "public_url": u} for u in media if isinstance(u, str) and u.startswith("http")]
-                product = {
-                    "offer_id": variant.get("vendorCode") or offer_id,
-                    "vendor_code": variant.get("vendorCode") or offer_id,
-                    "name": variant.get("title") or card.get("title") or "",
-                    "brand": variant.get("brand") or card.get("brand") or "",
-                    "price": str((variant.get("sizes") or [{}])[0].get("price") or ""),
-                    "description": variant.get("description") or "",
-                    "barcode": str((variant.get("sizes") or [{}])[0].get("skus") or [""])[0] or "",
-                    "category": str(card.get("subjectID") or card.get("subjectId") or ""),
-                    "type": "",
-                    "characteristics": {},
-                    "images": images,
-                    "nm_id": card.get("nmID") or card.get("nmId"),
-                }
+                product = parse_wb_card(card)
+                if not product.get("offer_id"):
+                    product["offer_id"] = offer_id
+                    product["vendor_code"] = offer_id
             else:
                 resp = request_json(
                     provider=provider,
@@ -1406,27 +1414,12 @@ class MarketplaceCatalogSyncView(APIView):
                 for card in cards[:limit]:
                     if not isinstance(card, dict):
                         continue
-                    variant = (card.get("variants") or [{}])[0] or {}
-                    media = variant.get("mediaFiles") or variant.get("photos") or []
-                    images = [{"url": u, "public_url": u} for u in media if isinstance(u, str) and u.startswith("http")]
-                    offer = str(variant.get("vendorCode") or card.get("vendorCode") or "").strip()
+                    product = parse_wb_card(card)
+                    offer = str(product.get("offer_id") or "").strip()
                     if not offer:
                         skipped += 1
                         continue
-                    products.append(
-                        {
-                            "offer_id": offer,
-                            "vendor_code": offer,
-                            "name": variant.get("title") or card.get("title") or offer,
-                            "brand": variant.get("brand") or card.get("brand") or "",
-                    "price": str((variant.get("sizes") or [{}])[0].get("price") or ""),
-                    "description": variant.get("description") or "",
-                    "barcode": str(((variant.get("sizes") or [{}])[0].get("skus") or [""])[0] or ""),
-                    "category": str(card.get("subjectID") or card.get("subjectId") or ""),
-                    "images": images,
-                    "nm_id": card.get("nmID") or card.get("nmId"),
-                        }
-                    )
+                    products.append(product)
             else:
                 last_id = ""
                 offer_ids: list[str] = []
@@ -1489,7 +1482,15 @@ class MarketplaceCatalogSyncView(APIView):
                     provider=provider, marketplace=mp_key, offer_id=offer_id
                 ).first()
                 if existing:
-                    existing.product_data = {**(existing.product_data or {}), **product}
+                    prev = existing.product_data if isinstance(existing.product_data, dict) else {}
+                    # Keep local variant grouping when marketplace payload has no group key yet
+                    if not product.get("variant_group_id") and prev.get("variant_group_id"):
+                        product["variant_group_id"] = prev.get("variant_group_id")
+                    if not product.get("imt_id") and prev.get("imt_id"):
+                        product["imt_id"] = prev.get("imt_id")
+                    if not product.get("model_name") and prev.get("model_name"):
+                        product["model_name"] = prev.get("model_name")
+                    existing.product_data = {**prev, **product}
                     prev_resp = existing.response if isinstance(existing.response, dict) else {}
                     merged_resp = dict(prev_resp)
                     merged_resp["source"] = "catalog_sync"
@@ -1526,6 +1527,231 @@ class MarketplaceCatalogSyncView(APIView):
                 "skipped": skipped,
                 "total": created + updated,
                 "errors": errors,
+            }
+        )
+
+
+class MarketplaceProductsMergeView(APIView):
+    """
+    Merge / ungroup product variants.
+    WB → content/v2/cards/moveNm (imtID).
+    Ozon → set shared attribute 8292 «Название модели» and local variant_group_id.
+    """
+
+    def post(self, request):
+        provider, err = _require_provider(request, need_catalog=True)
+        if err:
+            return err
+        data = request.data if isinstance(request.data, dict) else {}
+        marketplace = (data.get("marketplace") or "ozon").strip()
+        mp_key = "wildberries" if marketplace == "wildberries" else "ozon"
+        action = (data.get("action") or "merge").strip()  # merge | ungroup
+        ids = data.get("history_ids") if isinstance(data.get("history_ids"), list) else []
+        try:
+            history_ids = [int(x) for x in ids if x is not None]
+        except (TypeError, ValueError):
+            return Response({"detail": "history_ids должны быть числами."}, status=400)
+        if len(history_ids) < 1:
+            return Response({"detail": "Выберите товары."}, status=400)
+        if action == "merge" and len(history_ids) < 2:
+            return Response({"detail": "Для объединения выберите минимум 2 товара."}, status=400)
+
+        rows = list(
+            MarketplaceProductHistory.objects.filter(provider=provider, marketplace=mp_key, id__in=history_ids)
+        )
+        if len(rows) != len(set(history_ids)):
+            return Response({"detail": "Не все выбранные товары найдены в каталоге."}, status=404)
+
+        s = _settings(provider)
+        model_name = str(data.get("model_name") or data.get("group_name") or "").strip()[:180]
+
+        if mp_key == "wildberries":
+            nm_ids: list[int] = []
+            target_imt = data.get("target_imt")
+            for row in rows:
+                pdata = row.product_data if isinstance(row.product_data, dict) else {}
+                nm = pdata.get("nm_id")
+                if nm in (None, ""):
+                    return Response(
+                        {"detail": f"У артикула {row.offer_id} нет nmID — подтяните каталог с площадки."},
+                        status=400,
+                    )
+                try:
+                    nm_ids.append(int(nm))
+                except (TypeError, ValueError):
+                    return Response({"detail": f"Некорректный nmID у {row.offer_id}."}, status=400)
+                if target_imt in (None, "") and pdata.get("imt_id") not in (None, ""):
+                    target_imt = pdata.get("imt_id")
+
+            if s.environment != "prod":
+                # Local-only grouping in sandbox
+                group_key = str(target_imt or model_name or f"local-{min(history_ids)}")
+                for row in rows:
+                    pdata = dict(row.product_data or {})
+                    if action == "ungroup":
+                        pdata.pop("variant_group_id", None)
+                        pdata.pop("imt_id", None)
+                    else:
+                        pdata["variant_group_id"] = group_key
+                        if target_imt not in (None, ""):
+                            pdata["imt_id"] = target_imt
+                    row.product_data = pdata
+                    row.save(update_fields=["product_data", "updated_at"])
+                return Response(
+                    {
+                        "ok": True,
+                        "sandbox": True,
+                        "message": "Тестовый режим: объединение только локально. В боевом режиме уйдёт на WB moveNm.",
+                        "group_id": None if action == "ungroup" else group_key,
+                        "results": [_history_item(r) for r in rows],
+                    }
+                )
+
+            payload: dict
+            if action == "ungroup":
+                # Separate each nm into its own imt (one nm per request)
+                errors = []
+                for nm in nm_ids:
+                    try:
+                        request_json(
+                            provider=provider,
+                            marketplace="wb",
+                            method="POST",
+                            url=WB_ACTIONS["products.moveNm"][1],
+                            headers=wb_headers(s),
+                            json_body={"nmIDs": [nm]},
+                        )
+                    except MarketplaceError as exc:
+                        errors.append(f"{nm}: {exc}")
+                if errors and len(errors) == len(nm_ids):
+                    return Response({"detail": "; ".join(errors[:3])}, status=400)
+                for row in rows:
+                    pdata = dict(row.product_data or {})
+                    pdata.pop("variant_group_id", None)
+                    pdata.pop("imt_id", None)
+                    row.product_data = pdata
+                    row.save(update_fields=["product_data", "updated_at"])
+                return Response(
+                    {
+                        "ok": True,
+                        "action": "ungroup",
+                        "errors": errors,
+                        "results": [_history_item(r) for r in rows],
+                    }
+                )
+
+            if target_imt in (None, ""):
+                return Response(
+                    {
+                        "detail": "Нет imtID у выбранных карточек. Подтяните каталог с WB или укажите target_imt.",
+                    },
+                    status=400,
+                )
+            try:
+                target_imt_int = int(target_imt)
+            except (TypeError, ValueError):
+                return Response({"detail": "Некорректный target_imt."}, status=400)
+            try:
+                request_json(
+                    provider=provider,
+                    marketplace="wb",
+                    method="POST",
+                    url=WB_ACTIONS["products.moveNm"][1],
+                    headers=wb_headers(s),
+                    json_body={"targetIMT": target_imt_int, "nmIDs": nm_ids[:30]},
+                )
+            except MarketplaceError as exc:
+                return Response({"detail": str(exc)}, status=min(exc.status_code, 599) if exc.status_code >= 400 else 400)
+
+            for row in rows:
+                pdata = dict(row.product_data or {})
+                pdata["imt_id"] = target_imt_int
+                pdata["variant_group_id"] = str(target_imt_int)
+                row.product_data = pdata
+                row.save(update_fields=["product_data", "updated_at"])
+            return Response(
+                {
+                    "ok": True,
+                    "action": "merge",
+                    "group_id": str(target_imt_int),
+                    "results": [_history_item(r) for r in rows],
+                }
+            )
+
+        # Ozon: shared model name (attr 8292) + local group
+        if action == "ungroup":
+            for row in rows:
+                pdata = dict(row.product_data or {})
+                chars = dict(pdata.get("characteristics") or {})
+                chars.pop("8292", None)
+                pdata["characteristics"] = chars
+                pdata.pop("variant_group_id", None)
+                pdata.pop("model_name", None)
+                row.product_data = pdata
+                row.save(update_fields=["product_data", "updated_at"])
+            return Response(
+                {
+                    "ok": True,
+                    "action": "ungroup",
+                    "message": "Локальная группа снята. На Ozon смена «Названия модели» применится при следующей выгрузке карточки.",
+                    "results": [_history_item(r) for r in rows],
+                }
+            )
+
+        if not model_name:
+            # Derive from first product name stem
+            first = rows[0].product_data if isinstance(rows[0].product_data, dict) else {}
+            model_name = str(first.get("model_name") or first.get("name") or rows[0].offer_id).strip()[:180]
+        group_key = model_name
+
+        import_items = []
+        for row in rows:
+            pdata = dict(row.product_data or {})
+            chars = dict(pdata.get("characteristics") or {})
+            chars["8292"] = model_name
+            pdata["characteristics"] = chars
+            pdata["model_name"] = model_name
+            pdata["variant_group_id"] = group_key
+            row.product_data = pdata
+            row.save(update_fields=["product_data", "updated_at"])
+            prepared = _prepare_product_for_marketplace(pdata)
+            import_items.append(build_ozon_item(prepared))
+
+        if s.environment != "prod":
+            return Response(
+                {
+                    "ok": True,
+                    "sandbox": True,
+                    "group_id": group_key,
+                    "message": "Тестовый режим: группа сохранена локально. В боевом уйдёт обновление «Название модели» на Ozon.",
+                    "results": [_history_item(r) for r in rows],
+                }
+            )
+        try:
+            resp = request_json(
+                provider=provider,
+                marketplace="ozon",
+                method="POST",
+                url=OZON_ACTIONS["products.import"][1],
+                headers=ozon_headers(s),
+                json_body={"items": import_items},
+            )
+        except MarketplaceError as exc:
+            return Response(
+                {
+                    "ok": True,
+                    "group_id": group_key,
+                    "detail": f"Группа сохранена локально, выгрузка на Ozon: {exc}",
+                    "results": [_history_item(r) for r in rows],
+                }
+            )
+        return Response(
+            {
+                "ok": True,
+                "action": "merge",
+                "group_id": group_key,
+                "response": resp,
+                "results": [_history_item(r) for r in rows],
             }
         )
 
@@ -2127,10 +2353,10 @@ class MarketplaceRepriceLogView(APIView):
 
 
 class MarketplaceSppPlanView(APIView):
-    """Dry-run / apply SPP target prices for WB (semi-auto, sandbox-aware)."""
+    """Dry-run / apply price hold (WB SPP + Ozon protect). Also runs every ~10 min via Celery."""
 
     def post(self, request):
-        from .spp_reprice import plan_spp_update
+        from .price_hold import plan_and_apply_ozon_hold, plan_and_apply_wb_hold
 
         provider, err = _require_provider(request, need_catalog=True)
         if err:
@@ -2138,82 +2364,24 @@ class MarketplaceSppPlanView(APIView):
         s = _settings(provider)
         data = request.data if isinstance(request.data, dict) else {}
         apply = bool(data.get("apply"))
-        rules = data.get("rules") if isinstance(data.get("rules"), list) else (s.spp_rules or [])
-        observations = data.get("observations") if isinstance(data.get("observations"), list) else []
-        obs_by_key = {}
-        for o in observations:
-            if not isinstance(o, dict):
-                continue
-            key = str(o.get("offer_id") or o.get("nm_id") or "").strip()
-            if key:
-                obs_by_key[key] = o
-        plans = []
-        for rule in rules:
-            if not isinstance(rule, dict):
-                continue
-            key = str(rule.get("offer_id") or rule.get("nm_id") or "").strip()
-            obs = obs_by_key.get(key) or obs_by_key.get(str(rule.get("nm_id") or "")) or {}
-            if not obs and observations:
-                # fallback: first obs matching nm
-                for o in observations:
-                    if str(o.get("nm_id") or "") == str(rule.get("nm_id") or "") and rule.get("nm_id"):
-                        obs = o
-                        break
-            plan = plan_spp_update(rule, obs or {"spp_percent": rule.get("spp_percent") or 0, "current_price": 0})
-            if plan:
-                plans.append(plan)
+        rules = data.get("rules") if isinstance(data.get("rules"), list) else None
+        observations = data.get("observations") if isinstance(data.get("observations"), list) else None
+        marketplace = (data.get("marketplace") or "").strip()
 
-        applied_rows = []
-        sandbox = (s.environment or "sandbox") != "prod"
-        if apply and plans:
-            for plan in plans:
-                if not plan.get("needs_change"):
-                    continue
-                log = MarketplaceRepriceLog.objects.create(
-                    provider=provider,
-                    marketplace="wildberries",
-                    offer_id=plan.get("offer_id") or "",
-                    nm_id=plan.get("nm_id") or "",
-                    old_price=int(plan.get("old_price") or 0),
-                    new_price=int(plan.get("new_price") or 0),
-                    spp_percent=plan.get("spp_percent") or 0,
-                    reason=(plan.get("reason") or "")[:400],
-                    applied=False,
-                    sandbox=sandbox,
-                )
-                if sandbox:
-                    log.reason = (log.reason + " [sandbox — цена не отправлена]")[:400]
-                    log.save(update_fields=["reason"])
-                    applied_rows.append({"id": log.id, "sandbox": True, **plan})
-                    continue
-                # Live: push via products.prices when nm_id present
-                nm = plan.get("nm_id")
-                if not nm:
-                    applied_rows.append({"id": log.id, "error": "Нет nm_id", **plan})
-                    continue
-                try:
-                    payload = {
-                        "data": [
-                            {
-                                "nmID": int(nm),
-                                "price": int(plan["new_price"]),
-                            }
-                        ]
-                    }
-                    request_json(
-                        provider=provider,
-                        marketplace="wildberries",
-                        method="POST",
-                        url=resolve_url(WB_ACTIONS["products.prices"][1], {}),
-                        headers=wb_headers(s),
-                        json_body=payload,
-                    )
-                    log.applied = True
-                    log.save(update_fields=["applied"])
-                    applied_rows.append({"id": log.id, "applied": True, **plan})
-                except Exception as exc:
-                    log.reason = (f"{log.reason} | ошибка: {exc}")[:400]
-                    log.save(update_fields=["reason"])
-                    applied_rows.append({"id": log.id, "error": str(exc), **plan})
-
-        return Response({"plans": plans, "applied": applied_rows, "sandbox": sandbox})
+        if marketplace == "ozon":
+            result = plan_and_apply_ozon_hold(provider, s, rules=rules, apply=apply)
+        elif marketplace == "wildberries":
+            result = plan_and_apply_wb_hold(
+                provider, s, rules=rules, observations=observations, apply=apply
+            )
+        else:
+            wb = plan_and_apply_wb_hold(
+                provider, s, rules=rules, observations=observations, apply=apply
+            )
+            oz = plan_and_apply_ozon_hold(provider, s, rules=rules, apply=apply)
+            result = {
+                "plans": list(wb.get("plans") or []) + list(oz.get("plans") or []),
+                "applied": list(wb.get("applied") or []) + list(oz.get("applied") or []),
+                "sandbox": bool(wb.get("sandbox") or oz.get("sandbox")),
+            }
+        return Response(result)

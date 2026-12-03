@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./marketplaceWorkspace.css";
 import { renderProductCardVideo } from "./productCardVideo.js";
@@ -731,6 +731,43 @@ function formatMarketplaceId(value) {
   return String(value);
 }
 
+function productThumbUrl(row) {
+  if (!row) return "";
+  if (row.image_url) return String(row.image_url);
+  const images = row.product?.images;
+  if (!Array.isArray(images) || !images.length) return "";
+  for (const img of images) {
+    if (typeof img === "string" && img.startsWith("http")) return img;
+    const url = publicUrlFor(img) || img?.thumb_url || "";
+    if (url && String(url).startsWith("http")) return String(url);
+  }
+  return "";
+}
+
+function variantGroupKey(row) {
+  if (!row) return "";
+  return String(
+    row.variant_group_id ||
+      row.product?.variant_group_id ||
+      row.imt_id ||
+      row.product?.imt_id ||
+      row.product?.model_name ||
+      "",
+  ).trim();
+}
+
+function sppRuleForRow(rules, row) {
+  const list = Array.isArray(rules) ? rules : [];
+  const ids = marketplaceIdsFromRow(row);
+  const offer = String(row?.offer_id || ids.vendorCode || "").trim();
+  const nm = String(ids.nmId || "").trim();
+  return (
+    list.find((r) => offer && String(r.offer_id || "") === offer) ||
+    list.find((r) => nm && String(r.nm_id || "") === nm) ||
+    null
+  );
+}
+
 function validateProductForImport(row, marketplace, fields) {
   const errors = [];
   const offerId = String(row.offer_id || row.wb_sku || "").trim();
@@ -807,11 +844,18 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     price_protect_enabled: false,
     price_min_floor_percent: 10,
     ozon_disable_auto_actions: true,
+    spp_reprice_enabled: false,
+    spp_rules: [],
     notify_telegram: true,
     notify_push: true,
     notify_on_new_orders: true,
     notify_on_sync_errors: true,
   });
+  const [selectedProductIds, setSelectedProductIds] = useState([]);
+  const [mergeModelName, setMergeModelName] = useState("");
+  const [priceHoldDraft, setPriceHoldDraft] = useState({});
+  const [repricePlans, setRepricePlans] = useState([]);
+  const [collapsedGroups, setCollapsedGroups] = useState({});
   const [history, setHistory] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [replyTemplates, setReplyTemplates] = useState([]);
@@ -975,6 +1019,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       price_protect_enabled: Boolean(data.price_protect_enabled),
       price_min_floor_percent: data.price_min_floor_percent ?? 10,
       ozon_disable_auto_actions: data.ozon_disable_auto_actions !== false,
+      spp_reprice_enabled: Boolean(data.spp_reprice_enabled),
+      spp_rules: Array.isArray(data.spp_rules) ? data.spp_rules : [],
       notify_telegram: data.notify_telegram !== false,
       notify_push: data.notify_push !== false,
       notify_on_new_orders: data.notify_on_new_orders !== false,
@@ -1117,6 +1163,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
         price_protect_enabled: Boolean(keysForm.price_protect_enabled),
         price_min_floor_percent: Number(keysForm.price_min_floor_percent ?? 10),
         ozon_disable_auto_actions: Boolean(keysForm.ozon_disable_auto_actions),
+        spp_reprice_enabled: Boolean(keysForm.spp_reprice_enabled),
+        spp_rules: Array.isArray(keysForm.spp_rules) ? keysForm.spp_rules : [],
         notify_telegram: Boolean(keysForm.notify_telegram),
         notify_push: Boolean(keysForm.notify_push),
         notify_on_new_orders: Boolean(keysForm.notify_on_new_orders),
@@ -2044,6 +2092,188 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     setStatus(`Подставлены данные для ${ids.vendorCode || ids.nmId || "товара"}.`);
   }
 
+  function toggleProductSelect(id) {
+    setSelectedProductIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  function toggleSelectAllFiltered() {
+    const ids = filteredHistory.map((r) => r.id);
+    const allSelected = ids.length && ids.every((id) => selectedProductIds.includes(id));
+    setSelectedProductIds(allSelected ? selectedProductIds.filter((id) => !ids.includes(id)) : Array.from(new Set([...selectedProductIds, ...ids])));
+  }
+
+  async function mergeSelectedProducts({ ungroup = false } = {}) {
+    const ids = selectedProductIds.slice();
+    if (!ungroup && ids.length < 2) {
+      setStatus("Выберите минимум 2 товара для объединения.");
+      return;
+    }
+    if (ungroup && !ids.length) {
+      setStatus("Выберите товары для разъединения.");
+      return;
+    }
+    await withBusy(ungroup ? "ungroup" : "merge", async () => {
+      const body = {
+        marketplace: mp === "wildberries" ? "wildberries" : "ozon",
+        action: ungroup ? "ungroup" : "merge",
+        history_ids: ids,
+      };
+      if (!ungroup) {
+        const name = mergeModelName.trim();
+        if (name) body.model_name = name;
+      }
+      const res = await authFetch(`${base}/products/merge/`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(await readError(res));
+      const data = await res.json();
+      setSelectedProductIds([]);
+      setMergeModelName("");
+      await loadHistory();
+      setStatus(
+        data.message ||
+          (ungroup
+            ? "Варианты разъединены."
+            : `Объединено в группу «${data.group_id || mergeModelName || "варианты"}».`),
+      );
+    });
+  }
+
+  function holdDraftFor(row) {
+    const id = row.id;
+    const existing = priceHoldDraft[id];
+    if (existing) return existing;
+    const rule = sppRuleForRow(keysForm.spp_rules || settings?.spp_rules, row);
+    const ids = marketplaceIdsFromRow(row);
+    return {
+      target_buyer_price: rule?.target_buyer_price != null ? String(rule.target_buyer_price) : row.product?.price != null ? String(row.product.price) : "",
+      spp_percent: rule?.spp_percent != null ? String(rule.spp_percent) : "0",
+      enabled: rule ? rule.enabled !== false : false,
+      offer_id: String(row.offer_id || ids.vendorCode || ""),
+      nm_id: String(ids.nmId || ""),
+    };
+  }
+
+  function updateHoldDraft(row, patch) {
+    setPriceHoldDraft((prev) => ({
+      ...prev,
+      [row.id]: { ...holdDraftFor(row), ...patch },
+    }));
+  }
+
+  async function savePriceHoldRules(extraRules = null) {
+    const baseRules = Array.isArray(keysForm.spp_rules) ? [...keysForm.spp_rules] : [];
+    const byKey = new Map();
+    for (const r of baseRules) {
+      const k = `${r.offer_id || ""}|${r.nm_id || ""}`;
+      byKey.set(k, { ...r });
+    }
+    const drafts = extraRules || Object.entries(priceHoldDraft).map(([id, d]) => ({ id: Number(id), ...d }));
+    for (const d of drafts) {
+      const row = history.find((h) => h.id === Number(d.id)) || filteredHistory.find((h) => h.id === Number(d.id));
+      const ids = row ? marketplaceIdsFromRow(row) : { vendorCode: d.offer_id, nmId: d.nm_id };
+      const offer = String(d.offer_id || row?.offer_id || ids.vendorCode || "").trim();
+      const nm = String(d.nm_id || ids.nmId || "").trim();
+      const key = `${offer}|${nm}`;
+      byKey.set(key, {
+        offer_id: offer,
+        nm_id: nm,
+        target_buyer_price: Number(String(d.target_buyer_price || "0").replace(",", ".")) || 0,
+        spp_percent: Number(String(d.spp_percent || "0").replace(",", ".")) || 0,
+        supplier_discount: 0,
+        enabled: Boolean(d.enabled),
+      });
+    }
+    const nextRules = Array.from(byKey.values()).filter((r) => r.offer_id || r.nm_id);
+    updateKeysForm({ spp_rules: nextRules, spp_reprice_enabled: true });
+    const res = await authFetch(`${base}/settings/`, {
+      method: "PATCH",
+      body: JSON.stringify({ spp_rules: nextRules, spp_reprice_enabled: true }),
+    });
+    if (!res.ok) throw new Error(await readError(res));
+    await loadSettings({ syncForm: true });
+    return nextRules;
+  }
+
+  async function saveHoldForRow(row) {
+    await withBusy("price-hold", async () => {
+      const draft = holdDraftFor(row);
+      await savePriceHoldRules([{ id: row.id, ...draft, enabled: true }]);
+      updateHoldDraft(row, { enabled: true });
+      setStatus(`Удержание цены включено для ${row.offer_id}: цель ${draft.target_buyer_price} ₽.`);
+    });
+  }
+
+  async function runSppReprice({ apply = false } = {}) {
+    await withBusy(apply ? "spp-apply" : "spp-plan", async () => {
+      const rules = await savePriceHoldRules();
+      const active = (rules || []).filter((r) => r.enabled !== false && Number(r.target_buyer_price) > 0);
+      if (!active.length) throw new Error("Нет активных правил удержания цены. Включите удержание у товаров.");
+
+      // Ozon: buyer price ≈ listing price; hold via min_price + auto_action DISABLED
+      if (mp !== "wildberries") {
+        const plans = active.map((r) => {
+          const row = history.find((h) => String(h.offer_id) === String(r.offer_id));
+          const oldPrice = Number(row?.product?.price || 0);
+          const target = Number(r.target_buyer_price);
+          return {
+            offer_id: r.offer_id,
+            nm_id: r.nm_id,
+            old_price: oldPrice,
+            new_price: target,
+            target_buyer_price: target,
+            needs_change: Math.abs(target - oldPrice) >= 1,
+            reason: `Цель покупателя ${target} ₽ (Ozon: мин. цена и запрет автоакций)`,
+          };
+        });
+        setRepricePlans(plans);
+        if (!apply) {
+          setStatus(`План удержания Ozon: ${plans.filter((p) => p.needs_change).length} позиций.`);
+          return;
+        }
+        if (!keysForm.price_protect_enabled && !settings?.price_protect_enabled) {
+          updateKeysForm({ price_protect_enabled: true, ozon_disable_auto_actions: true });
+          await authFetch(`${base}/settings/`, {
+            method: "PATCH",
+            body: JSON.stringify({ price_protect_enabled: true, ozon_disable_auto_actions: true }),
+          });
+        }
+        const rows = active.map((r) => ({
+          offer_id: r.offer_id,
+          product_id: history.find((h) => String(h.offer_id) === String(r.offer_id))?.product_id,
+          price: r.target_buyer_price,
+        }));
+        const data = await sendPriceStockRows(rows);
+        if (data?.sandbox) {
+          setStatus(data.message || "Тестовый режим: цены на Ozon не отправлены.");
+          return;
+        }
+        setStatus(`Удержание Ozon: отправлено ${rows.length} цен с защитой от автоскидок.`);
+        return;
+      }
+
+      const res = await authFetch(`${base}/reprice/spp/`, {
+        method: "POST",
+        body: JSON.stringify({ apply, rules: active }),
+      });
+      if (!res.ok) throw new Error(await readError(res));
+      const data = await res.json();
+      setRepricePlans(data.plans || []);
+      const changes = (data.plans || []).filter((p) => p.needs_change).length;
+      if (apply) {
+        const applied = (data.applied || []).filter((x) => x.applied).length;
+        setStatus(
+          data.sandbox
+            ? `План: ${changes} к изменению (тестовый режим — цены не отправлены).`
+            : `Удержание: отправлено ${applied} цен из ${changes} запланированных.`,
+        );
+      } else {
+        setStatus(`План удержания: ${changes} позиций нужно поправить под целевую цену покупателя.`);
+      }
+    });
+  }
+
   function productFromHistory(row) {
     const p = row?.product || {};
     const images = (Array.isArray(p.images) ? p.images : []).map((img) => {
@@ -2951,11 +3181,42 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
           String(h.product?.name || "").toLowerCase().includes(q) ||
           String(ids.vendorCode || "").toLowerCase().includes(q) ||
           String(ids.nmId || "").includes(q) ||
-          String(ids.productId || "").includes(q)
+          String(ids.productId || "").includes(q) ||
+          String(variantGroupKey(h) || "").toLowerCase().includes(q)
         );
       }),
     [history, search],
   );
+
+  const groupedProductRows = useMemo(() => {
+    const groups = new Map();
+    const singles = [];
+    for (const row of filteredHistory) {
+      const gk = variantGroupKey(row);
+      if (!gk) {
+        singles.push({ type: "row", row });
+        continue;
+      }
+      if (!groups.has(gk)) groups.set(gk, []);
+      groups.get(gk).push(row);
+    }
+    const out = [];
+    for (const [gk, rows] of groups.entries()) {
+      if (rows.length === 1) {
+        out.push({ type: "row", row: rows[0] });
+      } else {
+        out.push({ type: "group", groupId: gk, rows });
+      }
+    }
+    for (const s of singles) out.push(s);
+    return out;
+  }, [filteredHistory]);
+
+  useEffect(() => {
+    setSelectedProductIds([]);
+    setPriceHoldDraft({});
+    setRepricePlans([]);
+  }, [mp]);
   const tabLabel = TABS.find(([id]) => id === tab)?.[1] || "";
   const hasMpKeys = Boolean(settings?.has_ozon_api_key || settings?.has_wb_api_key || settings?.has_yandex_market);
   const mpLabel = mp === "wildberries" ? "Wildberries" : mp === "yandex" ? "Яндекс Маркет" : "Ozon";
@@ -3973,15 +4234,74 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
               </button>
             </div>
           </div>
+
+          <div className="mp-products-tools">
+            <div className="mp-products-merge">
+              <input
+                className="mp-merge-name"
+                placeholder={mp === "wildberries" ? "Имя группы (опц.)" : "Название модели для склейки"}
+                value={mergeModelName}
+                onChange={(e) => setMergeModelName(e.target.value)}
+              />
+              <button
+                type="button"
+                className="mp-btn mp-btn-primary"
+                disabled={busy === "merge" || selectedProductIds.length < 2}
+                onClick={() => mergeSelectedProducts({ ungroup: false })}
+              >
+                {busy === "merge" ? "Объединяем…" : `Объединить (${selectedProductIds.length})`}
+              </button>
+              <button
+                type="button"
+                className="mp-btn"
+                disabled={busy === "ungroup" || !selectedProductIds.length}
+                onClick={() => mergeSelectedProducts({ ungroup: true })}
+              >
+                Разъединить
+              </button>
+              <span className="muted small">
+                {mp === "wildberries"
+                  ? "WB: склейка вариантов (цвета) через imtID / moveNm"
+                  : "Ozon: общее «Название модели» (8292) у выбранных SKU"}
+              </span>
+            </div>
+            <div className="mp-products-hold">
+              <button type="button" className="mp-btn" disabled={busy === "spp-plan"} onClick={() => runSppReprice({ apply: false })}>
+                {busy === "spp-plan" ? "Считаем…" : "План удержания цен"}
+              </button>
+              <button
+                type="button"
+                className="mp-btn mp-btn-primary"
+                disabled={busy === "spp-apply"}
+                onClick={() => runSppReprice({ apply: true })}
+              >
+                {busy === "spp-apply" ? "Отправляем…" : "Удержать цены сейчас"}
+              </button>
+              <span className="muted small">
+                Цель — цена для покупателя. Фон каждые ~10 мин опрашивает МП и сам подкручивает цену продавца под скидки/СПП; кнопки — ручной прогон сейчас
+              </span>
+            </div>
+          </div>
+
           <div className="mp-table-wrap">
             <table className="mp-table mp-table-products">
               <thead>
                 <tr>
+                  <th className="mp-col-check">
+                    <input
+                      type="checkbox"
+                      aria-label="Выбрать все"
+                      checked={Boolean(filteredHistory.length) && filteredHistory.every((r) => selectedProductIds.includes(r.id))}
+                      onChange={toggleSelectAllFiltered}
+                    />
+                  </th>
+                  <th className="mp-col-thumb">Фото</th>
                   <th>Артикул</th>
                   <th>Код</th>
                   {mp === "wildberries" ? <th>nmID</th> : <th>product_id</th>}
                   <th>Название</th>
                   <th>Цена</th>
+                  <th>Удержание</th>
                   <th>Ост.</th>
                   <th>Статус</th>
                   {mp === "ozon" ? <th>Импорт</th> : null}
@@ -3989,77 +4309,162 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                 </tr>
               </thead>
               <tbody>
-                {filteredHistory.map((row) => {
-                  const ids = marketplaceIdsFromRow(row);
-                  const menuOpenRow = rowMenuId === row.id;
-                  return (
-                    <tr key={row.id}>
-                      <td>{row.offer_id}</td>
-                      <td>{formatMarketplaceId(ids.vendorCode)}</td>
-                      <td>{formatMarketplaceId(mp === "wildberries" ? ids.nmId : ids.productId)}</td>
-                      <td className="mp-cell-name" title={row.product?.name || ""}>
-                        {row.product?.name || "—"}
-                      </td>
-                      <td>{row.product?.price || "—"}</td>
-                      <td>{row.product?.stock ?? "—"}</td>
-                      <td>
-                        <span className={`mp-pill mp-pill--${String(row.status || "").slice(0, 12)}`}>{row.status}</span>
-                      </td>
-                      {mp === "ozon" ? (
-                        <td>
-                          {importStatusLabel(row)}
-                          {row.import_errors ? (
-                            <span className="muted small" title={row.import_errors}>
-                              {" "}
-                              ⚠
+                {groupedProductRows.map((entry) => {
+                  const renderRow = (row, { nested = false } = {}) => {
+                    const ids = marketplaceIdsFromRow(row);
+                    const menuOpenRow = rowMenuId === row.id;
+                    const thumb = productThumbUrl(row);
+                    const hold = holdDraftFor(row);
+                    const selected = selectedProductIds.includes(row.id);
+                    return (
+                      <tr key={row.id} className={`${selected ? "mp-row-selected" : ""} ${nested ? "mp-row-variant" : ""}`}>
+                        <td className="mp-col-check">
+                          <input
+                            type="checkbox"
+                            checked={selected}
+                            onChange={() => toggleProductSelect(row.id)}
+                            aria-label={`Выбрать ${row.offer_id}`}
+                          />
+                        </td>
+                        <td className="mp-col-thumb">
+                          {thumb ? (
+                            <img className="mp-product-thumb" src={thumb} alt="" loading="lazy" />
+                          ) : (
+                            <span className="mp-product-thumb mp-product-thumb--empty" aria-hidden />
+                          )}
+                        </td>
+                        <td>{row.offer_id}</td>
+                        <td>{formatMarketplaceId(ids.vendorCode)}</td>
+                        <td>{formatMarketplaceId(mp === "wildberries" ? ids.nmId : ids.productId)}</td>
+                        <td className="mp-cell-name" title={row.product?.name || ""}>
+                          {row.product?.name || "—"}
+                          {variantGroupKey(row) ? (
+                            <span className="mp-variant-tag" title={variantGroupKey(row)}>
+                              вариант
                             </span>
                           ) : null}
                         </td>
-                      ) : null}
-                      <td className="mp-col-menu">
-                        <div className="mp-row-quick">
-                          <button
-                            type="button"
-                            className="mp-label-quick"
-                            title="Быстрая печать этикетки на товар"
-                            disabled={busy === "product-label"}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              printProductLabel(row);
-                            }}
-                          >
-                            {busy === "product-label" ? "…" : "Этикетка"}
-                          </button>
-                          <div className="mp-kebab">
+                        <td>{row.product?.price || "—"}</td>
+                        <td className="mp-cell-hold">
+                          <div className="mp-hold-inline">
+                            <input
+                              type="number"
+                              min={0}
+                              step="1"
+                              className="mp-hold-input"
+                              title="Целевая цена для покупателя"
+                              value={hold.target_buyer_price}
+                              onChange={(e) => updateHoldDraft(row, { target_buyer_price: e.target.value })}
+                              placeholder="Цель ₽"
+                            />
+                            {mp === "wildberries" ? (
+                              <input
+                                type="number"
+                                min={0}
+                                max={99}
+                                step="0.1"
+                                className="mp-hold-input mp-hold-input--spp"
+                                title="СПП %"
+                                value={hold.spp_percent}
+                                onChange={(e) => updateHoldDraft(row, { spp_percent: e.target.value })}
+                                placeholder="СПП%"
+                              />
+                            ) : null}
                             <button
                               type="button"
-                              className="mp-kebab-btn"
-                              aria-label="Действия"
-                              aria-expanded={menuOpenRow}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (menuOpenRow) {
-                                  setRowMenuId(null);
-                                  setRowMenuPos(null);
-                                  return;
-                                }
-                                const rect = e.currentTarget.getBoundingClientRect();
-                                const menuH = 200;
-                                const openUp = rect.bottom + menuH > window.innerHeight - 8;
-                                setRowMenuPos({
-                                  top: openUp ? Math.max(8, rect.top - menuH) : rect.bottom + 4,
-                                  right: Math.max(8, window.innerWidth - rect.right),
-                                });
-                                setRowMenuId(row.id);
-                              }}
+                              className={`mp-hold-toggle ${hold.enabled ? "is-on" : ""}`}
+                              title="Удерживать цену"
+                              disabled={busy === "price-hold"}
+                              onClick={() => saveHoldForRow(row)}
                             >
-                              ⋮
+                              {hold.enabled ? "ON" : "OFF"}
                             </button>
                           </div>
-                        </div>
-                      </td>
-                    </tr>
-                  );
+                        </td>
+                        <td>{row.product?.stock ?? "—"}</td>
+                        <td>
+                          <span className={`mp-pill mp-pill--${String(row.status || "").slice(0, 12)}`}>{row.status}</span>
+                        </td>
+                        {mp === "ozon" ? (
+                          <td>
+                            {importStatusLabel(row)}
+                            {row.import_errors ? (
+                              <span className="muted small" title={row.import_errors}>
+                                {" "}
+                                ⚠
+                              </span>
+                            ) : null}
+                          </td>
+                        ) : null}
+                        <td className="mp-col-menu">
+                          <div className="mp-row-quick">
+                            <button
+                              type="button"
+                              className="mp-label-quick"
+                              title="Быстрая печать этикетки на товар"
+                              disabled={busy === "product-label"}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                printProductLabel(row);
+                              }}
+                            >
+                              {busy === "product-label" ? "…" : "Этикетка"}
+                            </button>
+                            <div className="mp-kebab">
+                              <button
+                                type="button"
+                                className="mp-kebab-btn"
+                                aria-label="Действия"
+                                aria-expanded={menuOpenRow}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (menuOpenRow) {
+                                    setRowMenuId(null);
+                                    setRowMenuPos(null);
+                                    return;
+                                  }
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  const menuH = 200;
+                                  const openUp = rect.bottom + menuH > window.innerHeight - 8;
+                                  setRowMenuPos({
+                                    top: openUp ? Math.max(8, rect.top - menuH) : rect.bottom + 4,
+                                    right: Math.max(8, window.innerWidth - rect.right),
+                                  });
+                                  setRowMenuId(row.id);
+                                }}
+                              >
+                                ⋮
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  };
+
+                  if (entry.type === "group") {
+                    const collapsed = Boolean(collapsedGroups[entry.groupId]);
+                    const head = entry.rows[0];
+                    return (
+                      <Fragment key={`g-${entry.groupId}`}>
+                        <tr className="mp-group-head">
+                          <td colSpan={mp === "ozon" ? 12 : 11}>
+                            <button
+                              type="button"
+                              className="mp-group-toggle"
+                              onClick={() =>
+                                setCollapsedGroups((prev) => ({ ...prev, [entry.groupId]: !prev[entry.groupId] }))
+                              }
+                            >
+                              {collapsed ? "▸" : "▾"} Группа · {entry.rows.length} вар. · {entry.groupId}
+                            </button>
+                          </td>
+                        </tr>
+                        {!collapsed ? entry.rows.map((row) => renderRow(row, { nested: true })) : renderRow(head, { nested: true })}
+                      </Fragment>
+                    );
+                  }
+                  return renderRow(entry.row);
                 })}
               </tbody>
             </table>
@@ -4069,6 +4474,20 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
               </EmptyState>
             ) : null}
           </div>
+          {repricePlans.length ? (
+            <div className="mp-reprice-plans">
+              <h4>План удержания</h4>
+              <ul className="mp-need-list">
+                {repricePlans.slice(0, 12).map((p, idx) => (
+                  <li key={`${p.offer_id || p.nm_id}-${idx}`}>
+                    {p.offer_id || p.nm_id}: {p.old_price} → {p.new_price} ₽
+                    {p.needs_change ? "" : " (без изменений)"}
+                    <span className="muted small"> — {p.reason}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {rowMenuId && rowMenuPos
             ? createPortal(
                 <div
@@ -4300,6 +4719,23 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                 </label>
               </div>
             </div>
+            <label className="mp-switch-row">
+              <span className="mp-switch-text">
+                <strong>Удержание цены покупателя (авто, каждые ~10 мин)</strong>
+                <em>
+                  Пока включено — воркер опрашивает цены на МП и правит цену продавца, чтобы покупатель видел вашу цель после СПП/скидок.
+                  Правила задаются во вкладке «Товары».
+                </em>
+              </span>
+              <input
+                type="checkbox"
+                checked={Boolean(keysForm.spp_reprice_enabled)}
+                onChange={(e) => updateKeysForm({ spp_reprice_enabled: e.target.checked })}
+              />
+            </label>
+            <p className="muted small">
+              Активных правил удержания: {(keysForm.spp_rules || []).filter((r) => r.enabled !== false && Number(r.target_buyer_price) > 0).length}
+            </p>
             <button type="button" className="mp-btn" disabled={busy === "keys"} onClick={saveKeys}>
               Сохранить контроль цены
             </button>

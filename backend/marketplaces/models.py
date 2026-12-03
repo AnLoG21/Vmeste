@@ -68,7 +68,7 @@ class MarketplaceSettings(models.Model):
     spp_rules = models.JSONField(default=list, blank=True)
     spp_reprice_enabled = models.BooleanField(
         default=False,
-        help_text="Умная защита цены с учётом СПП WB (полуавто).",
+        help_text="Автоудержание цены покупателя: Celery каждые ~10 мин опрашивает МП и правит цены.",
     )
     updated_at = models.DateTimeField(auto_now=True)
 

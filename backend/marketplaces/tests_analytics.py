@@ -80,6 +80,36 @@ class SppRepriceTests(SimpleTestCase):
         self.assertEqual(plan["new_price"], 1000)
         self.assertTrue(plan["needs_change"])
 
+    def test_plan_uses_rule_spp_when_obs_empty(self):
+        plan = plan_spp_update(
+            {
+                "offer_id": "SKU",
+                "nm_id": "1",
+                "target_buyer_price": 800,
+                "spp_percent": 20,
+                "enabled": True,
+            },
+            {},
+        )
+        self.assertIsNotNone(plan)
+        self.assertEqual(plan["new_price"], 1000)
+
+    def test_plan_skips_disabled(self):
+        plan = plan_spp_update(
+            {"offer_id": "SKU", "target_buyer_price": 800, "spp_percent": 20, "enabled": False},
+            {"spp_percent": 20},
+        )
+        self.assertIsNone(plan)
+
+
+class PriceHoldBeatRegistrationTests(SimpleTestCase):
+    def test_beat_schedule_includes_price_hold(self):
+        from django.conf import settings
+
+        beat = getattr(settings, "CELERY_BEAT_SCHEDULE", {}) or {}
+        self.assertIn("marketplaces-price-hold-every-10-min", beat)
+        self.assertEqual(beat["marketplaces-price-hold-every-10-min"]["task"], "marketplaces.price_hold_tick")
+
 
 class SkuCostsSettingsApiTests(TestCase):
     def setUp(self):
