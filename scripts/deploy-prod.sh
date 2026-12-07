@@ -57,6 +57,30 @@ ensure_base_image() {
   docker tag "${HUB_MIRROR}/library/${image}" "$image"
 }
 
+ensure_db_ready() {
+  # Login/API 500s when Postgres is stuck in recovery after OOM/crash.
+  local i
+  echo "[deploy] checking Postgres readiness..."
+  if docker compose -f "$COMPOSE_FILE" exec -T db pg_isready >/dev/null 2>&1; then
+    echo "[deploy] db already ready"
+    return 0
+  fi
+  echo "[deploy] db not ready — restarting..."
+  docker compose -f "$COMPOSE_FILE" logs db --tail 40 || true
+  docker compose -f "$COMPOSE_FILE" restart db || docker compose -f "$COMPOSE_FILE" up -d db
+  for i in $(seq 1 90); do
+    if docker compose -f "$COMPOSE_FILE" exec -T db pg_isready >/dev/null 2>&1; then
+      echo "[deploy] db ready after ${i}s"
+      docker compose -f "$COMPOSE_FILE" up -d web celery_worker celery_beat || true
+      return 0
+    fi
+    sleep 2
+  done
+  echo "[deploy] ERROR: Postgres still not accepting connections"
+  docker compose -f "$COMPOSE_FILE" logs db --tail 120 || true
+  exit 1
+}
+
 ensure_disk_space
 ensure_swap
 protect_edge_from_oom
@@ -64,6 +88,9 @@ protect_edge_from_oom
 git fetch --prune origin
 git checkout main
 git reset --hard origin/main
+
+# Heal DB even on ops-only deploys (no image rebuild).
+ensure_db_ready
 
 export COMPOSE_PARALLEL_LIMIT=1
 export COMPOSE_BAKE=false
