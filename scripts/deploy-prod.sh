@@ -20,13 +20,25 @@ ensure_disk_space() {
   if (( free_mb >= MIN_FREE_MB )); then
     return 0
   fi
-  echo "[deploy] low disk — prune dangling only..."
-  docker container prune -f >/dev/null 2>&1 || true
-  docker image prune -f >/dev/null 2>&1 || true
+  echo "[deploy] low disk — reclaiming Docker/journal junk..."
+  if [[ -x "$ROOT/scripts/ops-disk-gc.sh" ]]; then
+    DISK_GC_MIN_FREE_MB="$MIN_FREE_MB" "$ROOT/scripts/ops-disk-gc.sh" --force || true
+  else
+    docker container prune -f >/dev/null 2>&1 || true
+    docker image prune -af >/dev/null 2>&1 || true
+    docker builder prune -af >/dev/null 2>&1 || true
+    journalctl --vacuum-size=80M >/dev/null 2>&1 || true
+  fi
   free_mb=$(( $(free_kb) / 1024 ))
   if (( free_mb < MIN_FREE_MB )); then
     echo "[deploy] ERROR: only ${free_mb} MiB free (need ${MIN_FREE_MB})"
     exit 1
+  fi
+}
+
+install_disk_gc_cron() {
+  if [[ -x "$ROOT/scripts/ops-disk-gc.sh" ]]; then
+    "$ROOT/scripts/ops-disk-gc.sh" --install-cron || true
   fi
 }
 
@@ -228,7 +240,8 @@ if [[ "${DEPLOY_SEED:-0}" == "1" && "$BUILD_WEB" == "true" ]]; then
 fi
 
 docker image prune -f >/dev/null 2>&1 || true
-echo "[deploy] done"
+install_disk_gc_cron
+echo "[deploy] done — free $(free_kb) KiB on /"
 docker compose -f "$COMPOSE_FILE" ps
 
 # ops: ensure_db_ready 2026-12-07T12:15:17.2785840+03:00

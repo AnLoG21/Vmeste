@@ -10,3 +10,5 @@ class HealthEndpointTests(TestCase):
         self.assertTrue(data["checks"]["db"])
         self.assertIn("speechkit", data["checks"])
         self.assertIn("asterisk_ami", data["checks"])
+        self.assertIn("disk_free_gib", data["checks"])
+        self.assertIn("disk_ok", data["checks"])
