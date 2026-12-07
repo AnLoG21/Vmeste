@@ -2,6 +2,9 @@ name: Ops — disk and DB heal
 
 on:
   workflow_dispatch:
+  schedule:
+    # Soft GC every day 04:10 UTC (cron on VPS is primary; this is a backup).
+    - cron: "10 4 * * *"
 
 jobs:
   heal:
@@ -16,7 +19,7 @@ jobs:
             exit 1
           fi
 
-      - name: Free disk, restart db
+      - name: Report, GC, install cron, heal DB
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -28,31 +31,57 @@ jobs:
           command_timeout: 12m
           script: |
             set -euo pipefail
-            echo "[ops] $(hostname) before:"; df -h /; free -m || true
-            docker system prune -af || true
-            docker builder prune -af || true
-            journalctl --vacuum-size=50M || true
-            rm -rf /var/tmp/* /tmp/* || true
-            if [ -d /opt/vmeste/.git ]; then
-              cd /opt/vmeste
-              git gc --prune=now || true
-              rm -rf .git/objects/pack/tmp_pack_* .git/objects/tmp_* 2>/dev/null || true
+            echo "[ops] $(hostname) BEFORE"
+            df -h /
+            docker system df || true
+            free -m || true
+
+            FREE_MB=$(df -Pm / | awk 'NR==2 {print $4}')
+            if [ "${FREE_MB:-0}" -lt 2500 ]; then
+              echo "[ops] low disk (${FREE_MB}MiB) — pruning"
+              docker system prune -af || true
+              docker builder prune -af || true
+              journalctl --vacuum-size=80M || true
+              rm -rf /var/tmp/* /tmp/* || true
+            else
+              echo "[ops] disk ok (${FREE_MB}MiB) — light prune only"
+              docker image prune -f || true
+              docker builder prune -af || true
             fi
-            echo "[ops] after prune:"; df -h /
+
+            echo "[ops] AFTER prune"
+            df -h /
+
             cd /opt/vmeste
-            docker compose -f docker-compose.prod.yml logs db --tail 60 || true
-            docker compose -f docker-compose.prod.yml restart db || docker compose -f docker-compose.prod.yml up -d db
-            for i in $(seq 1 90); do
-              if docker compose -f docker-compose.prod.yml exec -T db pg_isready >/dev/null 2>&1; then
-                echo "[ops] db ready after ${i}s"
-                break
-              fi
-              sleep 2
-              if [ "$i" -eq 90 ]; then
-                docker compose -f docker-compose.prod.yml logs db --tail 120 || true
-                exit 1
-              fi
-            done
-            docker compose -f docker-compose.prod.yml up -d web celery_worker celery_beat || true
+            git fetch --prune origin || true
+            git checkout main || true
+            git reset --hard origin/main || true
+            chmod +x scripts/ops-disk-gc.sh scripts/deploy-prod.sh || true
+            if [ -x scripts/ops-disk-gc.sh ]; then
+              ./scripts/ops-disk-gc.sh --install-cron || true
+              ./scripts/ops-disk-gc.sh --report || true
+            fi
+
+            if ! docker compose -f docker-compose.prod.yml exec -T db pg_isready >/dev/null 2>&1; then
+              echo "[ops] db not ready — restarting"
+              docker compose -f docker-compose.prod.yml logs db --tail 60 || true
+              docker compose -f docker-compose.prod.yml restart db || docker compose -f docker-compose.prod.yml up -d db
+              for i in $(seq 1 90); do
+                if docker compose -f docker-compose.prod.yml exec -T db pg_isready >/dev/null 2>&1; then
+                  echo "[ops] db ready after ${i}s"
+                  break
+                fi
+                sleep 2
+                if [ "$i" -eq 90 ]; then
+                  docker compose -f docker-compose.prod.yml logs db --tail 120 || true
+                  exit 1
+                fi
+              done
+              docker compose -f docker-compose.prod.yml up -d web celery_worker celery_beat || true
+            else
+              echo "[ops] db already ready"
+            fi
+
             docker compose -f docker-compose.prod.yml ps
-            echo "[ops] done"; df -h /
+            echo "[ops] DONE"
+            df -h /
