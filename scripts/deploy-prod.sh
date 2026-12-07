@@ -230,3 +230,5 @@ fi
 docker image prune -f >/dev/null 2>&1 || true
 echo "[deploy] done"
 docker compose -f "$COMPOSE_FILE" ps
+
+# ops: ensure_db_ready 2026-12-07T12:15:17.2785840+03:00
