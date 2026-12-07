@@ -1,0 +1,58 @@
+name: Ops — disk and DB heal
+
+on:
+  workflow_dispatch:
+
+jobs:
+  heal:
+    name: Free disk and restart Postgres
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Preflight secrets
+        run: |
+          if [ -z "${{ secrets.VPS_HOST }}" ] || [ -z "${{ secrets.VPS_USER }}" ] || [ -z "${{ secrets.VPS_SSH_KEY }}" ]; then
+            echo "::error::Missing VPS secrets"
+            exit 1
+          fi
+
+      - name: Free disk, restart db
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          timeout: 45s
+          script_stop: true
+          command_timeout: 12m
+          script: |
+            set -euo pipefail
+            echo "[ops] $(hostname) before:"; df -h /; free -m || true
+            docker system prune -af || true
+            docker builder prune -af || true
+            journalctl --vacuum-size=50M || true
+            rm -rf /var/tmp/* /tmp/* || true
+            if [ -d /opt/vmeste/.git ]; then
+              cd /opt/vmeste
+              git gc --prune=now || true
+              rm -rf .git/objects/pack/tmp_pack_* .git/objects/tmp_* 2>/dev/null || true
+            fi
+            echo "[ops] after prune:"; df -h /
+            cd /opt/vmeste
+            docker compose -f docker-compose.prod.yml logs db --tail 60 || true
+            docker compose -f docker-compose.prod.yml restart db || docker compose -f docker-compose.prod.yml up -d db
+            for i in $(seq 1 90); do
+              if docker compose -f docker-compose.prod.yml exec -T db pg_isready >/dev/null 2>&1; then
+                echo "[ops] db ready after ${i}s"
+                break
+              fi
+              sleep 2
+              if [ "$i" -eq 90 ]; then
+                docker compose -f docker-compose.prod.yml logs db --tail 120 || true
+                exit 1
+              fi
+            done
+            docker compose -f docker-compose.prod.yml up -d web celery_worker celery_beat || true
+            docker compose -f docker-compose.prod.yml ps
+            echo "[ops] done"; df -h /
