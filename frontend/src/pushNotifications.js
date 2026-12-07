@@ -50,6 +50,18 @@ export async function initPushNotifications(authFetch, accessToken = "") {
       } catch {
         /* channel may already exist */
       }
+      try {
+        await PushNotifications.createChannel({
+          id: "vmeste_barrier_calls",
+          name: "Шлагбаум — звонки",
+          description: "Автозвонок для открытия шлагбаума",
+          importance: 5,
+          visibility: 1,
+          vibration: true,
+        });
+      } catch {
+        /* channel may already exist */
+      }
     }
 
     PushNotifications.addListener("registration", (token) => {

@@ -38,3 +38,20 @@ export async function ensureCallPermission() {
     return { granted: false, native: true };
   }
 }
+
+/**
+ * OEM battery savers often drop FCM when the app is backgrounded — ask once to exempt.
+ */
+export async function ensureBarrierBatteryExemption() {
+  if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") {
+    return { ignoring: true };
+  }
+  try {
+    const st = await BarrierDial.checkBatteryOptimization();
+    if (st?.ignoring) return { ignoring: true };
+    await BarrierDial.requestBatteryOptimizationExemption();
+    return { ignoring: false, opened: true };
+  } catch {
+    return { ignoring: false };
+  }
+}

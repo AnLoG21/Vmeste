@@ -1,6 +1,7 @@
 package space.vsevmeste.app;
 
 import android.Manifest;
+import android.content.Intent;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -73,14 +74,44 @@ public class BarrierDialPlugin extends Plugin {
         call.resolve(ret);
     }
 
+    @PluginMethod
+    public void checkBatteryOptimization(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("ignoring", BarrierCallHelper.isIgnoringBatteryOptimizations(getContext()));
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void requestBatteryOptimizationExemption(PluginCall call) {
+        try {
+            if (BarrierCallHelper.isIgnoringBatteryOptimizations(getContext())) {
+                JSObject ret = new JSObject();
+                ret.put("ignoring", true);
+                call.resolve(ret);
+                return;
+            }
+            Intent i = BarrierCallHelper.batteryOptimizationSettingsIntent(getContext());
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            JSObject ret = new JSObject();
+            ret.put("opened", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject(e.getMessage() != null ? e.getMessage() : "battery settings failed");
+        }
+    }
+
     private void doCall(PluginCall call, String number) {
         if (number.isEmpty()) {
             call.reject("number required");
             return;
         }
         try {
-            // Over-lock activity so a locked phone still places the call.
-            BarrierCallHelper.placeCallOverLock(getContext(), number);
+            boolean ok = BarrierCallHelper.placeCallReliable(getContext(), number);
+            if (!ok) {
+                call.reject("Не удалось начать звонок");
+                return;
+            }
             JSObject ret = new JSObject();
             ret.put("ok", true);
             ret.put("mode", "call");

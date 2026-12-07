@@ -115,6 +115,10 @@ def send_fcm_to_tokens(
                 },
             }
         else:
+            # Data-only + HIGH priority so Android delivers to MessagingService while
+            # backgrounded/locked (needed for barrier auto-dial).
+            msg_body["android"]["ttl"] = "120s"
+            msg_body["android"]["direct_boot_ok"] = True
             # Still wake iOS / show something useful if Cap handles data.
             msg_body["apns"] = {
                 "headers": {"apns-priority": "10", "apns-push-type": "background"},

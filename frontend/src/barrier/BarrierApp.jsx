@@ -11,7 +11,7 @@ import {
   startBarrierGateway,
   stopBarrierGateway,
 } from "./barrierAgent.js";
-import { ensureCallPermission } from "./barrierDial.js";
+import { ensureBarrierBatteryExemption, ensureCallPermission } from "./barrierDial.js";
 import {
   createBarrier,
   createGrant,
@@ -150,7 +150,12 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
           setGatewayStatus(st || { online: false, last: "" });
         },
       });
-      ensureCallPermission().catch(() => {});
+      ensureCallPermission()
+        .then((p) => {
+          if (p?.granted) return ensureBarrierBatteryExemption();
+          return null;
+        })
+        .catch(() => {});
     } else {
       writeGatewayEnabled(false);
       if (isBarrierGatewayRunning()) stopBarrierGateway();
@@ -360,9 +365,9 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
           <div className="barrier-card">
             <h3>Режим шлюза (аналог Automate)</h3>
             <p className="muted small">
-              Нужно разрешение Android «Телефон / совершать звонки». Тогда при «Открыть» телефон сам
-              начнёт звонок на номер шлагбаума — даже на блокировке. Без разрешения будет только
-              набор номера вручную.
+              Нужны: разрешение «Телефон / совершать звонки» и отключение оптимизации батареи для
+              «Вместе». Иначе на рабочем столе или блокировке Android может не доставить пуш и не
+              начнёт звонок.
             </p>
             <div className="barrier-actions">
               <button
@@ -379,6 +384,21 @@ export default function BarrierApp({ me, authFetch, API_URL, onExit }) {
                 }
               >
                 Разрешить звонки
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() =>
+                  ensureBarrierBatteryExemption().then((r) => {
+                    setMsg(
+                      r?.ignoring
+                        ? "Оптимизация батареи уже отключена"
+                        : "Откройте системный экран и разрешите работу в фоне",
+                    );
+                  })
+                }
+              >
+                Фон без ограничений
               </button>
             </div>
             <label className="barrier-toggle">
