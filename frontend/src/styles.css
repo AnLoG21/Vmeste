@@ -1453,11 +1453,17 @@ body.theme-dark button.staff-perms-toggle:hover,
 }
 
 .tg-chat-item-row:hover {
-  background: rgba(0, 0, 0, 0.03);
+  background: rgba(15, 23, 42, 0.035);
 }
 
 .tg-chat-item-row.active {
-  background: rgba(255, 122, 0, 0.14);
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.tg-chat-item-main:hover,
+.tg-chat-item-main:focus,
+.tg-chat-item-main:active {
+  background: transparent !important;
 }
 
 .tg-chat-item-row--unread:not(.active) .tg-chat-item-title {
@@ -2861,11 +2867,11 @@ button.primary:hover {
 }
 
 .tg-chat-item-row:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(15, 23, 42, 0.035);
 }
 
 .tg-chat-item-row.active {
-  background: var(--tg-bubble-own);
+  background: rgba(15, 23, 42, 0.05);
 }
 
 .tg-chat-item-row--unread:not(.active) .tg-chat-item-title {

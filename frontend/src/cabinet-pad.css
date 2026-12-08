@@ -768,18 +768,19 @@ body.theme-dark .calendar-day-sheet--tearoff .calendar-day-sheet-item {
 .page-logged .profile-card,
 .page-logged .org-settings-card,
 .page-logged .cabinet-sheet {
-  background:
-    linear-gradient(165deg, rgba(255, 253, 250, 0.98), rgba(255, 248, 242, 0.94));
-  border: 1px solid var(--vm-hairline);
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
   border-radius: var(--vm-radius-lg);
   box-shadow:
-    0 12px 28px rgba(26, 18, 8, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 12px 28px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   color: var(--vm-ink);
   width: 100%;
   max-width: none;
   margin-left: 0;
   margin-right: 0;
+  display: grid;
+  gap: 18px;
 }
 
 .page-logged .profile-card > h2,
@@ -787,17 +788,63 @@ body.theme-dark .calendar-day-sheet--tearoff .calendar-day-sheet-item {
 .page-logged .org-settings-card > h2,
 .page-logged .cabinet-sheet > h2 {
   font-family: var(--vm-font-display);
-  font-size: 1.25rem;
+  font-size: 1.28rem;
   font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--vm-ink);
-  margin: 0 0 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid transparent;
-  background-image: linear-gradient(90deg, rgba(255, 122, 0, 0.55), transparent 72%);
-  background-size: 100% 1px;
-  background-repeat: no-repeat;
-  background-position: left bottom;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  background-image: none;
+}
+
+.page-logged .org-settings-card > h3,
+.page-logged .cabinet-sheet > h3,
+.page-logged .profile-card > h3 {
+  font-family: var(--vm-font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--vm-ink);
+  margin: 8px 0 0;
+  padding: 14px 14px 0;
+  background: #f8f9fb;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+}
+
+.page-logged .org-settings-card > h3 + p.muted,
+.page-logged .org-settings-card > h3 + p.muted.small,
+.page-logged .cabinet-sheet > h3 + p.muted,
+.page-logged .cabinet-sheet > h3 + p.muted.small,
+.page-logged .profile-card > h3 + p.muted,
+.page-logged .profile-card > h3 + p.muted.small {
+  margin: 0;
+  padding: 8px 14px 0;
+  background: #f8f9fb;
+  border-left: 1px solid rgba(15, 23, 42, 0.08);
+  border-right: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.page-logged .org-settings-card > h3 + form,
+.page-logged .org-settings-card > h3 + p.muted + form,
+.page-logged .org-settings-card > h3 + p.muted.small + form,
+.page-logged .cabinet-sheet > h3 + form,
+.page-logged .cabinet-sheet > h3 + p.muted + form,
+.page-logged .cabinet-sheet > h3 + p.muted.small + form,
+.page-logged .org-settings-card > h3 + div,
+.page-logged .org-settings-card > h3 + p.muted + div,
+.page-logged .org-settings-card > h3 + p.muted.small + div,
+.page-logged .cabinet-sheet > h3 + div,
+.page-logged .cabinet-sheet > h3 + p.muted + div,
+.page-logged .cabinet-sheet > h3 + p.muted.small + div {
+  margin: 0 0 4px;
+  padding: 12px 14px 14px;
+  background: #f8f9fb;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
 }
 
 .page-logged .profile-card .profile-title-row {
@@ -807,25 +854,30 @@ body.theme-dark .calendar-day-sheet--tearoff .calendar-day-sheet-item {
 .page-logged .profile-card .muted,
 .page-logged .org-settings-card .muted,
 .page-logged .cabinet-sheet .muted {
-  color: var(--vm-mute);
+  color: rgba(15, 23, 42, 0.58);
 }
 
 .page-logged .profile-card .ghost-btn,
 .page-logged .org-settings-card .ghost-btn,
-.page-logged .staff-deactivate-btn {
+.page-logged .staff-deactivate-btn,
+.page-logged .cabinet-sheet .ghost-btn {
   background: #fff;
-  color: #9a4000;
-  border: 1px solid rgba(255, 168, 76, 0.55);
+  color: #111827;
+  border: 1px solid rgba(15, 23, 42, 0.12);
   border-radius: 999px;
   font-family: var(--vm-font);
   font-weight: 650;
   padding: 8px 14px;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
 
 .page-logged .profile-card .ghost-btn:hover,
-.page-logged .org-settings-card .ghost-btn:hover {
-  background: var(--vm-accent-soft);
-  border-color: rgba(255, 122, 0, 0.5);
+.page-logged .org-settings-card .ghost-btn:hover,
+.page-logged .cabinet-sheet .ghost-btn:hover,
+.page-logged .staff-deactivate-btn:hover {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border-color: rgba(15, 23, 42, 0.18);
+  color: #111827;
 }
 
 .page-logged .staff-list {
@@ -833,42 +885,93 @@ body.theme-dark .calendar-day-sheet--tearoff .calendar-day-sheet-item {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 10px;
+  gap: 12px;
   border: 0;
 }
 
 .page-logged .staff-block {
-  background:
-    linear-gradient(165deg, rgba(255, 255, 255, 0.98), rgba(255, 248, 242, 0.94));
-  border: 1px solid rgba(255, 191, 138, 0.65);
-  border-radius: var(--vm-radius);
-  padding: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
+  padding: 14px 16px;
   margin: 0;
-  box-shadow: 0 8px 20px rgba(26, 18, 8, 0.03);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.03);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.page-logged .staff-block:hover {
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, 0.05),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.03);
+  transform: translateY(-1px);
 }
 
 .page-logged .staff-row {
   color: var(--vm-ink);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.page-logged .staff-job-deact-row {
+  margin-top: 10px;
+  gap: 10px;
+}
+
+.page-logged .staff-roster-sheet .job-title-input {
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 12px;
+  background: #f7f8fa;
+  padding: 9px 12px;
+}
+
+.page-logged .staff-roster-sheet .job-title-input:focus {
+  outline: none;
+  background: #fff;
+  border-color: rgba(15, 23, 42, 0.2);
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
 }
 
 .page-logged .staff-perms {
-  border-top: 1px solid var(--vm-hairline);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  margin-top: 12px;
+  padding-top: 10px;
 }
 
 .page-logged .staff-perms-toggle {
-  color: var(--vm-mute);
+  color: rgba(15, 23, 42, 0.58);
   font-family: var(--vm-font);
 }
 
+.page-logged .staff-role-presets .ghost-btn,
+.page-logged .staff-role-presets--compact .ghost-btn {
+  border-radius: 999px;
+}
+
+.page-logged .perm-grid .perm-item,
+.page-logged .staff-block .checkbox {
+  border-radius: 10px;
+  padding: 6px 8px;
+  transition: background 140ms ease;
+}
+
+.page-logged .perm-grid .perm-item:hover,
+.page-logged .staff-block .checkbox:hover {
+  background: rgba(15, 23, 42, 0.035);
+}
+
 .page-logged .staff-media-block {
-  border-top: 1px solid var(--vm-hairline);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .page-logged .staff-media-avatar {
-  border-color: var(--vm-hairline);
-  background: var(--vm-pad);
-  color: var(--vm-ink);
-  border-radius: var(--vm-radius-sm);
+  border-color: rgba(15, 23, 42, 0.1);
+  background: #f3f4f6;
+  color: #374151;
+  border-radius: 12px;
 }
 
 .page-logged .staff-roster-sheet .form input,
@@ -878,11 +981,47 @@ body.theme-dark .calendar-day-sheet--tearoff .calendar-day-sheet-item {
 .page-logged .cabinet-sheet .form input,
 .page-logged .cabinet-sheet .form select,
 .page-logged .cabinet-sheet .form textarea {
-  border-color: var(--vm-hairline);
-  border-radius: var(--vm-radius-sm);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 12px;
   font-family: var(--vm-font);
   color: var(--vm-ink);
+  background: #f7f8fa;
+  padding: 10px 12px;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.page-logged .staff-roster-sheet .form input:focus,
+.page-logged .org-settings-card .form input:focus,
+.page-logged .org-settings-card .form select:focus,
+.page-logged .org-settings-card .form textarea:focus,
+.page-logged .cabinet-sheet .form input:focus,
+.page-logged .cabinet-sheet .form select:focus,
+.page-logged .cabinet-sheet .form textarea:focus {
+  outline: none;
   background: #fff;
+  border-color: rgba(15, 23, 42, 0.2);
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
+}
+
+.page-logged .org-settings-card .field-label,
+.page-logged .cabinet-sheet .field-label,
+.page-logged .org-settings-card .small-label,
+.page-logged .cabinet-sheet .small-label {
+  color: rgba(15, 23, 42, 0.62);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.page-logged .org-settings-card .checkbox,
+.page-logged .cabinet-sheet .checkbox {
+  border-radius: 10px;
+  padding: 6px 8px;
+  transition: background 140ms ease;
+}
+
+.page-logged .org-settings-card .checkbox:hover,
+.page-logged .cabinet-sheet .checkbox:hover {
+  background: rgba(15, 23, 42, 0.035);
 }
 
 .page-logged button.primary,
@@ -1094,8 +1233,20 @@ body.theme-dark .calendar-day-sheet--tearoff .calendar-day-sheet-item {
     transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Kill global button:hover orange on the row's main hit target */
+.page-logged .tg-chat-item-main,
+.page-logged .tg-chat-item-main:hover,
+.page-logged .tg-chat-item-main:focus,
+.page-logged .tg-chat-item-main:active,
+.page-logged .tg-chat-item-main:focus-visible {
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  color: inherit !important;
+}
+
 .page-logged .tg-chat-item-row:hover {
-  background: rgba(15, 23, 42, 0.035);
+  background: rgba(15, 23, 42, 0.035) !important;
   border-color: rgba(15, 23, 42, 0.1);
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.04),
@@ -1103,8 +1254,9 @@ body.theme-dark .calendar-day-sheet--tearoff .calendar-day-sheet-item {
   transform: translateY(-1px);
 }
 
-.page-logged .tg-chat-item-row.active {
-  background: rgba(15, 23, 42, 0.05);
+.page-logged .tg-chat-item-row.active,
+.page-logged .tg-chat-item-row.active:hover {
+  background: rgba(15, 23, 42, 0.05) !important;
   border-color: rgba(15, 23, 42, 0.12);
   box-shadow: inset 3px 0 0 #111827;
 }
@@ -2613,17 +2765,17 @@ body.theme-dark .calendar-day-sheet--tearoff .calendar-day-sheet-item {
 
 .page-logged .org-text-btn,
 .page-logged .org-gallery-upload-btn {
-  color: var(--vm-accent, #ff7a00);
-  border-color: var(--vm-gold, #ffbf8a);
+  color: #111827;
+  border-color: rgba(15, 23, 42, 0.12);
   background: #fff;
-  border-radius: var(--vm-radius-sm, 6px);
+  border-radius: 999px;
   font-family: var(--vm-font, Manrope, Segoe UI, system-ui, sans-serif);
 }
 
 .page-logged .org-text-btn:hover,
 .page-logged .org-gallery-upload-btn:hover:not(:disabled) {
-  background: var(--vm-pad, #fff3e8);
-  border-color: var(--vm-accent, #ff7a00);
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.18);
 }
 
 .page-logged .org-gallery-open img {
