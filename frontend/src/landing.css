@@ -175,6 +175,27 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
   animation: landing-brand-in 520ms var(--ease-out) both;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.blur-text-visual {
+  display: inline;
+}
+
+.blur-text-piece {
+  display: inline-block;
+  will-change: transform, filter, opacity;
+}
+
 .landing-hero-title {
   font-size: clamp(1.4rem, 2.5vw, 1.9rem);
   line-height: 1.22;
@@ -2689,6 +2710,12 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
   .landing-brand-mark,
   .landing-hero-pad-list li {
     animation: none;
+  }
+
+  .blur-text-piece {
+    filter: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   .landing-reveal {

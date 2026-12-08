@@ -18,6 +18,10 @@ import LandingSectionFold from "./LandingSectionFold.jsx";
 import LandingAutomationRequest, { scrollLandingHash } from "./LandingAutomationRequest.jsx";
 import { SERVICE_UPDATES, formatUpdateDate } from "./serviceUpdates.js";
 import { RUSTORE_APP_URL, rustoreQrUrl } from "./mobileStores.js";
+import LandingSmoothScroll from "./motion/LandingSmoothScroll.jsx";
+import LandingHeroMotion from "./motion/LandingHeroMotion.jsx";
+import BlurText from "./motion/BlurText.jsx";
+import CountUp from "./motion/CountUp.jsx";
 
 function formatPlanPrice(plan) {
   if (plan?.plan_type === "free" || plan?.slug === "starter") return "Бесплатно";
@@ -105,6 +109,7 @@ const INTEGRATIONS = [
 export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionActive = false, onOpenCabinet }) {
   const requestRef = useRef(null);
   const pricingRef = useRef(null);
+  const heroRef = useRef(null);
   const [plans, setPlans] = useState([]);
   const [demoOpen, setDemoOpen] = useState(false);
 
@@ -179,6 +184,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
   }
 
   return (
+    <LandingSmoothScroll>
     <div className="landing">
       <JsonLd id="vmeste-home-jsonld" data={homeJsonLd} />
       <LandingReveal />
@@ -190,12 +196,21 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
       />
 
       <main>
-        <section className="landing-hero" aria-labelledby="landing-brand">
+        <section className="landing-hero" aria-labelledby="landing-brand" ref={heroRef}>
+          <LandingHeroMotion rootRef={heroRef} />
           <div className="landing-hero-stage">
             <p id="landing-brand" className="landing-brand-mark">
               Вместе
             </p>
-            <h1 className="landing-hero-title">Онлайн-запись и кабинет для вашего бизнеса</h1>
+            <BlurText
+              as="h1"
+              className="landing-hero-title"
+              text="Онлайн-запись и кабинет для вашего бизнеса"
+              animateBy="words"
+              delay={0.06}
+              blur={10}
+              y={16}
+            />
             <p className="landing-hero-lead">
               Клиенты записываются сами. Вы видите расписание, чаты и команду в одном месте.
             </p>
@@ -233,7 +248,9 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
             <div className="landing-hero-pad">
               <div className="landing-hero-pad-head">
                 <span>Сегодня</span>
-                <strong>12 записей</strong>
+                <strong>
+                  <CountUp to={12} duration={1.1} /> записей
+                </strong>
               </div>
               <ul className="landing-hero-pad-list">
                 <li style={{ "--pad-i": 0 }}>
@@ -990,5 +1007,6 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
         </p>
       </footer>
     </div>
+    </LandingSmoothScroll>
   );
 }

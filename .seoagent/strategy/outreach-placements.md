@@ -73,6 +73,43 @@ target_urls:
 | 53 | StartupDirectory.net | EN directory | https://startupdirectory.net/submit | `/` | skip | 2026-11-25 | Deployment paused |
 | 54 | Dofollow.Tools | EN AI tools | https://dofollow.tools/submit | `/` | skip | 2026-11-25 | AI-tools niche — poor fit |
 | 48 | Tulimoa | EN AI/MCP dir | https://tulimoa.com/submit | `/` | skip | 2026-11-25 | Submissions paused (rebuild) |
+| 55 | Phyco | EN catalogue | https://phyco.org/submit | `/` | submitted | 2026-11-25 | Email confirmed by owner; in review queue → catalogue once approved |
+| 56 | Launchpedia | EN launch resources | https://launchpedia.co/submit/ | `/` | submitted | 2026-11-25 | Elementor form; «Your submission was successful.» |
+| 57 | Startup Collections | EN directory | https://startupcollections.com/submit-product/ | `/` | submitted | 2026-11-25 | Collection=Productivity; «Thank you!» |
+| 58 | Joinly | EN directory | https://joinly.xyz/submit-startup | `/` | skip | 2026-11-25 | Free form redirects to PayPro paid checkout — not free |
+| 59 | BuildVoyage | EN micro-SaaS dir | https://buildvoyage.com/submit | `/` | submitted | 2026-11-25 | Email confirmed by owner; ~48h editorial review; screenshots can be added after confirm |
+| 60 | Startup Buffer | EN directory | https://startupbuffer.com/site/submit | `/` | submitted | 2026-11-25 | Free no-account; aftersubmit promote page `…/promote/fe544be7…?status=aftersubmit` (paid upsell declined) |
+| 61 | SaaS Place | EN directory | https://saasplace.io/submit/ | `/` | attempted | 2026-11-25 | Form filled (Productivity+Marketing, Freemium); submit click no thank-you — unclear |
+| 62 | LLM Relevance | EN SMB tools | https://www.llmrelevance.com/submit | `/` | attempted | 2026-11-25 | Local SEO + contact filled; submit spinner then form remained — check email for receipt |
+| 63 | ListYourTool | EN directory | https://listyourtool.com/submit | `/` | skip | 2026-11-25 | Deployment paused |
+| 64 | Neeed Directory | EN tools | https://neeed.directory/submit | `/` | skip | 2026-11-25 | Free = badge commit; Premium $19 — skip until badge budget |
+| 65 | ToolTrove | EN AI tools | https://tooltrove.net/submit | `/` | skip | 2026-11-25 | AI-tools catalogue; poor fit for booking SaaS |
+| 66 | Active Search Results | EN search engine | https://www.activesearchresults.com/addwebsite.php | `/` | submitted | 2026-11-25 | Free POST url+email; confirmation `urladdedconfirm.php` |
+| 67 | Verified Tools | EN tools dir | https://www.verifiedtools.info/submit | `/` | submitted | 2026-11-25 | Free List waitlist ~Mar 2027; badge live for dofollow when approved; listing `/tools/vmeste` |
+| 68 | Startup88 | EN startup pitch | https://startup88.typeform.com/to/CRjWqM | `/` | submitted | 2026-11-25 | Typeform thank-you; paid queue upsell declined |
+| 69 | SiteLike | EN similar sites | https://www.sitelike.org/new-site | `/` | attempted | 2026-11-25 | Form filled (Check First + NOSPAM); SUBMIT spins then returns to form — no thank-you |
+| 70 | Unloc | EN tools dir | https://unloc.tools/submit | `/` | blocked | 2026-11-25 | Free listing needs Cloudflare Turnstile human check — owner |
+| 71 | Superframeworks | EN products | https://superframeworks.com/submit | `/` | skip | 2026-11-25 | `/submit` 404 |
+| 72 | Startup Stash | EN tools | https://startupstash.com/get-listed/ | `/` | blocked | 2026-11-25 | Free apply needs mailbox `@vsevmeste.space` (gmail rejected); paid skipped |
+| 73 | ExactSeek | EN search engine | https://www.exactseek.com/add.html | `/` | submitted | 2026-11-25 | Free add; membership confirm email → `vmesteofficialsupport@gmail.com` |
+| 74 | Free Web Submission | EN multi-engine | https://www.freewebsubmission.com/ | `/` | submitted | 2026-11-25 | Batch ASR/Anoox/Archive/Bing/ExactSeek/Google/Portelo/SearchThis/SSELabs/SOD/SonicRun; one-time email verify required before accept |
+| 75 | Launching Next | EN launchpad | https://www.launchingnext.com/submit/ | `/` | attempted | 2026-11-25 | Form filled (bootstrapped + math); POST returns empty form / no thank-you or $99 page — unclear |
+| 76 | Anoox | EN search | https://www.anoox.com/add_for_indexing_free.php | `/` | blocked | 2026-11-25 | Free form overlays login; submit hits login error — needs Anoox account |
+| 77 | LinkCentre | EN directory | https://www.linkcentre.com/addurl/ | `/` | pending | 2026-11-25 | Free account `vsevmeste` created; activate email «Activate Your LinkCentre Account» then Add URL continues with `https://vsevmeste.space` |
+| 78 | SoMuch | EN directory | https://www.somuch.com/submit-links/ | `/` | skip | 2026-11-25 | Guidelines OK then POST → `error.asp` (broken submit pipeline) |
+| 79 | High Rank Directory | EN directory | https://www.highrankdirectory.com/submit.php | `/` | skip | 2026-11-25 | Image CAPTCHA |
+| 80 | FreePR Web Directory | EN directory | https://www.freeprwebdirectory.com/submit.php | `/` | skip | 2026-11-25 | Image CAPTCHA; 751k pending queue |
+| 81 | HotvsNot / SonicRun / Amidalla / BusinessSeek / Portelo / SitesOnDisplay / SearchThis / SecretSELabs / InfoTiger / Wiby | EN dirs | (various) | `/` | skip | 2026-11-25 | Dead/404/DNS/captcha; Wiby needs captcha image |
+| 82 | SaaSolution | EN SaaS dir | https://saasolution.io/submit/ | `/` | submitted | 2026-11-25 | Free form; honeypot `website` empty + `tool_url`; ref `#3533` |
+| 83 | ManyTools | EN tools | https://manytools.com/submit-tool/ | `/` | submitted | 2026-11-25 | Free hand-check queue; Automate & Connect; «Vmeste is on our list to check» |
+| 84 | Index (Dodo) | EN tools | https://index.dodopayments.com/submit | `/` | pending | 2026-11-25 | Form + category BI&Reporting; magic link → `vmesteofficialsupport@gmail.com` to finish submit |
+| 85 | BetaList | EN launch | https://betalist.com/submit | `/` | blocked | 2026-11-25 | Login OTP sent to support email — owner |
+| 86 | GeekWire / Open-Launch / SaaS Surf / Fazier | EN | (various) | `/` | skip | 2026-11-25 | GeekWire Seattle gift only; Open-Launch 404; SaaS Surf mailto; Fazier Sign In |
+| 87 | Startup Dope | EN directory | https://startupdope.com/submit | `/` | submitted | 2026-11-25 | Free Community queue 7–14d; SDNID `sdnid_42cc897329174d37b4d49e72`; Productivity & SaaS; Express $79 declined |
+| 88 | Share Your Startup | EN launch | https://shareyourstartup.com/submit.html | `/` | blocked | 2026-11-25 | Free form + Cloudflare Turnstile — owner |
+| 89 | QuestStack | EN SaaS dir | https://queststack.io/submit-your-tool | `/` | pending | 2026-11-25 | API ready (category `scheduling`, extras `[]`); rate limit 5/24h → retry after 2026-11-26T02:29Z |
+| 90 | Spiff.store | EN AI tools | https://spiff.store/ | `/` | skip | 2026-11-25 | AI-tools catalogue; poor fit |
+| 91 | Ready SaaS Go | EN directory | https://readysaasgo.com/submit-information-screenshots/ | `/` | attempted | 2026-11-25 | CF7 form filled; logo/screenshots required + CORS block on inject; low value (listings often no outbound link) — skip |
 
 ## Product Radar — kit (шаг 1+)
 
@@ -101,9 +138,13 @@ target_urls:
 
 ## Next actions
 
-1. Owner ASAP: OTP в `vmesteofficialsupport@gmail.com` — PeerPush claim + yourhack free submit; directree free account; MarketingDB Sign in after badge live + Verify badge.
-2. Owner: SoftFinder captcha; s44s; Startpack/SaaSHub/AT/RuTut/mregs; ListMySaaS sign-in; ToolDirs logo+Sign In; Uneed/FoundrList/FiveTaco/AZN8/PromoteProject signup.
-3. Tomorrow: GSC Request indexing `/salon` `/avtoservis` `/businesses` (daily quota exceeded 2026-11-25); weekly `seoagent indexing`.
-4. Habr guest outline ready: `.seoagent/content/drafts/habr-online-zapis-vmesto-whatsapp.md` (owner publish).
-5. Moderation queues: Product Radar + Twelve.tools + AppRater + Ignlab + SEODataPulse + Viesearch + SaaSLineup + SaaS Radius + FreeSaaSList + PublishYourSaaS + SaaS Cubes; CurlShip badge verify cron.
-6. After CurlShip badge live: re-check listing flips to dofollow.
+1. Owner ASAP emails in `vmesteofficialsupport@gmail.com`: **LinkCentre** activate (`vsevmeste`); **Free Web Submission** one-time verify; **ExactSeek** membership confirm; **Index (Dodo)** magic link; **BetaList** OTP; **Share Your Startup** Turnstile.
+2. Owner ASAP: OTP — PeerPush claim + yourhack free submit; directree free account; MarketingDB Sign in after badge live + Verify badge.
+3. Owner: SoftFinder captcha; s44s; Startpack/SaaSHub/AT/RuTut/mregs; ListMySaaS sign-in; ToolDirs logo+Sign In; Uneed/FoundrList/FiveTaco/AZN8/PromoteProject signup; Unloc Turnstile.
+4. Tomorrow: GSC Request indexing `/salon` `/avtoservis` `/businesses` (daily quota exceeded 2026-11-25); weekly `seoagent indexing`.
+5. Habr guest outline ready: `.seoagent/content/drafts/habr-online-zapis-vmesto-whatsapp.md` (owner publish).
+6. Moderation queues: Product Radar + Twelve.tools + AppRater + Ignlab + SEODataPulse + Viesearch + SaaSLineup + SaaS Radius + FreeSaaSList + PublishYourSaaS + SaaS Cubes + Launchpedia + Startup Collections + Phyco + BuildVoyage + Verified Tools (badge deployed; dofollow after approve) + SaaSolution + ManyTools + Startup Dope; CurlShip badge verify cron.
+7. CurlShip verify still flaky; retry with product URL when bot can fetch host.
+8. ~~Owner email confirms: Phyco + BuildVoyage~~ — done 2026-11-25.
+9. Deploy Verified Tools badge (footer) then wait for their badge crawler.
+10. QuestStack free API retry after `2026-11-26T02:29Z` (network 5/day limit); Startup Dope track `sdnid_42cc897329174d37b4d49e72`.

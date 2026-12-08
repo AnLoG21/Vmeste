@@ -104,13 +104,18 @@ export default function LandingAutomationRequest({
   );
 }
 
-/** Scroll to hash target with sticky-header offset (mobile-safe). */
+/** Scroll to hash target with sticky-header offset (mobile-safe; Lenis when active). */
 export function scrollLandingHash(hash, { behavior = "smooth" } = {}) {
   const id = String(hash || "").replace(/^#/, "");
   if (!id) return false;
   const el = document.getElementById(id);
   if (!el) return false;
   const top = el.getBoundingClientRect().top + window.scrollY - 88;
+  const lenis = typeof window !== "undefined" ? window.__vmesteLenis : null;
+  if (lenis && behavior !== "auto" && behavior !== "instant") {
+    lenis.scrollTo(Math.max(0, top), { offset: 0, duration: 1.05 });
+    return true;
+  }
   window.scrollTo({ top: Math.max(0, top), behavior });
   return true;
 }

@@ -1,58 +1,62 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const NAV_SECTIONS = ["demo", "pricing", "businesses", "faq", "start"];
 
 /**
- * Scroll continuity for landing sections + active header nav.
- * Content stays visible if JS fails (class `is-ready` gates the hide).
+ * Scroll reveals (ScrollTrigger, Lenis-synced) + active header nav spy.
+ * Content stays visible if JS fails (`is-ready` gates the hide).
  */
 export default function LandingReveal({ rootSelector = ".landing" } = {}) {
-  useEffect(() => {
+  const spyOnce = useRef(false);
+
+  useGSAP(() => {
     const root = document.querySelector(rootSelector);
-    if (!root || typeof IntersectionObserver === "undefined") return;
+    if (!root) return;
 
     const targets = Array.from(root.querySelectorAll(".landing-reveal"));
     if (!targets.length) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     targets.forEach((el) => el.classList.add("is-ready"));
 
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
       targets.forEach((el) => el.classList.add("is-in"));
-      return undefined;
+      return;
     }
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target);
-        }
-      },
-      { root: null, rootMargin: "0px 0px -6% 0px", threshold: 0.08 }
-    );
-
     targets.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.92) {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.92) {
         el.classList.add("is-in");
-      } else {
-        io.observe(el);
       }
+    });
+
+    const pending = targets.filter((el) => !el.classList.contains("is-in"));
+    if (!pending.length) return;
+
+    ScrollTrigger.batch(pending, {
+      start: "top 88%",
+      once: true,
+      onEnter: (els) => {
+        els.forEach((el) => el.classList.add("is-in"));
+      },
     });
 
     const failSafe = window.setTimeout(() => {
       targets.forEach((el) => el.classList.add("is-in"));
-    }, 2500);
+    }, 2800);
 
-    return () => {
-      window.clearTimeout(failSafe);
-      io.disconnect();
-    };
-  }, [rootSelector]);
+    return () => window.clearTimeout(failSafe);
+  }, { dependencies: [rootSelector] });
 
   useEffect(() => {
+    if (spyOnce.current) return undefined;
+    spyOnce.current = true;
+
     const nodes = NAV_SECTIONS.map((id) => document.getElementById(id)).filter(Boolean);
     if (!nodes.length || typeof IntersectionObserver === "undefined") return undefined;
 
@@ -90,6 +94,7 @@ export default function LandingReveal({ rootSelector = ".landing" } = {}) {
     return () => {
       spy.disconnect();
       delete document.documentElement.dataset.landingSection;
+      spyOnce.current = false;
     };
   }, []);
 

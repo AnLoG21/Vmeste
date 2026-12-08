@@ -1,5 +1,12 @@
 # Changelog
 
+- 2026-11-25: Phase A batch — `seoagent indexing` 23/40 Indexed; `/salon` `/avtoservis` `/businesses` still Crawled-not-indexed (`/kafe` OK); GSC Request indexing ×3 sent; IndexNow Bing+Yandex 200; facts --mark; CurlShip still page-fetch fail.
+- 2026-11-25: Global SEO plan **v2** — `strategy/global-plan.md` (фазы A–E: index → Yandex/Wordstat → authority live → refresh → brand/AEO); `roadmap.md` Next increment под v2.
+- 2026-11-25: SaaSolution `#3533` + ManyTools **submitted**; Index magic-link pending; BetaList OTP owner; Startup Dope **submitted** (`sdnid_42cc897329174d37b4d49e72`); QuestStack rate-limited till 26 Nov; ShareYourStartup Turnstile = owner.
+- 2026-11-25: ExactSeek + FreeWebSubmission **submitted** (owner email verify); LinkCentre free account `vsevmeste` created (activate email); Launching Next still no thank-you; Anoox/SoMuch/captcha dirs skipped; CurlShip verify API ok but page fetch fail.
+- 2026-11-25: ASR **submitted**; Verified Tools free List **submitted** (badge in footers for dofollow); Startup88 Typeform **submitted**; SiteLike attempted (no thank-you); Unloc Turnstile = owner. Phyco+BuildVoyage email confirms done.
+- 2026-11-25: Startup Buffer **submitted** (aftersubmit promote URL; paid declined). SaaS Place / LLM Relevance attempted (unclear thank-you). ListYourTool paused; Neeed badge-gated; ToolTrove AI-niche skip.
+- 2026-11-25: Free dirs batch — Phyco **submitted** (email confirm); Launchpedia **submitted**; Startup Collections **submitted** (Productivity); BuildVoyage **submitted** (email confirm); Joinly skip (paid PayPro); Wired Business skip (paid). CurlShip homepage 200 to CurlShipBot; verify API still flaky.
 - 2026-11-25: CurlShip verify API: `has_badge:false` — «page could not be fetched»; early CurlShip badge added beside Cubes; retry later. IndexNow home+money OK.
 - 2026-11-25: SaaS Cubes **submitted** — «Link verified — in review» (3–5d); early SSR Cubes badge fixed scanner; ToolFame/Turbo0/Findly/Smol Launch = owner login; SaaSdom/kis.tools/StartupDirectory/Dofollow.Tools skipped.
 - 2026-11-25: SaaS Cubes scanner ≤27 links incl. noscript — early Cubes badge after homepage lead + noscript; resubmit after deploy. Smol Launch = owner Sign in.

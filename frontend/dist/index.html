@@ -3,38 +3,57 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="yandex-verification" content="84ec889f078f5b2d" />
-    <!-- После подтверждения в Google Search Console раскомментируйте и вставьте код:
-    <meta name="google-site-verification" content="PASTE_FROM_GSC" />
-    -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ff7a00" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Вместе" />
+    <script>
+      /* Hide SEO shell + boot splash before first paint (keep HTML for crawlers / native). */
+      document.documentElement.classList.add("vmeste-client");
+    </script>
+    <style>
+      /* Default: never paint splash/SEO shell in real browsers; opt-in only for native/PWA. */
+      #vmeste-boot-splash {
+        display: none !important;
+      }
+      html.vmeste-client #root > .static-home {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        position: absolute !important;
+        pointer-events: none !important;
+      }
+      html.vmeste-boot-splash-active #vmeste-boot-splash {
+        display: grid !important;
+      }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="canonical" href="https://vsevmeste.space/" />
     <link rel="alternate" hreflang="ru" href="https://vsevmeste.space/" />
     <link rel="alternate" hreflang="x-default" href="https://vsevmeste.space/" />
-    <title>Вместе — онлайн-запись клиентов и автоматизация бизнеса</title>
+    <title>Вместе (vsevmeste) — онлайн-запись клиентов и автоматизация бизнеса</title>
     <meta
       name="description"
-      content="Вместе — платформа для онлайн-записи клиентов, каталога услуг и чатов. Тарифы от 990 ₽/мес. SaaS для салонов, мастеров и сервисов."
+      content="Вместе (vsevmeste.space) — онлайн-запись, каталог услуг и чаты. Запись бесплатно без срока, Бизнес — 990 ₽/мес. Салоны, автосервисы, кафе."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Вместе" />
     <meta property="og:url" content="https://vsevmeste.space/" />
-    <meta property="og:title" content="Вместе — онлайн-запись и автоматизация бизнеса" />
+    <meta property="og:title" content="Вместе (vsevmeste) — онлайн-запись и автоматизация бизнеса" />
     <meta
       property="og:description"
-      content="Онлайн-запись клиентов, каталог услуг, чаты. Подписка от 990 ₽/мес."
+      content="Онлайн-запись клиентов, каталог услуг, чаты. Запись бесплатно, Бизнес — 990 ₽/мес."
     />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:image" content="https://vsevmeste.space/og-cover.png" />
@@ -45,7 +64,7 @@
     <meta name="twitter:title" content="Вместе — онлайн-запись и автоматизация бизнеса" />
     <meta
       name="twitter:description"
-      content="Онлайн-запись клиентов, каталог услуг, чаты. Старт — 7 дней бесплатно, Бизнес — 990 ₽/мес."
+      content="Онлайн-запись клиентов, каталог услуг, чаты. Запись бесплатно, Бизнес — 990 ₽/мес."
     />
     <meta name="twitter:image" content="https://vsevmeste.space/og-cover.png" />
     <script type="application/ld+json">
@@ -94,10 +113,10 @@
             "offers": [
               {
                 "@type": "Offer",
-                "name": "Старт",
+                "name": "Бесплатный",
                 "price": "0",
                 "priceCurrency": "RUB",
-                "description": "Бесплатная неделя полного доступа (один раз)",
+                "description": "Онлайн-запись и базовый кабинет без ограничения по сроку",
                 "url": "https://vsevmeste.space/#pricing"
               },
               {
@@ -105,7 +124,7 @@
                 "name": "Бизнес",
                 "price": "990",
                 "priceCurrency": "RUB",
-                "description": "Полный функционал платформы",
+                "description": "Сотрудники, аналитика и приоритетная поддержка",
                 "url": "https://vsevmeste.space/#pricing"
               }
             ],
@@ -138,7 +157,7 @@
                 "name": "Чем вы отличаетесь от аналогов?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Простой запуск, тариф 990 ₽/мес, карта для привлечения клиентов, чаты, роли сотрудников, аналитика и сценарий кафе."
+                  "text": "Свой кабинет без комиссии с клиента: бесплатная запись без срока или Бизнес 990 ₽/мес, карта, чаты, роли сотрудников, аналитика и сценарий кафе."
                 }
               },
               {
@@ -162,7 +181,7 @@
                 "name": "Сколько стоит подписка?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "«Старт» — бесплатная неделя один раз. «Бизнес» — 990 ₽ в месяц."
+                  "text": "«Бесплатный» — онлайн-запись без ограничения по сроку. «Бизнес» — 990 ₽ в месяц."
                 }
               },
               {
@@ -170,7 +189,7 @@
                 "name": "Как начать пользоваться?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Зарегистрируйтесь, подтвердите email и активируйте тариф в разделе «Подписки»."
+                  "text": "Зарегистрируйтесь, подтвердите email — базовый доступ по бесплатному тарифу доступен сразу. При необходимости оплатите «Бизнес» в разделе «Подписки»."
                 }
               },
               {
@@ -209,6 +228,20 @@
         color: #5c3d1e;
         margin-bottom: 1.5rem;
       }
+      .static-home h2 {
+        font-size: 1.25rem;
+        margin: 1.75rem 0 0.65rem;
+        color: #1a1208;
+      }
+      .static-home p,
+      .static-home li {
+        line-height: 1.55;
+        color: #2a1a0c;
+      }
+      .static-home ul {
+        margin: 0.5rem 0 1rem;
+        padding-left: 1.25rem;
+      }
       .legal-pricing {
         display: grid;
         gap: 1rem;
@@ -235,25 +268,228 @@
       .static-home a {
         color: #9a4000;
       }
+
+      /* Native boot splash — pin flies into «Вместе» (shown only with html.vmeste-boot-splash-active) */
+      #vmeste-boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        place-items: center;
+        background:
+          radial-gradient(110% 70% at 50% 32%, #ffe0c2 0%, transparent 58%),
+          linear-gradient(165deg, #fffaf5 0%, #fff1e4 48%, #ffe8d4 100%);
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+      }
+      #vmeste-boot-splash.vmeste-boot-splash--out {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .vmeste-boot-splash__inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      .vmeste-boot-splash__lockup {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 0;
+        min-height: 64px;
+        padding: 8px 4px 0;
+      }
+      .vmeste-boot-splash__letter {
+        margin: 0;
+        font-family: Manrope, system-ui, sans-serif;
+        font-weight: 800;
+        font-size: clamp(2.1rem, 8vw, 2.75rem);
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: #1a1208;
+        opacity: 0;
+      }
+      .vmeste-boot-splash__letter--left {
+        animation: vmeste-boot-letter-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+      }
+      .vmeste-boot-splash__letter--right {
+        animation: vmeste-boot-letter-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+      }
+      .vmeste-boot-splash__pin-slot {
+        position: relative;
+        width: 42px;
+        height: 58px;
+        flex: 0 0 42px;
+        margin: 0 2px 2px;
+      }
+      .vmeste-boot-splash__pin {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 38px;
+        height: 52px;
+        margin-left: -19px;
+        transform-origin: 50% 100%;
+        opacity: 0;
+        animation: vmeste-boot-pin-fly 0.78s cubic-bezier(0.18, 0.9, 0.28, 1.15) 0.28s forwards;
+        filter: drop-shadow(0 10px 16px rgba(255, 122, 0, 0.35));
+      }
+      .vmeste-boot-splash__pin svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .vmeste-boot-splash__ripple {
+        position: absolute;
+        left: 50%;
+        bottom: 2px;
+        width: 22px;
+        height: 8px;
+        margin-left: -11px;
+        border-radius: 50%;
+        background: rgba(255, 122, 0, 0.35);
+        opacity: 0;
+        transform: scale(0.4);
+        animation: vmeste-boot-ripple 0.55s ease-out 0.9s forwards;
+      }
+      .vmeste-boot-splash__tag {
+        margin: 0;
+        font-family: Manrope, system-ui, sans-serif;
+        font-weight: 600;
+        font-size: 0.92rem;
+        color: #8a6550;
+        letter-spacing: 0.01em;
+        opacity: 0;
+        animation: vmeste-boot-tag 0.4s ease 0.95s forwards;
+      }
+      .vmeste-boot-splash--reduced .vmeste-boot-splash__letter,
+      .vmeste-boot-splash--reduced .vmeste-boot-splash__pin,
+      .vmeste-boot-splash--reduced .vmeste-boot-splash__ripple,
+      .vmeste-boot-splash--reduced .vmeste-boot-splash__tag {
+        animation: none !important;
+        opacity: 1;
+        transform: none;
+      }
+      .vmeste-boot-splash--reduced .vmeste-boot-splash__pin {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+        left: 50%;
+        margin-left: 0;
+        transform: translateX(-50%);
+      }
+      @keyframes vmeste-boot-letter-in {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes vmeste-boot-pin-fly {
+        0% {
+          opacity: 0;
+          transform: translateY(-120px) scale(0.55) rotate(-18deg);
+        }
+        55% {
+          opacity: 1;
+          transform: translateY(6px) scale(1.06) rotate(4deg);
+        }
+        72% {
+          transform: translateY(-4px) scale(0.98) rotate(-2deg);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1) rotate(0deg);
+        }
+      }
+      @keyframes vmeste-boot-ripple {
+        0% { opacity: 0.55; transform: scale(0.35); }
+        100% { opacity: 0; transform: scale(2.4); }
+      }
+      @keyframes vmeste-boot-tag {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
     </style>
-    <script type="module" crossorigin src="/assets/index-Bi1vQ_FQ.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BEGHbEab.css">
+    <script type="module" crossorigin src="/assets/index-K5QKPr1J.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BUHjH499.css">
   </head>
   <body>
+    <div id="vmeste-boot-splash" hidden aria-hidden="true">
+      <div class="vmeste-boot-splash__inner">
+        <div class="vmeste-boot-splash__lockup" role="img" aria-label="Вместе">
+          <span class="vmeste-boot-splash__letter vmeste-boot-splash__letter--left">В</span>
+          <span class="vmeste-boot-splash__pin-slot">
+            <span class="vmeste-boot-splash__ripple"></span>
+            <span class="vmeste-boot-splash__pin">
+              <svg viewBox="0 0 48 64" fill="none" aria-hidden="true">
+                <path d="M24 4c-11.6 0-21 9.4-21 21 0 16 21 35 21 35s21-19 21-35c0-11.6-9.4-21-21-21z" fill="#FF7A00"/>
+                <circle cx="24" cy="24" r="8" fill="#FFF7F0"/>
+              </svg>
+            </span>
+          </span>
+          <span class="vmeste-boot-splash__letter vmeste-boot-splash__letter--right">месте</span>
+        </div>
+        <p class="vmeste-boot-splash__tag">онлайн-запись для бизнеса</p>
+      </div>
+    </div>
+    <script>
+      (function () {
+        /* Splash stays hidden via CSS until bootSplash.js opts in for native/PWA. */
+        try {
+          var native =
+            window.Capacitor &&
+            typeof window.Capacitor.isNativePlatform === "function" &&
+            window.Capacitor.isNativePlatform();
+          var standalone =
+            (window.matchMedia &&
+              (window.matchMedia("(display-mode: standalone)").matches ||
+                window.matchMedia("(display-mode: fullscreen)").matches ||
+                window.matchMedia("(display-mode: minimal-ui)").matches)) ||
+            window.navigator.standalone === true;
+          if (!native && !standalone) {
+            var el = document.getElementById("vmeste-boot-splash");
+            if (el) el.remove();
+          }
+        } catch (e) {
+          var el2 = document.getElementById("vmeste-boot-splash");
+          if (el2) el2.remove();
+        }
+      })();
+    </script>
     <noscript>
       <main class="legal-page">
         <h1>Вместе — платформа для записи и автоматизации бизнеса</h1>
+        <p class="lead">
+          Вместе — онлайн-запись клиентов, каталог услуг, чаты и карта организаций в одном кабинете.
+          Запись на тарифе «Бесплатный» без срока; тариф «Бизнес» — 990 ₽/мес.
+        </p>
         <p>
-          Онлайн-запись клиентов, каталог услуг, чаты и карта организаций. Подписка от 990 ₽/мес.
+          <a href="https://saascubes.com" rel="noopener" title="Listed on SaaS Cubes">
+            <img src="https://saascubes.com/images/badges/badge-dark.png" alt="Listed on SaaS Cubes" width="175" height="54" loading="lazy" decoding="async" />
+          </a>
+        </p>
+        <p>
+          Готовые сценарии: <a href="/salon">онлайн-запись для салона красоты</a>,
+          <a href="/avtoservis">программа для автосервиса</a>,
+          <a href="/kafe">QR-меню и заказ в кафе</a>,
+          <a href="/businesses">витрина магазина и кабинет селлера</a>.
         </p>
         <p>
           <strong>Исполнитель:</strong> Логинов Андрей Александрович, самозанятый, ИНН 971500759750,
           Москва.
         </p>
         <p>
-          <a href="/contacts">Контакты и реквизиты</a> ·
-          <a href="/offer">Публичная оферта</a> ·
-          <a href="/privacy">Политика конфиденциальности</a>
+          <a href="/blog">Блог</a> ·
+          <a href="/salon">Салон</a> ·
+          <a href="/avtoservis">Автосервис</a> ·
+          <a href="/kafe">Кафе</a> ·
+          <a href="/businesses">Для бизнеса</a> ·
+          <a href="/city/moscow">Москва</a> ·
+          <a href="/city/spb">СПб</a> ·
+          <a href="/city/rostov">Ростов</a> ·
+          <a href="/city/krasnodar">Краснодар</a> ·
+          <a href="/apps">Сервисы</a> ·
+          <a href="/contacts">Контакты</a> ·
+          <a href="/offer">Оферта</a> ·
+          <a href="/privacy">Конфиденциальность</a>
         </p>
         <p>Email: vmesteofficialsupport@gmail.com · Тел.: +7 967 074-46-76</p>
       </main>
@@ -262,29 +498,117 @@
       <main class="static-home">
         <h1>Вместе — платформа для записи и автоматизации бизнеса</h1>
         <p class="lead">
-          Онлайн-запись клиентов, каталог услуг, чаты, карта организаций — всё в одном сервисе.
+          Вместе помогает салонам, автосервисам, кафе и магазинам принимать онлайн-запись и заказы
+          без хаоса в чатах. Клиенты выбирают услугу и слот по ссылке или с карты, получают
+          напоминания; владелец видит календарь, каталог, чаты и публичную страницу организации
+          в одном кабинете.
         </p>
+        <p class="legal-footer-badges">
+          <a href="https://saascubes.com" rel="noopener" title="Listed on SaaS Cubes">
+            <img src="https://saascubes.com/images/badges/badge-dark.png" alt="Listed on SaaS Cubes" width="175" height="54" loading="lazy" decoding="async" />
+          </a>
+          <a href="https://curlship.com/l/11765">
+            <img src="https://curlship.com/badge.svg" alt="Listed on CurlShip" width="120" height="20" loading="lazy" decoding="async" />
+          </a>
+        </p>
+        <p>
+          Сервис рассчитан на малый и средний бизнес в России: solo-мастер, студия с несколькими
+          сотрудниками, СТО с приёмкой и VIN, кафе с QR-меню и залом, розница с самовывозом.
+          Бесплатный тариф без ограничения по сроку; тариф «Бизнес» — 990 ₽ в месяц.
+        </p>
+
+        <h2>Готовые сценарии по сферам</h2>
+        <ul>
+          <li>
+            <a href="/salon">Онлайн-запись для салона красоты</a> — мастера, услуги, графики,
+            напоминания клиентам и публичная страница записи.
+          </li>
+          <li>
+            <a href="/avtoservis">Программа для автосервиса</a> — слоты, VIN, фото-приёмка,
+            статусы ремонта и история обращений.
+          </li>
+          <li>
+            <a href="/kafe">QR-меню и заказ в кафе</a> — план зала, меню с фото, статусы столов
+            и оплата без очереди к кассе.
+          </li>
+          <li>
+            <a href="/businesses">Для бизнеса: магазины и маркетплейсы</a> — витрина, склад,
+            доставка и кабинет селлера Ozon / Wildberries.
+          </li>
+        </ul>
+
+        <h2>Что входит в платформу</h2>
+        <ul>
+          <li>Онлайн-запись и каталог услуг с ценами и длительностью.</li>
+          <li>Календарь записей, сотрудники с правами и филиалы в одном кабинете.</li>
+          <li>Чаты с клиентами, напоминания (email, Telegram, SMS, WhatsApp исходящие, MAX).</li>
+          <li>Карта организаций и публичная страница /o/… для привлечения с поиска и соцсетей.</li>
+          <li>Виджет записи на сайт, Android-приложение и демо-кабинет за минуты.</li>
+        </ul>
+
         <div class="legal-pricing">
           <article>
-            <h3>Старт</h3>
-            <p class="legal-price">7 дней бесплатно</p>
+            <h3>Бесплатный</h3>
+            <p class="legal-price">Без ограничения по сроку</p>
+            <p>Запись, каталог, чаты и публичная страница — чтобы запустить бизнес без подписки.</p>
           </article>
           <article>
             <h3>Бизнес</h3>
             <p class="legal-price">990 ₽ / месяц</p>
+            <p>Расширенные лимиты, приоритетная поддержка и сценарии автоматизации под рост.</p>
           </article>
         </div>
+
+        <h2>Города и материалы</h2>
         <p>
-          Сферы: салоны красоты, сервисные центры, кафе и рестораны (зал, QR, меню).
+          Локальные страницы:
+          <a href="/city/moscow">Москва</a>,
+          <a href="/city/spb">Санкт-Петербург</a>,
+          <a href="/city/rostov">Ростов</a>,
+          <a href="/city/krasnodar">Краснодар</a>,
+          <a href="/city/samara">Самара</a>
+          и другие города. Практические гайды — в
+          <a href="/blog">блоге</a>: запуск за 15 минут, сравнение с YCLIENTS/Dikidi,
+          виджет на сайт, WhatsApp-напоминания.
         </p>
         <p>
           <a href="/#pricing">Тарифы</a> ·
           <a href="/businesses">Для бизнеса</a> ·
-          <a href="/contacts">Контакты и реквизиты</a> ·
+          <a href="/blog">Блог</a> ·
+          <a href="/salon">Салон</a> ·
+          <a href="/avtoservis">Автосервис</a> ·
+          <a href="/kafe">Кафе</a> ·
+          <a href="/apps">Сервисы</a> ·
+          <a href="/android">Android</a> ·
+          <a href="/contacts">Контакты</a> ·
           <a href="/offer">Оферта</a> ·
           <a href="/privacy">Конфиденциальность</a>
         </p>
         <p class="legal-meta">ИНН 971500759750 · vmesteofficialsupport@gmail.com · +7 967 074-46-76</p>
+        <p class="legal-footer-badges">
+          <a href="https://saascubes.com" rel="noopener" title="Listed on SaaS Cubes">
+            <img src="https://saascubes.com/images/badges/badge-dark.png" alt="Listed on SaaS Cubes" width="175" height="54" loading="lazy" decoding="async" />
+          </a>
+          <a href="https://marketingdb.live" target="_blank" rel="noopener">
+            <img src="https://marketingdb.live/badge.svg" alt="Launched on MarketingDB" width="190" height="44" loading="lazy" decoding="async" />
+          </a>
+          <a href="https://publishyoursaas.com" target="_blank" rel="noopener" data-publishyoursaas-badge="manual-submission">
+            <img src="https://publishyoursaas.com/publishyoursaas-badge.svg" alt="Listed on PublishYourSaaS" width="240" height="60" loading="lazy" decoding="async" />
+          </a>
+          <a href="https://curlship.com/l/11765">
+            <img src="https://curlship.com/badge.svg" alt="Listed on CurlShip" width="120" height="20" loading="lazy" decoding="async" />
+          </a>
+          <a href="https://thesaasdir.com/product/vmeste?ref=badge" rel="dofollow">
+            <img src="https://thesaasdir.com/badge/vmeste.svg" alt="Featured on TheSaaSDir" width="160" height="44" loading="lazy" decoding="async" />
+          </a>
+          <a href="https://twelve.tools" rel="noopener noreferrer">Featured on twelve.tools</a>
+          <a href="https://zapustilis.ru/p/vmeste" rel="noopener noreferrer">
+            <img src="https://zapustilis.ru/badge.svg" alt="Мы в «Запустились»" width="194" height="64" loading="lazy" decoding="async" />
+          </a>
+          <a href="https://www.verifiedtools.info/tools/vmeste" target="_blank" rel="noopener noreferrer">
+            <img src="https://www.verifiedtools.info/badge.svg" alt="Vmeste on Verified Tools — AI & SaaS tools directory" width="200" height="54" loading="lazy" decoding="async" />
+          </a>
+        </p>
       </main>
     </div>
   </body>

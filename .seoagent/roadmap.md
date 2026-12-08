@@ -1,6 +1,6 @@
 ﻿# Content / SEO roadmap — vsevmeste.space
 
-**Глобальный план:** `.seoagent/strategy/global-plan.md`
+**Глобальный план:** `.seoagent/strategy/global-plan.md` (**v2**, 2026-11-25)
 
 Cluster order: salon-booking (ICP) → autoservice → cafe-qr → compare-crm
 
@@ -37,26 +37,40 @@ Cluster order: salon-booking (ICP) → autoservice → cafe-qr → compare-crm
 - [x] sinhronizaciya-s-google-i-yandex-kalendarem
 - [x] telegram-napominaniya-organizacii
 
-## Next increment (фаза 0–1 global plan)
+## Done (v1 фазы 0–1 / content) — архив
 
 - [x] GSC sitemap resubmit + Inspection 36 URL (см. audit/phase0.md)
 - [x] Deploy hardenings (Caddy fallback + edge OOM protect) `5145097` `4043cf2`
 - [x] GSC Request indexing `/salon` `/avtoservis` (ожидаем Indexed)
-- [x] Яндекс: токен OK; ручной переобход money URLs **DONE** 2026-11-24 (`/`, `/salon`, `/avtoservis`, `/kafe`, compare)
-- [x] РСЯ: слот только в блоге (`rsya-blog.js` + `rsya-config.json`, enabled:false) — `audit/yandex-rsya.md`; money pages запрещены
-- [x] IndexNow key file `frontend/public/485582172a16a2d5afa94ef65a74603e.txt` (inbox 7199; shipped `309d0e3`)
-- [ ] Weekly `seoagent indexing` until `/salon`+`/avtoservis`+`/businesses` Indexed (post-deploy 2026-11-24: still Crawled-not-indexed; GSC Request indexing re-sent ×3)
-- [x] Deepen katalog-uslug-i-ceny + vidzhet-online-zapisi + kak-perejti-s-drugoj-crm
-- [x] Fast deploy: path heuristics + CI-dist path (CI workflow enabled on main `d35e08f`)
-- [x] City pages → блок бизнеса со ссылками на /salon /avtoservis /kafe
-- [x] Keyword→URL map (`.seoagent/strategy/keyword-url-map.md`); Wordstat API — когда будет ключ
-- [x] docs/FAST-DEPLOY.md — шаги для CI workflow scope
-- [x] Fill `.seoagent/okf/` for AEO (published `frontend/public/.well-known/okf/`)
-- [x] Deepen `/avtoservis` pillar (FAQ + объём + SoftwareApplication) — ship 2026-11-24; + client-path/WhatsApp FAQ 2026-11-24 local
-- [x] Deepen `/businesses` (client path + WhatsApp FAQ) — local 2026-11-24; needs deploy
-- [x] **Deploy** money deepen v2 (2026-11-25): live after `8b97de1` (≥1600 token-words; IndexNow 200); then GSC Request indexing + weekly `seoagent indexing`
-- [ ] Внешние размещения — `strategy/outreach-placements.md` (VC×3 + Zapustilis + IT-Podium + TheSaaSDir + CurlShip **live**; Product Radar + AppRater + Ignlab + SEODataPulse + Viesearch + SaaSLineup + SaaS Radius + FreeSaaSList + PublishYourSaaS + once.tools + SaaS Cubes **submitted**; Twelve.tools pending curation; PeerPush/yourhack/ListMySaaS/ToolDirs/Uneed/FoundrList/FiveTaco/AZN8/SaaS Browser/directree/MarketingDB/Smol Launch/ToolFame OTP|sign-in|logo owner; SoftFinder/s44s/Startpack/AT/SaaSHub/RuTut/mregs = owner)
-- [x] Deploy deepen `/salon`+`/avtoservis`+`/businesses`+`/kafe`+compare + twelve.tools footer + sitemap all blogs + homepage SSR (2026-11-24)
-- [x] Phase 4 start: city `localNote` + business spokes links (not doorway); `/o/…` quality tip → publichnaya-stranica
-- [x] Phase 5 expand: OKF FAQs/article + llms.txt city/AEO anchors + `audit/aeo-prompt-checklist.md` (needs deploy for live OKF/llms)
+- [x] Яндекс: токен OK; ручной переобход money URLs **DONE** 2026-11-24
+- [x] РСЯ: слот только в блоге — money pages запрещены (`audit/yandex-rsya.md`)
+- [x] IndexNow key file + money deepen deploy `8b97de1`
+- [x] Deepen spokes + city → money links + keyword-url-map + OKF/llms + homepage SSR
+- [x] Phase 4/5 start: city `localNote`; AEO checklist
+
+## Next increment (global plan **v2** — фазы A–E)
+
+### A — Index pressure (P0)
+- [x] Weekly `seoagent indexing --max 40` (2026-11-25): **23/40 Indexed (57%)**; `/salon` `/avtoservis` `/businesses` = Crawled-not-indexed; `/kafe` Indexed
+- [x] GSC Request indexing 2026-11-25: `/salon` + `/avtoservis` + `/businesses` (успешно отправлены); spokes — next quota window
+- [x] IndexNow Bing+Yandex 200 (home+money+6 spokes); live SSR: home~309w + money anchors OK; money ~1000–1050 space-words (ниже цели 1200 — следить после Indexed)
+
+### B — Яндекс + Wordstat
+- [ ] Вебмастер: разобрать «не индексируется» money + compare
+- [ ] Wordstat ключ → топ-30 → обновить `strategy/keyword-url-map.md` + title/H1 align
+- [ ] Метрика: цель регистрация + UTM organic
+
+### C — Authority → live
+- [ ] Owner email/OTP: LinkCentre, ExactSeek, FWS, Index, BetaList, PeerPush, yourhack, ShareYourStartup Turnstile (см. `outreach-placements.md`)
+- [ ] Deploy Verified Tools badge → dofollow; CurlShip verify до `has_badge:true` (retry 2026-11-25: ok but «page could not be fetched»)
+- [ ] Live check submitted dirs (SaaSolution, ManyTools, Startup Dope `sdnid_42cc897329174d37b4d49e72`, …); QuestStack retry after 2026-11-26T02:29Z
+- [ ] 1 гостевой/мес (Habr outline ready); цель ≥15 referring domains — без PBN
+
+### D — Refresh, не объём
+- [ ] 1 refresh/нед thin/not-indexed spokes **после** Indexed pillars
+- [ ] Не открывать marketplace/Vsayte SEO-кластер до organic regs из booking
+
+### E — Brand + AEO
+- [x] `seoagent facts --mark` 2026-11-25 (HEAD `3ee8b5a`; badge-only source churn)
+- [ ] Ежемесячный AEO prompt checklist; RuStore/демо/мини-кейс 1×мес
 

@@ -88,4 +88,4 @@
 ## Articles
 
 - [Синхронизация с Google и Яндекс Календарём](https://vsevmeste.space/blog/sinhronizaciya-s-google-i-yandex-kalendarem)
-- [Telegram-напоминания организации](https://vsevmeste.space/blog/telegram-napominaniya-organizacii)
+- [Telegram-напоминания для салона](https://vsevmeste.space/blog/telegram-napominaniya-organizacii)

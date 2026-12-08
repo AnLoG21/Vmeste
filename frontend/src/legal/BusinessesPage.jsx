@@ -372,6 +372,16 @@ export default function BusinessesPage() {
               decoding="async"
             />
           </a>
+          <a href="https://www.verifiedtools.info/tools/vmeste" target="_blank" rel="noopener noreferrer">
+            <img
+              src="https://www.verifiedtools.info/badge.svg"
+              alt="Vmeste on Verified Tools — AI & SaaS tools directory"
+              width="200"
+              height="54"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
         </p>
       </footer>
     </div>

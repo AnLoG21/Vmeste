@@ -1,107 +1,99 @@
-# Глобальный план SEO — vsevmeste.space
+# Глобальный план SEO v2 — vsevmeste.space
+
+Версия: **v2** · зафиксировано **2026-11-25** · горизонт **90 дней** (~до 2026-02-25).
+Предыдущий v1 закрыл фундамент (кластеры, deepen, техника); v2 не повторяет «написать pillars».
 
 Цель: стабильный органический поток владельцев салонов / СТО / кафе на регистрацию.
-Честно: «гарантии» в SEO нет. Ниже — план, при выполнении которого трафик **становится ожидаемым результатом**, а не случайностью. Без фаз 0–2 люди из поиска почти не придут, даже с идеальными текстами.
-
-Горизонт: **90 дней** до первых регулярных кликов; **6 месяцев** до ощутимого канала.
+Честно: гарантий в SEO нет. Ниже — план, при выполнении которого трафик становится ожидаемым результатом. Без фаз A–B люди из поиска почти не придут, даже с идеальными текстами и каталогами.
 
 ---
 
-## Исходная точка (факт)
+## Исходная точка (факт на 2026-11-25)
 
-- GSC: `sc-domain:vsevmeste.space` подключён; бренд/домен почти без истории impressions.
-- Индексация слабая: деньги-URL (`/salon`, `/avtoservis`, сравнения) часто *Discovered/Crawled — not indexed*.
-- Техника в целом ок (meta, canonical, schema, robots, sitemap), когда сайт отвечает.
-- Контентные кластеры salon / autoservice / cafe / compare уже расширены в репо.
-- Конкуренты в SERP: YCLIENTS, Dikidi, Glowfy, mivvo, информационные listicle.
+- GSC: `sc-domain:vsevmeste.space`; бренд/домен с короткой историей impressions.
+- **Индекс:** `/kafe` Indexed; `/salon`, `/avtoservis`, `/businesses` и ключевые коммерческие посты часто *Crawled / Discovered — not indexed* (`audit/indexing.md`, `audit/latest.md`). Метрика v1 фазы 0 (`/salon`+`/avtoservis` Indexed) **не выполнена**.
+- **Контент:** кластеры salon / autoservice / cafe / compare закрыты; money deepen ≥1200w + FAQ/JSON-LD в репо/деплое; city `localNote`, OKF/llms — держать живыми.
+- **Внешка:** десятки free-dir submits; live: VC×3, Zapustilis, IT-Podium, TheSaaSDir, CurlShip (nofollow до badge); много в moderation / owner-OTP (`strategy/outreach-placements.md`). Цель ≥15 referring domains ещё не достигнута.
+- **Яндекс:** Вебмастер + ручной переобход money — сделано; Wordstat map ждёт ключ; РСЯ только блог (money запрещены).
+- **Правила:** без PBN / линкспама; РСЯ не на money.
 
-Узкое место сейчас не «нет статей», а **индексация + доверие + охват запросов + внешние сигналы**.
+Узкое место сейчас не «нет статей», а **индексация money-URL + доведение внешних сигналов и Яндекса до измеримого трафика**.
+
+```mermaid
+flowchart TD
+  indexGap[Money_pages_not_indexed] --> phaseA[Phase_A_Index_pressure]
+  phaseA --> phaseB[Phase_B_Yandex_Wordstat]
+  outreachQueue[Submitted_dirs_queue] --> phaseC[Phase_C_Authority_live]
+  phaseA --> phaseD[Phase_D_Refresh_not_volume]
+  phaseC --> phaseE[Phase_E_Brand_and_AEO]
+  phaseB --> traffic[Organic_clicks_and_regs]
+  phaseD --> traffic
+  phaseE --> traffic
+```
 
 ---
 
-## Фаза 0 — Фундамент (неделя 1) · без неё остальное бессмысленно
+## Фаза A — Давление на индекс (дни 1–21) · P0
 
-**Критерий готовности:** sitemap стабильно 200; в GSC и Яндекс.Вебмастере sitemap принят; ≥80% приоритетных URL имеют вердикт Inspection; аптайм без таймаутов на деплое.
+**Критерий готовности:** `/salon` и `/avtoservis` = Indexed; `/businesses` Indexed или явная причина отказа в GSC.
 
-1. Стабильность origin при деплое (sitemap через Django не должен пропадать на 10–30 мин).
-2. Повторно отправить sitemap в Google Search Console и Яндекс.Вебмастер.
-3. URL Inspection + «Запросить индексирование» для приоритета:
+1. Weekly `seoagent indexing --max 40` + GSC Request indexing money + топ commercial spokes, когда есть квота:
    - `/` `/salon` `/avtoservis` `/kafe` `/businesses`
-   - `/blog` + топ-10 коммерческих постов (YCLIENTS, WhatsApp, запись в салоне, программа СТО, QR-меню)
-4. Проверить Яндекс.Вебмастер: главная зеркало, регион РФ, sitemap, Турбо не обязателен.
-5. `seoagent indexing --max 40` еженедельно, пока coverage money-pages < 70%.
+   - `/blog/zapis-vmesto-whatsapp`, compare YCLIENTS, `katalog-uslug-i-ceny`, `vidzhet-online-zapisi-na-sajt`, `programma-dlya-avtoservisa-chto-vybrat`, `qr-menyu-dlya-kafe-kak-zapustit`
+2. IndexNow после каждого деплоя money/home.
+3. Проверка live: SSR объём money ≥1200w; homepage не thin-shell (якоря на `/salon` `/avtoservis` `/kafe`); sitemap 200 и полный список блогов.
+4. Если после 3 недель Indexed и **0** impressions на `/salon` — диагностика quality / дублей / canonical, не «ещё 50 статей».
 
-**Метрика фазы:** `/salon` и `/avtoservis` = Indexed (не Discovered).
-
----
-
-## Фаза 1 — Страницы, которые конвертируют спрос (недели 1–4)
-
-**Критерий:** у каждого кластера есть проиндексированный pillar + 3–5 спиц с внутренними ссылками вверх.
-
-| Кластер | Запросы (intent) | Pillar | Задача |
-|---|---|---|---|
-| Салон | онлайн-запись салон, запись вместо WhatsApp | `/salon` | Держать 1200+ слов ценности, FAQ, демо, CTA регистрация |
-| СТО | программа для автосервиса, онлайн-запись СТО | `/avtoservis` | То же + приёмка/VIN как отличия |
-| Кафе | QR-меню кафе | `/kafe` | То же + демо `/m/demo-cafe` |
-| Сравнение | yclients альтернатива, dikidi | compare-посты | Честные таблицы, без клеветы; захват navigational |
-
-Работы:
-
-1. Добить supporting spokes: виджет на сайт, каталог услуг, миграция с CRM (уже в блоге — углубить до 800–1200 слов где тонко).
-2. Главная: больше server-visible текста/якорей на `/salon` `/avtoservis` `/kafe` (не только после JS).
-3. Города (`/city/*` уже частично в индексе): блок «онлайн-запись для бизнеса в {городе}» → ссылка на `/salon` + регистрация.
-4. Единый шаблон FAQ + JSON-LD на всех money pages (часть уже есть).
-
-**Метрика фазы:** GSC impressions > 0 по небрендовым запросам; CTR не важен на старте.
+**Метрика фазы:** `/salon` + `/avtoservis` = Indexed.
 
 ---
 
-## Фаза 2 — Яндекс + Wordstat (параллельно с фазой 1)
+## Фаза B — Яндекс + Wordstat (параллельно A)
 
-В РФ без Яндекса план неполный.
+**Критерий:** показы в Яндексе по ≥5 посадочным; title/H1 сверены с топ-формулировками.
 
-1. Яндекс.Вебмастер: все ключевые URL в индексе / «не индексируется» разобрать по причинам.
-2. Wordstat (скилл `yandex-wordstat`): топ-30 запросов по «онлайн запись», «программа салон», «программа автосервис», «qr меню» → привязать к URL в `keywords.md`.
-3. Снять 10–15 частотных хвостов (как настроить…, вместо WhatsApp, vs YCLIENTS) — у нас уже есть URL; сверить title/H1 с формулировкой Wordstat.
-4. Метрика / цели: цель «регистрация» + UTM из органики.
+1. Разобрать «не индексируется» в Яндекс.Вебмастере по money + compare.
+2. Когда есть ключ Wordstat: топ-30 по «онлайн запись», «программа салон», «программа автосервис», «qr меню», «yclients альтернатива» → обновить `strategy/keyword-url-map.md`; подтянуть title/H1 без смены URL.
+3. Метрика / цели: цель «регистрация» + UTM из органики в Метрике.
 
 **Метрика фазы:** Яндекс показывает показы по ≥5 посадочным.
 
 ---
 
-## Фаза 3 — Авторитет и внешние сигналы (недели 3–12)
+## Фаза C — Авторитет: из очереди в live (недели 1–8)
 
-Без ссылок и упоминаний новый SaaS на конкурентном «онлайн-запись» почти не пробивает YCLIENTS/Dikidi.
+**Критерий:** ≥15 referring domains / устойчивые live-listings; CurlShip dofollow если badge fetch ок.
 
-1. **Партнёрский / контентный PR (не покупка спама):**
-   - 4–6 гостевых/экспертных материалов: «как уйти от WhatsApp-записи», «чек-лист СТО», «QR-меню без приложения» на отраслевых блогах / VC / Habr (где уместно продукту).
-   - Каталоги ПО и подборки «альтернативы YCLIENTS» — честное размещение с фактами тарифа.
-2. **Локальные сигналы:** карточки организаций клиентов на Яндекс Картах / 2ГИС со ссылкой на /w/… (продуктовый growth = SEO-эхо).
-3. **Бренд:** запросы «вместе vsevmeste» / «vsevmeste запись» — через соцсети, RuStore (Android), демо.
-4. Запрещено: PBN, массовый линкспам, накрутка ПФ.
+1. Owner-пакет писем/OTP (LinkCentre, ExactSeek, FreeWebSubmission, Index/Dodo, BetaList, PeerPush, yourhack, Share Your Startup Turnstile, …) — без этого очередь не конвертируется. Трекер: `strategy/outreach-placements.md`.
+2. Deploy Verified Tools badge → dofollow path; CurlShip verify cron до `has_badge:true`.
+3. 1 качественный гостевой/экспертный в месяц (Habr outline: `.seoagent/content/drafts/habr-online-zapis-vmesto-whatsapp.md`) вместо ещё 30 low-DR dirs.
+4. QuestStack free API retry после сетевого лимита; Startup Dope track `sdnid_42cc897329174d37b4d49e72`.
+5. Запрет: PBN, массовый спам, платные dofollow без ROI-оценки.
 
 **Метрика фазы:** ≥15 referring domains с тематических/нейтральных источников; бренд-impressions в GSC.
 
 ---
 
-## Фаза 4 — Программатика и масштаб (месяцы 2–4)
+## Фаза D — Refresh, не объём (недели 3–12)
 
-Когда pillars в индексе и есть клики:
+**Критерий:** GSC impressions по небренду > 0; 1 refresh/нед по данным, не «ради статьи».
 
-1. Усилить city-landing: уникальный текст + локальные кейсы/формулировки, не doorway.
-2. Публичные страницы организаций `/o/…` уже в sitemap — качество карточек (фото, услуги, адрес) = long-tail «запись {название}».
-3. Кластер маркетплейсы / Vsayte — только после того, как booking-кластер даёт регистрации (не распыляться).
+1. Refresh thin / not-indexed spokes **после** того как pillars Indexed.
+2. Внутренние ссылки: city → money; blog hubs → pillars; CTA money на high-intent постах (уже частично).
+3. Не открывать marketplace / Vsayte SEO-кластер, пока booking не даёт регистрации.
 
-**Метрика фазы:** рост уникальных посадочных с кликами; доля organic в регистрациях > 10%.
+**Метрика фазы:** рост уникальных посадочных с кликами; доля organic в регистрациях > 10% (ориентир к 6 мес).
 
 ---
 
-## Фаза 5 — AEO / AI-поиск (параллельно с 3–4)
+## Фаза E — Бренд + AEO (параллельно C–D)
 
-1. Заполнить `.seoagent/okf/` и задеплоить `llms.txt` / `.well-known/okf/`.
-2. Страницы-ответы: чёткие определения, FAQ, таблицы сравнения (уже начато).
-3. Следить, что AI-ответы не врут про тариф/WhatsApp (только исходящие).
+**Критерий:** бренд-impressions «вместе / vsevmeste»; OKF/llms актуальны фактам.
+
+1. Держать `.well-known/okf/` + `llms.txt` в sync с Facts (`seoagent facts` при stale / `facts_stale` в doctor).
+2. Ежемесячный прогон `audit/aeo-prompt-checklist.md`.
+3. RuStore / демо (`/w/demo-salon`, `/m/demo-cafe`) / мини-кейс 1×мес как brand + SEO-эхо.
+4. Следить, что AI-ответы не врут про тариф / WhatsApp (только исходящие).
 
 **Метрика фазы:** упоминания/цитаты в AI-ответах (ручной набор промптов раз в месяц).
 
@@ -112,8 +104,8 @@
 | День | Действие |
 |---|---|
 | Пн | `seoagent sync` → inbox; `seoagent indexing` snapshot |
-| Ср | 1 статья refresh или 1 новая long-tail по Wordstat/GSC |
-| Пт | 1 внешний outreach (каталог / гостевой пост / партнёр) |
+| Ср | 1 refresh или Wordstat/title align |
+| Пт | 1 outreach follow-up (live check / owner ack) или 1 гостевой шаг |
 | Раз в 2 нед | IndexLift на `/salon` + `/` ; сравнить score/warnings |
 | Ежемесячно | Отчёт: indexed %, impressions, clicks, registrations from organic |
 
@@ -121,14 +113,14 @@
 
 ---
 
-## Приоритет URL на ближайшие 30 дней (строго)
+## Приоритет на ближайшие 30 дней (строго)
 
-1. Проиндексировать: `/salon` `/avtoservis` `/businesses` + YCLIENTS-пост + WhatsApp-пост + salon-setup  
-2. Углубить: `vidzhet-online-zapisi-na-sajt`, `katalog-uslug-i-ceny`, `kak-perejti-s-drugoj-crm`  
-3. City → salon internal links  
-4. Яндекс.Вебмастер + Wordstat map  
-5. 4 внешних размещения  
-6. OKF / llms  
+1. Проиндексировать: `/salon` `/avtoservis` `/businesses` + commercial spokes (фаза A).
+2. Owner email/OTP → live listings + Verified Tools / CurlShip badge (фаза C).
+3. Wordstat → title/H1 align (фаза B).
+4. 1 Habr / экспертный материал.
+5. Facts / OKF freshness.
+6. **Не** писать новые pillars без GSC-сигнала на money.
 
 ---
 
@@ -138,12 +130,12 @@
 
 | Срок | Сигнал успеха |
 |---|---|
-| 2–4 недели | Money-pages Indexed; первые impressions |
-| 6–8 недель | Стабильные клики по long-tail (как настроить…, вместо WhatsApp) |
-| 3 месяца | Регистрации с organic (GSC + Метрика) каждую неделю |
+| 2–3 недели | `/salon` + `/avtoservis` Indexed |
+| 4–6 недель | Небренд impressions; первые long-tail clicks |
+| 8–12 недель | Регистрации с organic (GSC + Метрика) каждую неделю |
 | 6 месяцев | Organic — узнаваемый канал рядом с сарафаном/рекламой |
 
-Если после фаз 0–2 (индекс + контент + Яндекс) за 8 недель **ноль** impressions на `/salon` — чинить не «ещё 50 статей», а доступность, noindex/canonical, качество/дубли и внешние сигналы.
+Если после фаз A–B (индекс + Яндекс) за 8 недель **ноль** impressions на `/salon` — чинить не «ещё 50 статей», а доступность, noindex/canonical, качество/дубли и внешние сигналы.
 
 ---
 
@@ -152,3 +144,4 @@
 - Продукт: демо `/w/demo-salon` и `/m/demo-cafe` всегда живые.
 - Саппорт/контент: 1 реальный мини-кейс в месяц (с разрешением) сильнее 10 абстрактных гайдов.
 - Маркетинг: нельзя ждать только SEO — параллельно RuStore, карты, короткие демо-видео под те же запросы.
+- Owner: inbox OTP/email confirms — без этого фаза C буксует.

@@ -1,8 +1,8 @@
 ---
 generated: true
-generated_at: 2026-11-24T07:46:26.826Z
+generated_at: 2026-11-30T05:01:34.092Z
 domain: vsevmeste.space
-row_count: 19
+row_count: 20
 ---
 
 # Keywords
@@ -14,6 +14,7 @@ names; to add keywords run `seoagent keywords --seed` / `--discover` /
 enrichment (volume / difficulty / your position).
 
 ## Unclustered (To Triage)
+- "vsevmeste"
 - "автоматизация записи клиентов"
 - "автоматизация малого бизнеса с чатами"
 - "запись клиентов через интернет"
@@ -41,6 +42,7 @@ position (GSC) — labeled by opportunity. Read-only; regenerated on enrich.
 
 | Keyword | Opportunity | Volume | Difficulty | Your position | Intent |
 |---|---|---|---|---|---|
+| vsevmeste | striking distance | — | — | #6.2 | — |
 | автоматизация записи клиентов | low priority | — | — | — | — |
 | автоматизация малого бизнеса с чатами | low priority | — | — | — | — |
 | запись клиентов через интернет | low priority | — | — | — | — |
