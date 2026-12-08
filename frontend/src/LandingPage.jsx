@@ -199,6 +199,8 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
 
       <main>
         <section className="landing-hero" aria-labelledby="landing-brand" ref={heroRef}>
+          <div className="landing-hero-glow" aria-hidden="true" />
+          <div className="landing-hero-grain" aria-hidden="true" />
           <LandingHeroMotion rootRef={heroRef} />
           <div className="landing-hero-stage">
             <p id="landing-brand" className="landing-brand-mark">
@@ -248,6 +250,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           </div>
           <div className="landing-hero-visual" aria-hidden="true">
             <div className="landing-hero-pad">
+              <span className="landing-hero-pad-live">онлайн</span>
               <div className="landing-hero-pad-head">
                 <span>Сегодня</span>
                 <strong>

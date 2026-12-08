@@ -1,10 +1,11 @@
 import { useRef } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-/** Sequenced hero entrance + light magnet on primary CTA (desktop). */
+/** Sequenced hero entrance, magnet CTA, and soft scroll parallax. */
 export default function LandingHeroMotion({ rootRef }) {
   const localRef = useRef(null);
   const scope = rootRef || localRef;
@@ -21,27 +22,59 @@ export default function LandingHeroMotion({ rootRef }) {
       const lead = root.querySelector(".landing-hero-lead");
       const actions = root.querySelector(".landing-hero-actions");
       const pad = root.querySelector(".landing-hero-pad");
+      const glow = root.querySelector(".landing-hero-glow");
       const rows = root.querySelectorAll(".landing-hero-pad-list li");
 
       if (reduce) {
-        gsap.set([brand, title, lead, actions, pad, rows], { clearProps: "all" });
+        gsap.set([brand, title, lead, actions, pad, rows, glow], { clearProps: "all" });
         return;
       }
 
-      // Disable CSS keyframes — GSAP owns the entrance (BlurText owns the title words).
+      const desktop = window.matchMedia("(min-width: 901px)").matches;
+      const padPose = desktop ? { rotateY: -6, rotateX: 3 } : { rotateY: 0, rotateX: 0 };
+
       gsap.set([brand, pad], { animation: "none" });
       gsap.set([brand, lead, actions], { autoAlpha: 0, y: 18 });
       if (title && !titleHasBlur) gsap.set(title, { autoAlpha: 0, y: 18 });
-      gsap.set(pad, { autoAlpha: 0, y: 24, scale: 0.97, filter: "blur(6px)" });
+      gsap.set(pad, { autoAlpha: 0, y: 28, scale: 0.96, filter: "blur(8px)", ...padPose });
       gsap.set(rows, { autoAlpha: 0, y: 10 });
+      if (glow) gsap.set(glow, { autoAlpha: 0.35, scale: 1.04 });
 
       const tl = gsap.timeline({ defaults: { ease: "expo.out", duration: 0.75 } });
-      if (brand) tl.to(brand, { autoAlpha: 1, y: 0, duration: 0.55 }, 0.05);
+      if (glow) tl.to(glow, { autoAlpha: 1, scale: 1, duration: 1.1 }, 0);
+      if (brand) tl.to(brand, { autoAlpha: 1, y: 0, duration: 0.6 }, 0.08);
       if (title && !titleHasBlur) tl.to(title, { autoAlpha: 1, y: 0 }, "-=0.35");
-      if (lead) tl.to(lead, { autoAlpha: 1, y: 0, duration: 0.6 }, titleHasBlur ? "-=0.2" : "-=0.45");
+      if (lead) tl.to(lead, { autoAlpha: 1, y: 0, duration: 0.6 }, titleHasBlur ? "-=0.15" : "-=0.45");
       if (actions) tl.to(actions, { autoAlpha: 1, y: 0, duration: 0.55 }, "-=0.4");
-      if (pad) tl.to(pad, { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.85 }, "-=0.55");
-      if (rows.length) tl.to(rows, { autoAlpha: 1, y: 0, stagger: 0.07, duration: 0.45 }, "-=0.45");
+      if (pad) {
+        tl.to(
+          pad,
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            filter: "blur(0px)",
+            ...padPose,
+            duration: 0.9,
+            clearProps: "filter",
+          },
+          "-=0.55"
+        );
+      }
+      if (rows.length) tl.to(rows, { autoAlpha: 1, y: 0, stagger: 0.07, duration: 0.45 }, "-=0.4");
+
+      if (desktop && (pad || glow)) {
+        const parallax = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.65,
+          },
+        });
+        if (glow) parallax.to(glow, { y: 90, ease: "none" }, 0);
+        if (pad) parallax.to(pad, { y: -36, rotateY: -2, ease: "none" }, 0);
+      }
 
       const primary = root.querySelector(".landing-hero-actions .landing-btn--primary");
       const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
