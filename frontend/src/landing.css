@@ -1795,11 +1795,19 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
 }
 
 @media (max-width: 900px) {
+  .landing {
+    overflow-x: hidden;
+    touch-action: pan-y;
+  }
+
   .landing-hero {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 22px;
     min-height: 0;
-    padding-top: 28px;
+    padding:
+      20px
+      var(--landing-gutter)
+      36px;
   }
 
   .landing-hero-visual {
@@ -1813,19 +1821,32 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
     width: 100%;
     transform: none;
     border-radius: 14px;
+    padding: 18px 16px 12px;
+  }
+
+  .landing-hero-pad::after {
+    top: 12px;
+    bottom: 12px;
   }
 
   .landing-hero-glow {
-    height: 420px;
-    opacity: 0.85;
+    height: 360px;
+    opacity: 0.8;
   }
 
   .landing-brand-mark {
-    font-size: clamp(2.6rem, 13vw, 3.6rem);
+    font-size: clamp(2.4rem, 12vw, 3.2rem);
+    margin-bottom: 12px;
   }
 
   .landing-hero-title {
     max-width: none;
+    font-size: clamp(1.35rem, 5.6vw, 1.7rem);
+  }
+
+  .landing-hero-lead {
+    margin-bottom: 20px;
+    font-size: 1rem;
   }
 
   .landing-features {
@@ -1836,6 +1857,33 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
     grid-template-columns: 1fr;
   }
 
+  .landing-section {
+    padding: 40px var(--landing-gutter);
+  }
+
+  .landing-cta {
+    padding: 56px var(--landing-gutter) 64px;
+  }
+
+  .landing-float-band {
+    margin: 0 0 8px;
+    padding: 14px 0;
+  }
+
+  .landing-float-chip {
+    min-height: 38px;
+    font-size: 12px;
+    padding: 0 12px 0 8px;
+  }
+
+  .page-header-guest,
+  .hero.top-row.page-header-guest {
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
   .page--guest .hero.top-row.page-header-guest {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "logo auth";
@@ -1843,7 +1891,11 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
     gap: 8px;
     margin-left: 0;
     margin-right: 0;
-    padding: 8px 16px;
+    padding:
+      8px
+      max(14px, env(safe-area-inset-right, 0px))
+      8px
+      max(14px, env(safe-area-inset-left, 0px));
     max-width: none;
     width: auto;
     box-sizing: border-box;
@@ -3088,12 +3140,22 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
     order: 0;
   }
 
-  .landing-section {
-    padding: 32px 0;
-  }
-
   .landing-section-lead {
     margin-bottom: 18px;
+  }
+
+  .landing-pricing-grid,
+  .subscriptions-plans.landing-pricing-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .landing .landing-plan-card {
+    padding: 18px 16px 16px;
+  }
+
+  .landing-demo-spheres--page {
+    gap: 0;
   }
 }
 

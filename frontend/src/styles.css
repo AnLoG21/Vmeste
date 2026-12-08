@@ -23,9 +23,54 @@ html:has(.page--guest) {
   overflow-y: auto;
   overflow-x: hidden;
   height: auto;
+  min-height: 100%;
   overscroll-behavior-y: auto;
   scrollbar-width: none;
   scroll-behavior: smooth;
+  touch-action: pan-y;
+}
+
+html:has(.page--guest) body {
+  overflow-x: hidden;
+  overflow-y: visible;
+  height: auto;
+  min-height: 100%;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Capacitor / RuStore WebView: never trap guest landing scroll */
+html.native-app:has(.page--guest),
+html.native-app:has(.page--guest) body {
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y !important;
+  position: static !important;
+}
+
+html.native-app .page.page--guest {
+  overflow: visible !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  touch-action: pan-y;
+}
+
+html.native-app .landing-orb-field,
+html.native-app .landing-hero-glow,
+html.native-app .landing-hero-grain,
+html.native-app .landing-float-orb,
+html.native-app .landing::before {
+  pointer-events: none !important;
+}
+
+html.native-app .landing-scroll-progress {
+  display: none;
 }
 
 html:has(.page--guest)::-webkit-scrollbar,
@@ -79,7 +124,9 @@ body {
   padding: 0 0 32px !important;
   margin: 0;
   background: transparent;
-  overflow-x: clip;
+  /* clip can trap vertical scroll in Android WebView — hide-x is enough */
+  overflow-x: hidden;
+  overflow-y: visible;
   min-width: 0;
 }
 
@@ -7682,10 +7729,17 @@ html.native-app {
 html.native-app body {
   padding-top: 0;
   padding-bottom: var(--safe-bottom);
-  overscroll-behavior-y: none;
+  overscroll-behavior-y: auto;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
   width: 100%;
+}
+
+html.native-app:has(.page--guest) body {
+  /* Guest marketing home must scroll with the document, not a trapped shell */
+  overscroll-behavior-y: auto;
+  overflow-y: auto;
+  height: auto;
 }
 
 html.native-app .hero.top-row.page-header-guest,

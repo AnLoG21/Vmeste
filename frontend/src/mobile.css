@@ -335,6 +335,47 @@ html.native-app .page {
   box-sizing: border-box;
 }
 
+html.native-app .page.page--guest {
+  padding: 0 0 calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+  overflow: visible !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+html.native-app:has(.page--guest) #root {
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+}
+
+html.native-app .landing {
+  overflow-x: hidden;
+  overflow-y: visible;
+  touch-action: pan-y;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html.native-app .landing-hero,
+html.native-app .landing-section,
+html.native-app .landing-app-download,
+html.native-app .landing-cta,
+html.native-app .landing > footer {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+html.native-app .landing-float-band-track {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+}
+
+html.native-app .page-header-guest,
+html.native-app .hero.top-row.page-header-guest {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background-color: rgba(255, 250, 246, 0.96);
+}
+
 html.native-app .hero.top-row {
   position: sticky;
   top: 0;

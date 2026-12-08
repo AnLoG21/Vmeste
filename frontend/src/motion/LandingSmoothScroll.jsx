@@ -9,8 +9,9 @@ gsap.registerPlugin(ScrollTrigger);
 function preferSmoothScroll() {
   if (typeof window === "undefined") return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  // Keep native scroll on touch / narrow viewports (marketing phone web + Capacitor).
-  if (window.matchMedia("(max-width: 900px), (hover: none)").matches) return false;
+  // Keep native scroll on touch / narrow viewports / Capacitor RuStore shell.
+  if (document.documentElement.classList.contains("native-app")) return false;
+  if (window.matchMedia("(max-width: 900px), (hover: none), (pointer: coarse)").matches) return false;
   return true;
 }
 

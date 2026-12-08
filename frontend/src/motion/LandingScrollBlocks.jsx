@@ -18,6 +18,30 @@ export default function LandingScrollBlocks({ rootSelector = ".landing" } = {}) 
 
     const desktop = window.matchMedia("(min-width: 901px)").matches;
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const touchy =
+      document.documentElement.classList.contains("native-app") ||
+      window.matchMedia("(max-width: 900px), (hover: none), (pointer: coarse)").matches;
+
+    // Android WebView / phones: scrub + blur fights native scroll. Keep simple once-reveals only.
+    if (touchy) {
+      const soft = root.querySelectorAll(
+        ".landing-scroll-panel, .landing-delivery-card, .landing-cta, .landing-app-download-copy, .landing-app-download-qr"
+      );
+      soft.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { y: 18, opacity: 0.2 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            ease: "power2.out",
+            scrollTrigger: { trigger: el, start: "top 92%", once: true },
+          }
+        );
+      });
+      return;
+    }
 
     const sections = root.querySelectorAll(
       ".landing-section, .landing-fold, .landing-section--automation"
