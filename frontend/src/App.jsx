@@ -455,6 +455,7 @@ export default function App() {
   const [chatMessages, setChatMessages] = useState([]);
   const [chatHasMoreOlder, setChatHasMoreOlder] = useState(false);
   const [chatLoadingOlder, setChatLoadingOlder] = useState(false);
+  const [chatThreadLoading, setChatThreadLoading] = useState(false);
   const [chatShowJumpBottom, setChatShowJumpBottom] = useState(false);
   const [chatInput, setChatInput] = useState("");
   const [chatStatus, setChatStatus] = useState("");
@@ -1692,6 +1693,7 @@ export default function App() {
     chatHasMoreOlder,
     setChatHasMoreOlder,
     setChatLoadingOlder,
+    setChatThreadLoading,
     setChatShowJumpBottom,
     chatInput,
     setChatInput,
@@ -3526,6 +3528,7 @@ export default function App() {
             chatInput={chatInput}
             chatLiveVideoRef={chatLiveVideoRef}
             chatLoadingOlder={chatLoadingOlder}
+            chatThreadLoading={chatThreadLoading}
             chatLocalPrefs={chatLocalPrefs}
             chatMediaGroups={chatMediaGroups}
             chatMediaPreview={chatMediaPreview}

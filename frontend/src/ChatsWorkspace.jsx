@@ -46,6 +46,7 @@ export default function ChatsWorkspace({
   chatInput,
   chatLiveVideoRef,
   chatLoadingOlder,
+  chatThreadLoading,
   chatLocalPrefs,
   chatMediaGroups,
   chatMediaPreview,
@@ -312,10 +313,13 @@ export default function ChatsWorkspace({
                             togglePinChatForFolder(c.id, chatFolder);
                           }}
                         >
-                          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
                             <path
-                              fill="currentColor"
-                              d="M16 12V4h-2V2h-4v2H8v8l-4 4v2h16v-2l-4-4zm-6 0V5h4v7h-4zm-2 9h8v2H8v-2z"
+                              d="M9.2 3.8h5.6M12 3.8v8.2M8.2 12l-2.4 3.4h12.4L15.8 12M12 15.4V20"
+                              stroke="currentColor"
+                              strokeWidth="1.7"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
                             />
                           </svg>
                         </button>
@@ -488,11 +492,9 @@ export default function ChatsWorkspace({
                               }
                             }}
                           >
-                            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                              <path
-                                fill="currentColor"
-                                d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
-                              />
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                              <circle cx="11" cy="11" r="6.25" stroke="currentColor" strokeWidth="1.75" />
+                              <path d="M16.2 16.2 20 20" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
                             </svg>
                           </button>
                           {chatMsgSearchOpen && (
@@ -573,7 +575,34 @@ export default function ChatsWorkspace({
                     >
                       {chatLoadingOlder ? (
                         <div className="tg-messages-loading-older" aria-live="polite">
+                          <span className="tg-load-dots" aria-hidden="true">
+                            <span />
+                            <span />
+                            <span />
+                          </span>
                           Загрузка…
+                        </div>
+                      ) : null}
+                      {chatThreadLoading && chatMessages.length === 0 ? (
+                        <div className="tg-thread-skeleton" aria-busy="true" aria-live="polite">
+                          <div className="tg-skel-row">
+                            <div className="tg-skel-bubble tg-skel-bubble--lg" style={{ width: "58%" }} />
+                          </div>
+                          <div className="tg-skel-row tg-skel-row--own">
+                            <div className="tg-skel-bubble tg-skel-bubble--own" style={{ width: "46%" }} />
+                          </div>
+                          <div className="tg-skel-row">
+                            <div className="tg-skel-bubble tg-skel-bubble--sm" style={{ width: "38%" }} />
+                          </div>
+                          <div className="tg-skel-row tg-skel-row--own">
+                            <div className="tg-skel-bubble tg-skel-bubble--own tg-skel-bubble--lg" style={{ width: "64%" }} />
+                          </div>
+                          <div className="tg-skel-row">
+                            <div className="tg-skel-bubble" style={{ width: "52%" }} />
+                          </div>
+                          <div className="tg-skel-row tg-skel-row--own">
+                            <div className="tg-skel-bubble tg-skel-bubble--own tg-skel-bubble--sm" style={{ width: "34%" }} />
+                          </div>
                         </div>
                       ) : null}
                       {chatMessages.map((m, idx) => {
@@ -804,10 +833,13 @@ export default function ChatsWorkspace({
                               disabled={Boolean(chatRecordingKind) || Boolean(chatMediaPreview)}
                               onClick={() => setChatAttachMenuOpen((v) => !v)}
                             >
-                              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
                                 <path
-                                  fill="currentColor"
-                                  d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S5 2.79 5 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"
+                                  d="M21.44 11.05l-8.49 8.49a5.25 5.25 0 0 1-7.42-7.42l9.19-9.19a3.5 3.5 0 0 1 4.95 4.95l-9.2 9.19a1.75 1.75 0 0 1-2.47-2.47l8.49-8.48"
+                                  stroke="currentColor"
+                                  strokeWidth="1.75"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
                                 />
                               </svg>
                             </button>
@@ -881,14 +913,20 @@ export default function ChatsWorkspace({
                           </div>
                           {chatMediaPreview?.kind === "video_note" ? (
                             <button type="button" className="tg-send-btn" aria-label="Отправить кружок" title="Отправить" onClick={sendChatMediaPreview}>
-                              <svg className="tg-send-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                                <path fill="currentColor" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                              <svg className="tg-send-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                                <path
+                                  d="M4.5 19.5 20 12 4.5 4.5 4.5 10.2 14 12 4.5 13.8z"
+                                  fill="currentColor"
+                                />
                               </svg>
                             </button>
                           ) : chatInput.trim() || chatPendingFiles.length ? (
                             <button type="submit" className="tg-send-btn" aria-label="Отправить сообщение" title="Отправить">
-                              <svg className="tg-send-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                                <path fill="currentColor" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                              <svg className="tg-send-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                                <path
+                                  d="M4.5 19.5 20 12 4.5 4.5 4.5 10.2 14 12 4.5 13.8z"
+                                  fill="currentColor"
+                                />
                               </svg>
                             </button>
                           ) : chatRecordLocked ? (
@@ -926,17 +964,27 @@ export default function ChatsWorkspace({
                               onContextMenu={(e) => e.preventDefault()}
                             >
                               {chatComposeMode === "video_note" ? (
-                                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                                  <rect x="3.5" y="6.5" width="12" height="11" rx="2.2" stroke="currentColor" strokeWidth="1.75" />
                                   <path
-                                    fill="currentColor"
-                                    d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"
+                                    d="M15.5 10.2 20 7.6v8.8l-4.5-2.6z"
+                                    stroke="currentColor"
+                                    strokeWidth="1.75"
+                                    strokeLinejoin="round"
                                   />
                                 </svg>
                               ) : (
-                                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
                                   <path
-                                    fill="currentColor"
-                                    d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"
+                                    d="M12 14.25a2.75 2.75 0 0 0 2.75-2.75V6.75a2.75 2.75 0 1 0-5.5 0v4.75A2.75 2.75 0 0 0 12 14.25z"
+                                    stroke="currentColor"
+                                    strokeWidth="1.75"
+                                  />
+                                  <path
+                                    d="M18 11.5a6 6 0 0 1-12 0M12 17.5V20"
+                                    stroke="currentColor"
+                                    strokeWidth="1.75"
+                                    strokeLinecap="round"
                                   />
                                 </svg>
                               )}

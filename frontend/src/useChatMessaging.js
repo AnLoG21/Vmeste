@@ -22,6 +22,7 @@ export function useChatMessaging({
   chatHasMoreOlder,
   setChatHasMoreOlder,
   setChatLoadingOlder,
+  setChatThreadLoading,
   setChatShowJumpBottom,
   chatInput,
   setChatInput,
@@ -359,21 +360,26 @@ export function useChatMessaging({
     setChatMessages([]);
     setChatHasMoreOlder(false);
     setChatShowJumpBottom(false);
+    setChatThreadLoading?.(true);
     chatNearBottomRef.current = true;
 
     async function loadLatest() {
-      const msgs = await fetchChatMessagesPage(selectedChatId, { limit: CHAT_MSG_PAGE_SIZE });
-      if (cancelled || !msgs) return;
-      setChatMessages(msgs);
-      setChatHasMoreOlder(msgs.length >= CHAT_MSG_PAGE_SIZE);
-      requestAnimationFrame(() => scrollChatToBottom(false));
-      const last = msgs.length ? msgs[msgs.length - 1] : null;
-      if (last) {
-        await authFetch(`${API_URL}/chat/conversations/${selectedChatId}/mark-read/`, {
-          method: "POST",
-          body: JSON.stringify({ message_id: last.id }),
-        });
-        loadChats();
+      try {
+        const msgs = await fetchChatMessagesPage(selectedChatId, { limit: CHAT_MSG_PAGE_SIZE });
+        if (cancelled || !msgs) return;
+        setChatMessages(msgs);
+        setChatHasMoreOlder(msgs.length >= CHAT_MSG_PAGE_SIZE);
+        requestAnimationFrame(() => scrollChatToBottom(false));
+        const last = msgs.length ? msgs[msgs.length - 1] : null;
+        if (last) {
+          await authFetch(`${API_URL}/chat/conversations/${selectedChatId}/mark-read/`, {
+            method: "POST",
+            body: JSON.stringify({ message_id: last.id }),
+          });
+          loadChats();
+        }
+      } finally {
+        if (!cancelled) setChatThreadLoading?.(false);
       }
     }
 
@@ -414,6 +420,7 @@ export function useChatMessaging({
     return () => {
       cancelled = true;
       clearInterval(id);
+      setChatThreadLoading?.(false);
     };
     // Handlers intentionally close over latest selectedChatId / authFetch each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
