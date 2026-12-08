@@ -1545,8 +1545,56 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
   color: #1a1208;
   list-style: none;
 }
+.landing-faq-item summary:hover,
+.landing-faq-item summary:focus {
+  color: #1a1208;
+}
 .landing-faq-item summary::-webkit-details-marker {
   display: none;
+}
+
+.shiny-text {
+  display: inline-block;
+  background-image: linear-gradient(
+    120deg,
+    #1a1208 0%,
+    #1a1208 38%,
+    #ffb06a 48%,
+    #fff6ee 52%,
+    #1a1208 62%,
+    #1a1208 100%
+  );
+  background-size: 220% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.landing-glare-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.landing-glare-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.38) 48%,
+    transparent 62%
+  );
+  transform: translateX(-130%);
+  pointer-events: none;
+  transition: transform 0.7s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+  z-index: 1;
+}
+
+.landing-glare-card:hover::after {
+  transform: translateX(130%);
 }
 .landing-faq-item p {
   margin: 10px 0 0;
@@ -2658,17 +2706,37 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
   cursor: pointer;
   min-height: 48px;
   font: inherit;
-  transition: color 160ms var(--ease-out);
+  /* Beat global styles.css `button` / `button:hover` accent fill */
+  box-shadow: none;
+  transition: opacity 160ms var(--ease-out);
 }
 
-.landing-fold-toggle:hover {
-  color: var(--stamp, #ff7a00);
+.landing-fold-toggle:hover,
+.landing-fold-toggle:focus,
+.landing-fold-toggle:focus-visible,
+.landing-fold-toggle:active {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  transform: none;
+  outline: none;
+}
+
+.landing-fold-toggle:focus-visible {
+  box-shadow: var(--focus-ring, 0 0 0 3px rgba(255, 122, 0, 0.28));
+  border-radius: 8px;
 }
 
 .landing-fold-toggle h2 {
   margin: 0;
   font-size: 1.35rem;
   letter-spacing: -0.02em;
+  color: #1a1208;
+}
+
+.landing-fold-toggle:hover h2,
+.landing-fold-toggle:focus h2,
+.landing-fold-toggle:active h2 {
   color: #1a1208;
 }
 
@@ -2710,6 +2778,16 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
   .landing-brand-mark,
   .landing-hero-pad-list li {
     animation: none;
+  }
+
+  .shiny-text {
+    background: none;
+    color: #1a1208;
+    -webkit-text-fill-color: #1a1208;
+  }
+
+  .landing-glare-card::after {
+    display: none;
   }
 
   .blur-text-piece {

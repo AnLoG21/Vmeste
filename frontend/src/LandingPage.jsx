@@ -22,6 +22,8 @@ import LandingSmoothScroll from "./motion/LandingSmoothScroll.jsx";
 import LandingHeroMotion from "./motion/LandingHeroMotion.jsx";
 import BlurText from "./motion/BlurText.jsx";
 import CountUp from "./motion/CountUp.jsx";
+import StaggerIn from "./motion/StaggerIn.jsx";
+import ShinyText from "./motion/ShinyText.jsx";
 
 function formatPlanPrice(plan) {
   if (plan?.plan_type === "free" || plan?.slug === "starter") return "Бесплатно";
@@ -280,7 +282,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
             Настоящий кабинет со сферой, услугами и записями. Можно менять данные — при выходе из
             демо ваши правки очистятся.
           </p>
-          <div className="landing-demo-spheres landing-demo-spheres--page">
+          <StaggerIn className="landing-demo-spheres landing-demo-spheres--page" itemSelector=":scope > .landing-demo-sphere">
             <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("hair_salon")}>
               <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="scissors" /></span>
               <strong>Салон красоты</strong>
@@ -311,7 +313,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
               <span>Ozon и Wildberries: товары, заказы, аналитика</span>
               <em>Открыть кабинет</em>
             </button>
-          </div>
+          </StaggerIn>
         </section>
 
         <LandingSectionFold
@@ -320,7 +322,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           title="Что такое Вместе?"
           lead="Онлайн-запись, каталог, чаты и кабинет — для салонов, автосервисов, кафе, магазинов и селлеров."
         >
-          <div className="landing-features">
+          <StaggerIn className="landing-features" itemSelector=":scope > .landing-feature">
             <article className="landing-feature">
               <h3>Для клиентов</h3>
               <ul>
@@ -348,7 +350,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
                 промокод.
               </p>
             </article>
-          </div>
+          </StaggerIn>
         </LandingSectionFold>
 
         <LandingSectionFold
@@ -357,7 +359,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           title="Как бизнес использует Вместе"
           lead="Типовые сценарии запуска — чтобы было понятно, какую задачу закрывает платформа на практике."
         >
-          <div className="landing-cases">
+          <StaggerIn className="landing-cases" itemSelector=":scope > .landing-case" y={18} stagger={0.08}>
             {CASES.map((c) => (
               <article key={c.name + c.role} className="landing-case">
                 <div className="landing-case-avatar" aria-hidden="true">
@@ -371,7 +373,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
                 </div>
               </article>
             ))}
-          </div>
+          </StaggerIn>
           <p className="landing-note">
             Хотите опубликовать свой кейс с фото? Напишите на{" "}
             <a href={`mailto:${SITE_LEGAL.email}`}>{SITE_LEGAL.email}</a>.
@@ -603,9 +605,9 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
             <strong>Бесплатный</strong> — онлайн-запись без срока. <strong>Бизнес</strong> — 990 ₽/мес:
             сотрудники и приоритетная поддержка. Перед оплатой можно ввести промокод.
           </p>
-          <div className="subscriptions-plans landing-pricing-grid">
+          <StaggerIn className="subscriptions-plans landing-pricing-grid" itemSelector=":scope > .subscriptions-plan-card">
             {plans.filter((plan) => plan.product_kind !== "voice").map((plan) => (
-              <article key={plan.id} className="subscriptions-plan-card">
+              <article key={plan.id} className="subscriptions-plan-card landing-glare-card">
                 <h3>
                   {plan.name}
                 </h3>
@@ -633,7 +635,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
                 )}
               </article>
             ))}
-          </div>
+          </StaggerIn>
           {plans.some((plan) => plan.product_kind === "voice") ? (
             <>
               <h3 className="landing-pricing-subhead">Голосовой ассистент — минуты</h3>
@@ -874,7 +876,9 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
         </section>
 
         <section className="landing-section landing-cta landing-reveal" id="start">
-          <h2>Начните бесплатно</h2>
+          <h2>
+            <ShinyText text="Начните бесплатно" as="span" speed={2.8} />
+          </h2>
           <p>
             Онлайн-запись без срока. Команда и аналитика — в тарифе Бизнес. Или сначала откройте демо.
           </p>

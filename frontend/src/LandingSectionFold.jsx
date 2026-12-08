@@ -1,4 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(useGSAP);
 
 const DESKTOP_MQ = "(min-width: 901px)";
 
@@ -16,6 +20,7 @@ export default function LandingSectionFold({
     typeof window !== "undefined" ? window.matchMedia(DESKTOP_MQ).matches : true
   );
   const [open, setOpen] = useState(defaultOpenMobile);
+  const bodyRef = useRef(null);
 
   useEffect(() => {
     const mq = window.matchMedia(DESKTOP_MQ);
@@ -27,6 +32,20 @@ export default function LandingSectionFold({
 
   const useFold = alwaysFold || !desktop;
   const expanded = useFold ? open : true;
+
+  useGSAP(
+    () => {
+      const body = bodyRef.current;
+      if (!body || !useFold || !expanded) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.fromTo(
+        body,
+        { autoAlpha: 0, y: 10 },
+        { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }
+      );
+    },
+    { dependencies: [expanded, useFold] }
+  );
 
   return (
     <section
@@ -47,7 +66,11 @@ export default function LandingSectionFold({
         <h2>{title}</h2>
       )}
       {expanded && lead ? <p className="landing-section-lead">{lead}</p> : null}
-      {expanded ? <div className="landing-fold-body">{children}</div> : null}
+      {expanded ? (
+        <div className="landing-fold-body" ref={bodyRef}>
+          {children}
+        </div>
+      ) : null}
     </section>
   );
 }
