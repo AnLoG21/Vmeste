@@ -644,7 +644,20 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           </p>
           <StaggerIn className="subscriptions-plans landing-pricing-grid" itemSelector=":scope > .subscriptions-plan-card" scrub y={34} stagger={0.12}>
             {plans.filter((plan) => plan.product_kind !== "voice").map((plan) => (
-              <article key={plan.id} className="subscriptions-plan-card landing-glare-card">
+              <article
+                key={plan.id}
+                className={[
+                  "subscriptions-plan-card",
+                  "landing-glare-card",
+                  "landing-plan-card",
+                  plan.plan_type === "free" || plan.slug === "starter" || plan.plan_type === "trial"
+                    ? "landing-plan-card--free"
+                    : "landing-plan-card--featured",
+                ].join(" ")}
+              >
+                {plan.plan_type === "free" || plan.slug === "starter" || plan.plan_type === "trial" ? null : (
+                  <span className="landing-plan-ribbon">Для команды</span>
+                )}
                 <h3>
                   {plan.name}
                 </h3>
