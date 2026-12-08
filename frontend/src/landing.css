@@ -1653,7 +1653,15 @@ html.native-app .landing-live-glow {
   box-shadow:
     0 18px 40px rgba(26, 18, 8, 0.05),
     inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  overflow: hidden;
+  /* visible so copy/QR can slide in from the sides on scroll */
+  overflow: visible;
+}
+
+.landing-app-download.landing-reveal.is-ready:not(.is-in) {
+  /* keep section visible; GSAP owns the meet motion */
+  opacity: 1;
+  transform: none;
+  filter: none;
 }
 
 @media (min-width: 720px) {

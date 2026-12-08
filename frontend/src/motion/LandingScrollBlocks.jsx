@@ -22,39 +22,7 @@ export default function LandingScrollBlocks({ rootSelector = ".landing" } = {}) 
       document.documentElement.classList.contains("native-app") ||
       window.matchMedia("(max-width: 900px), (hover: none), (pointer: coarse)").matches;
 
-    const wireAppMeet = () => {
-      const appBlock = root.querySelector(".landing-app-download");
-      if (!appBlock) return;
-      const copy = appBlock.querySelector(".landing-app-download-copy");
-      const qr = appBlock.querySelector(".landing-app-download-qr");
-      if (!copy || !qr) return;
-
-      const fromX = touchy ? 56 : 96;
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: appBlock,
-          start: "top bottom",
-          end: touchy ? "top 45%" : "center 55%",
-          scrub: touchy ? 0.55 : 0.9,
-          invalidateOnRefresh: true,
-        },
-      });
-      tl.fromTo(
-        copy,
-        { x: -fromX, opacity: 0.05, visibility: "visible" },
-        { x: 0, opacity: 1 },
-        0
-      ).fromTo(
-        qr,
-        { x: fromX, opacity: 0.05, rotate: touchy ? 5 : 9, visibility: "visible" },
-        { x: 0, opacity: 1, rotate: 0 },
-        0
-      );
-      requestAnimationFrame(() => ScrollTrigger.refresh());
-    };
-
-    // Android WebView / phones: avoid blur scrub; keep side-meet for app block.
+    // Android WebView / phones: avoid blur scrub (app meet lives in LandingAppMeet).
     if (touchy) {
       const soft = root.querySelectorAll(
         ".landing-scroll-panel, .landing-delivery-card, .landing-cta"
@@ -72,7 +40,6 @@ export default function LandingScrollBlocks({ rootSelector = ".landing" } = {}) 
           }
         );
       });
-      wireAppMeet();
       return;
     }
 
@@ -200,8 +167,6 @@ export default function LandingScrollBlocks({ rootSelector = ".landing" } = {}) 
         }
       );
     }
-
-    wireAppMeet();
 
     if (fine) {
       const glareCards = root.querySelectorAll(".landing-glare-card, .landing-biz-card, .landing-demo-sphere");

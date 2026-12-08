@@ -28,6 +28,7 @@ import LandingOrbField from "./motion/LandingOrbField.jsx";
 import Magnet from "./motion/Magnet.jsx";
 import LandingScrollProgress from "./motion/LandingScrollProgress.jsx";
 import LandingScrollBlocks from "./motion/LandingScrollBlocks.jsx";
+import LandingAppMeet from "./motion/LandingAppMeet.jsx";
 import LandingFloatBand from "./motion/LandingFloatBand.jsx";
 import LandingLiveScene from "./motion/LandingLiveScene.jsx";
 import LandingNotifyScene from "./motion/LandingNotifyScene.jsx";
@@ -282,6 +283,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
       <LandingScrollProgress />
       <LandingReveal />
       <LandingScrollBlocks />
+      <LandingAppMeet />
       <LandingDemo
         open={demoOpen}
         onClose={() => setDemoOpen(false)}
