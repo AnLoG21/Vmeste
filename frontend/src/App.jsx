@@ -41,6 +41,7 @@ import "./vmagnitol/vmagnitol.css";
 import "./barrier/barrier.css";
 
 const VsayteApp = lazy(() => import("./vsayte/VsayteApp.jsx"));
+import BrandLoader from "./BrandLoader.jsx";
 import { CabinetErrorBoundary } from "./CabinetErrorBoundary.jsx";
 import CabinetChrome from "./CabinetChrome.jsx";
 import InspectionWorkspace from "./InspectionWorkspace.jsx";
@@ -3329,7 +3330,7 @@ export default function App() {
           />
         )}
         {inCabinet && currentView === "vsayte" && (
-          <Suspense fallback={<p className="muted">Загрузка Всайте…</p>}>
+          <Suspense fallback={<BrandLoader compact label="Открываем Всайте…" />}>
             <VsayteApp
               me={me}
               authFetch={authFetch}

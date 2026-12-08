@@ -24,6 +24,7 @@ import BlurText from "./motion/BlurText.jsx";
 import CountUp from "./motion/CountUp.jsx";
 import StaggerIn from "./motion/StaggerIn.jsx";
 import ShinyText from "./motion/ShinyText.jsx";
+import LandingOrbField from "./motion/LandingOrbField.jsx";
 
 function formatPlanPrice(plan) {
   if (plan?.plan_type === "free" || plan?.slug === "starter") return "Бесплатно";
@@ -201,6 +202,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
         <section className="landing-hero" aria-labelledby="landing-brand" ref={heroRef}>
           <div className="landing-hero-glow" aria-hidden="true" />
           <div className="landing-hero-grain" aria-hidden="true" />
+          <LandingOrbField />
           <LandingHeroMotion rootRef={heroRef} />
           <div className="landing-hero-stage">
             <p id="landing-brand" className="landing-brand-mark">
@@ -258,7 +260,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
                 </strong>
               </div>
               <ul className="landing-hero-pad-list">
-                <li style={{ "--pad-i": 0 }}>
+                <li className="is-active" style={{ "--pad-i": 0 }}>
                   <time>10:00</time>
                   <span>Стрижка · Анна</span>
                 </li>
