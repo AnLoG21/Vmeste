@@ -27,6 +27,8 @@ import ShinyText from "./motion/ShinyText.jsx";
 import LandingOrbField from "./motion/LandingOrbField.jsx";
 import Magnet from "./motion/Magnet.jsx";
 import LandingScrollProgress from "./motion/LandingScrollProgress.jsx";
+import LandingScrollBlocks from "./motion/LandingScrollBlocks.jsx";
+import LandingFloatBand from "./motion/LandingFloatBand.jsx";
 
 function formatPlanPrice(plan) {
   if (plan?.plan_type === "free" || plan?.slug === "starter") return "Бесплатно";
@@ -194,6 +196,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
       <JsonLd id="vmeste-home-jsonld" data={homeJsonLd} />
       <LandingScrollProgress />
       <LandingReveal />
+      <LandingScrollBlocks />
       <LandingDemo
         open={demoOpen}
         onClose={() => setDemoOpen(false)}
@@ -292,13 +295,21 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           </div>
         </section>
 
+        <LandingFloatBand />
+
         <section className="landing-section landing-reveal" id="demo">
           <h2>Живое демо кабинета</h2>
           <p className="landing-section-lead">
             Настоящий кабинет со сферой, услугами и записями. Можно менять данные — при выходе из
             демо ваши правки очистятся.
           </p>
-          <StaggerIn className="landing-demo-spheres landing-demo-spheres--page" itemSelector=":scope > .magnet-demo">
+          <StaggerIn
+            className="landing-demo-spheres landing-demo-spheres--page"
+            itemSelector=":scope > .magnet-demo"
+            scrub
+            y={36}
+            stagger={0.1}
+          >
             <Magnet as="div" className="magnet-demo" strength={0.22}>
               <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("hair_salon")}>
                 <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="scissors" /></span>
@@ -348,7 +359,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           title="Что такое Вместе?"
           lead="Онлайн-запись, каталог, чаты и кабинет — для салонов, автосервисов, кафе, магазинов и селлеров."
         >
-          <StaggerIn className="landing-features" itemSelector=":scope > .landing-feature">
+          <StaggerIn className="landing-features" itemSelector=":scope > .landing-feature" scrub y={32}>
             <article className="landing-feature">
               <h3>Для клиентов</h3>
               <ul>
@@ -385,7 +396,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           title="Как бизнес использует Вместе"
           lead="Типовые сценарии запуска — чтобы было понятно, какую задачу закрывает платформа на практике."
         >
-          <StaggerIn className="landing-cases" itemSelector=":scope > .landing-case" y={18} stagger={0.08}>
+          <StaggerIn className="landing-cases" itemSelector=":scope > .landing-case" scrub y={28} stagger={0.1}>
             {CASES.map((c) => (
               <article key={c.name + c.role} className="landing-case">
                 <div className="landing-case-avatar" aria-hidden="true">
@@ -412,7 +423,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           title="Сервисы платформы"
           lead="Отдельные приложения внутри Вместе — один аккаунт, разные задачи. Подробнее о каждом сервисе на отдельной странице."
         >
-          <div className="landing-businesses-grid">
+          <StaggerIn className="landing-businesses-grid" itemSelector=":scope > a" scrub y={30} stagger={0.07}>
             <a className="landing-biz-card landing-biz-card--app" href="/apps#vmenu">
               <span className="landing-biz-emoji" aria-hidden="true">
                 <LandingIcon name="cook" />
@@ -461,7 +472,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
               <span>Описания и возможности</span>
               <span className="landing-biz-link">Все сервисы</span>
             </a>
-          </div>
+          </StaggerIn>
         </LandingSectionFold>
 
         <section className="landing-section landing-businesses landing-reveal" id="businesses">
@@ -469,7 +480,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           <p className="landing-section-lead">
             Подключайте готовую сферу с каталогом услуг — или закажите индивидуальную настройку.
           </p>
-          <div className="landing-businesses-grid">
+          <StaggerIn className="landing-businesses-grid" itemSelector=":scope > a" scrub y={30} stagger={0.07}>
             <a className="landing-biz-card" href="/salon">
               <span className="landing-biz-emoji" aria-hidden="true">
                 <LandingIcon name="scissors" />
@@ -525,7 +536,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
               <span>Индивидуальная автоматизация</span>
               <span className="landing-biz-link">Оставить заявку</span>
             </a>
-          </div>
+          </StaggerIn>
         </section>
 
         <LandingSectionFold
@@ -631,7 +642,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
             <strong>Бесплатный</strong> — онлайн-запись без срока. <strong>Бизнес</strong> — 990 ₽/мес:
             сотрудники и приоритетная поддержка. Перед оплатой можно ввести промокод.
           </p>
-          <StaggerIn className="subscriptions-plans landing-pricing-grid" itemSelector=":scope > .subscriptions-plan-card">
+          <StaggerIn className="subscriptions-plans landing-pricing-grid" itemSelector=":scope > .subscriptions-plan-card" scrub y={34} stagger={0.12}>
             {plans.filter((plan) => plan.product_kind !== "voice").map((plan) => (
               <article key={plan.id} className="subscriptions-plan-card landing-glare-card">
                 <h3>
@@ -745,7 +756,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           </ol>
         </LandingSectionFold>
 
-        <section className="landing-section landing-section--automation">
+        <section className="landing-section landing-section--automation landing-scroll-panel">
           <div className="landing-automation-text">
             <h2>Индивидуальная автоматизация</h2>
             <p>

@@ -12,9 +12,10 @@ export default function StaggerIn({
   children,
   className = "",
   itemSelector = ":scope > *",
-  y = 22,
-  stagger = 0.07,
+  y = 28,
+  stagger = 0.09,
   start = "top 88%",
+  scrub = false,
 }) {
   const ref = useRef(null);
 
@@ -30,13 +31,33 @@ export default function StaggerIn({
         return;
       }
 
-      gsap.set(items, { autoAlpha: 0, y });
+      // Prefer opacity over autoAlpha for scrubbed motion — avoids stuck visibility:hidden
+      gsap.set(items, { opacity: 0, visibility: "visible", y, filter: "blur(6px)" });
+
+      if (scrub) {
+        gsap.to(items, {
+          opacity: 1,
+          y: 0,
+          filter: "blur(0px)",
+          stagger,
+          ease: "none",
+          scrollTrigger: {
+            trigger: root,
+            start,
+            end: "top 48%",
+            scrub: 1.2,
+          },
+        });
+        return;
+      }
+
       gsap.to(items, {
-        autoAlpha: 1,
+        opacity: 1,
         y: 0,
-        duration: 0.65,
+        filter: "blur(0px)",
+        duration: 0.95,
         stagger,
-        ease: "power3.out",
+        ease: "expo.out",
         scrollTrigger: {
           trigger: root,
           start,
@@ -44,7 +65,7 @@ export default function StaggerIn({
         },
       });
     },
-    { scope: ref, dependencies: [itemSelector, y, stagger, start] }
+    { scope: ref, dependencies: [itemSelector, y, stagger, start, scrub] }
   );
 
   return (
