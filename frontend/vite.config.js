@@ -5,7 +5,19 @@ import react from "@vitejs/plugin-react-swc";
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   base: mode === "mobile" ? "./" : "/",
-  server: { port: 5173, host: true },
+  server: {
+    port: 5173,
+    host: true,
+    // Dev convenience: when local Django is down, point VITE_API_URL=/api
+    // and this proxy forwards to production (avoids browser CORS).
+    proxy: {
+      "/api": {
+        target: process.env.VITE_API_PROXY_TARGET || "https://vsevmeste.space",
+        changeOrigin: true,
+        secure: true,
+      },
+    },
+  },
   esbuild: { legalComments: "none" },
   build: {
     sourcemap: false,

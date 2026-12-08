@@ -358,9 +358,21 @@ html.native-app .landing {
 
 html.native-app .landing-hero,
 html.native-app .landing-section,
-html.native-app .landing-app-download,
 html.native-app .landing-cta,
 html.native-app .landing > footer {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+html.native-app .landing-app-download {
+  margin-inline: max(12px, env(safe-area-inset-left, 0px));
+  max-width: calc(100% - (max(12px, env(safe-area-inset-left, 0px)) * 2));
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+html.native-app .landing-live-pin,
+html.native-app .landing-notify-pin {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }

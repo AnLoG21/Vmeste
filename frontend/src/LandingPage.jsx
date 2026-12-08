@@ -29,42 +29,120 @@ import Magnet from "./motion/Magnet.jsx";
 import LandingScrollProgress from "./motion/LandingScrollProgress.jsx";
 import LandingScrollBlocks from "./motion/LandingScrollBlocks.jsx";
 import LandingFloatBand from "./motion/LandingFloatBand.jsx";
+import LandingLiveScene from "./motion/LandingLiveScene.jsx";
+import LandingNotifyScene from "./motion/LandingNotifyScene.jsx";
+import LandingHeroPadLive from "./motion/LandingHeroPadLive.jsx";
 
 function formatPlanPrice(plan) {
   if (plan?.plan_type === "free" || plan?.slug === "starter") return "Бесплатно";
   if (plan?.plan_type === "trial") return "Бесплатно";
+  if (plan?.plan_type === "custom") return "По заявке";
   const value = Number(plan?.price_monthly ?? plan);
   if (!value) return "По заявке";
   return `${value.toLocaleString("ru-RU")} ₽ / месяц`;
 }
 
+/** Shown when API is unreachable (local backend down, offline). */
+const LANDING_PLANS_FALLBACK = [
+  {
+    id: "fallback-free",
+    slug: "starter",
+    name: "Бесплатный",
+    description: "Записи, каталог и чаты — без срока и без карты. Сотрудники и приоритетная поддержка — в тарифе Бизнес.",
+    price_monthly: "0.00",
+    features: [
+      "Онлайн-запись клиентов без ограничения по сроку",
+      "Каталог услуг и категорий",
+      "Чаты, карта, календарь интервалов",
+      "Отзывы и карточка организации",
+    ],
+    plan_type: "free",
+    product_kind: "platform",
+  },
+  {
+    id: "fallback-business",
+    slug: "business",
+    name: "Бизнес",
+    description: "Сотрудники, приоритетная поддержка и расширенные инструменты для команды.",
+    price_monthly: "990.00",
+    features: [
+      "Всё из бесплатного тарифа",
+      "Сотрудники: приглашения, роли и права",
+      "Приоритетная поддержка",
+      "Аналитика организации",
+    ],
+    plan_type: "paid",
+    product_kind: "platform",
+  },
+  {
+    id: "fallback-custom",
+    slug: "enterprise",
+    name: "Индивидуальная автоматизация",
+    description: "Персональная настройка платформы под процессы вашего бизнеса.",
+    price_monthly: "0.00",
+    features: [
+      "Индивидуальная разработка под ваш бизнес",
+      "Интеграции с вашими системами",
+      "Обучение команды",
+      "Персональный менеджер",
+    ],
+    plan_type: "custom",
+    product_kind: "platform",
+  },
+  {
+    id: "fallback-voice-30",
+    slug: "voice-30",
+    name: "Голос · 30 мин",
+    description: "Минуты SpeechKit для голосового администратора.",
+    price_monthly: "390.00",
+    features: ["30 минут SpeechKit в месяц", "Входящие и исходящие сценарии ассистента"],
+    plan_type: "paid",
+    product_kind: "voice",
+  },
+  {
+    id: "fallback-voice-100",
+    slug: "voice-100",
+    name: "Голос · 100 мин",
+    description: "Оптимально для салона с регулярными звонками клиентов.",
+    price_monthly: "990.00",
+    features: ["100 минут SpeechKit в месяц", "Сброс лимита при продлении"],
+    plan_type: "paid",
+    product_kind: "voice",
+  },
+  {
+    id: "fallback-voice-300",
+    slug: "voice-300",
+    name: "Голос · 300 мин",
+    description: "Для активных точек с большим потоком звонков.",
+    price_monthly: "2490.00",
+    features: ["300 минут SpeechKit в месяц", "Приоритет при нагрузке на голос"],
+    plan_type: "paid",
+    product_kind: "voice",
+  },
+];
+
 const CASES = [
   {
-    initials: "АН",
     name: "Анна",
     role: "студия ламимейкинга",
     text: "Разгрузила вечер от звонков: клиенты записываются сами по ссылке и с карты. За первый месяц — десятки новых обращений без рекламы в соцсетях.",
   },
   {
-    initials: "ДК",
     name: "Дмитрий",
     role: "автосервис",
     text: "Вынес прайс и слоты в онлайн: меньше «пересечений» в гараже, понятный календарь по мастерам и история обращений в одном месте.",
   },
   {
-    initials: "МЛ",
     name: "Марина",
     role: "салон красоты",
     text: "Добавила мастеров с отдельными графиками. Владелец видит записи и аналитику, сотрудники — только своё расписание и чаты с клиентами.",
   },
   {
-    initials: "ИС",
     name: "Игорь",
     role: "кафе",
     text: "Гости заказывают с телефона по QR: меню с фото, статусы столов и оплата без очереди к официанту на кассе.",
   },
   {
-    initials: "АП",
     name: "Алексей",
     role: "селлер",
     text: "Веду Ozon и Wildberries в одном кабинете: карточки, остатки и заказы без прыжков между площадками.",
@@ -117,7 +195,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
   const requestRef = useRef(null);
   const pricingRef = useRef(null);
   const heroRef = useRef(null);
-  const [plans, setPlans] = useState([]);
+  const [plans, setPlans] = useState(LANDING_PLANS_FALLBACK);
   const [demoOpen, setDemoOpen] = useState(false);
 
   async function startFromPage(sphere) {
@@ -147,11 +225,18 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
   }, []);
 
   useEffect(() => {
+    const applyPlans = (data) => {
+      const list = Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
+      const usable = list.filter(
+        (p) => p?.product_kind === "platform" || p?.product_kind === "voice" || !p?.product_kind
+      );
+      setPlans(usable.length ? usable : LANDING_PLANS_FALLBACK);
+    };
     const run = () => {
       fetch(`${API_URL}/subscriptions/plans/`)
-        .then((res) => (res.ok ? res.json() : []))
-        .then((data) => setPlans(Array.isArray(data) ? data : []))
-        .catch(() => setPlans([]));
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+        .then(applyPlans)
+        .catch(() => setPlans(LANDING_PLANS_FALLBACK));
     };
     if (typeof requestIdleCallback === "function") {
       const id = requestIdleCallback(run, { timeout: 2500 });
@@ -210,6 +295,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           <div className="landing-hero-grain" aria-hidden="true" />
           <LandingOrbField />
           <LandingHeroMotion rootRef={heroRef} />
+          <LandingHeroPadLive rootRef={heroRef} />
           <div className="landing-hero-stage">
             <p id="landing-brand" className="landing-brand-mark">
               Вместе
@@ -353,6 +439,8 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           </StaggerIn>
         </section>
 
+        <LandingLiveScene />
+
         <LandingSectionFold
           alwaysFold
           id="about"
@@ -399,15 +487,11 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           <StaggerIn className="landing-cases" itemSelector=":scope > .landing-case" scrub y={28} stagger={0.1}>
             {CASES.map((c) => (
               <article key={c.name + c.role} className="landing-case">
-                <div className="landing-case-avatar" aria-hidden="true">
-                  {c.initials}
-                </div>
-                <div>
-                  <h3>
-                    {c.name}, {c.role}
-                  </h3>
-                  <p>{c.text}</p>
-                </div>
+                <p className="landing-case-quote">{c.text}</p>
+                <p className="landing-case-meta">
+                  <span className="landing-case-name">{c.name}</span>
+                  <span className="landing-case-role">{c.role}</span>
+                </p>
               </article>
             ))}
           </StaggerIn>
@@ -636,6 +720,8 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           </div>
         </LandingSectionFold>
 
+        <LandingNotifyScene />
+
         <section className="landing-section landing-pricing landing-reveal" ref={pricingRef} id="pricing">
           <h2>Тарифы и цены</h2>
           <p className="landing-section-lead">
@@ -692,11 +778,29 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
               <p className="landing-section-lead">
                 Отдельные тарифы SpeechKit: купить, продлить или сменить пакет минут в разделе «Подписки».
               </p>
-              <div className="subscriptions-plans landing-pricing-grid">
+              <StaggerIn
+                className="subscriptions-plans landing-pricing-grid landing-pricing-grid--voice"
+                itemSelector=":scope > .subscriptions-plan-card"
+                scrub
+                y={28}
+                stagger={0.08}
+              >
                 {plans
                   .filter((plan) => plan.product_kind === "voice")
-                  .map((plan) => (
-                    <article key={plan.id} className="subscriptions-plan-card">
+                  .map((plan, index) => (
+                    <article
+                      key={plan.id}
+                      className={[
+                        "subscriptions-plan-card",
+                        "landing-glare-card",
+                        "landing-plan-card",
+                        "landing-plan-card--voice",
+                        index === 1 ? "landing-plan-card--featured" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    >
+                      {index === 1 ? <span className="landing-plan-ribbon">Оптимально</span> : null}
                       <h3>{plan.name}</h3>
                       <p className="subscriptions-plan-desc">{plan.description}</p>
                       <p className="subscriptions-plan-price">{formatPlanPrice(plan)}</p>
@@ -712,7 +816,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
                       </button>
                     </article>
                   ))}
-              </div>
+              </StaggerIn>
             </>
           ) : null}
           <p className="landing-note">
@@ -777,11 +881,31 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
               бизнес: интеграции, нестандартные сценарии записи, отчёты, брендирование и обучение
               команды.
             </p>
-            <ol className="landing-steps">
-              <li>Оставьте заявку с контактами (email обязателен)</li>
-              <li>Мы свяжемся с вами и обсудим задачи</li>
-              <li>Реализуем автоматизацию и подключим к платформе</li>
-              <li>Вы пользуетесь сервисом и оплачиваете подписку</li>
+            <ol className="landing-steps landing-steps--stamp">
+              <li>
+                <span className="landing-steps-num" aria-hidden="true">
+                  1
+                </span>
+                <span>Оставьте заявку с контактами (email обязателен)</span>
+              </li>
+              <li>
+                <span className="landing-steps-num" aria-hidden="true">
+                  2
+                </span>
+                <span>Мы свяжемся с вами и обсудим задачи</span>
+              </li>
+              <li>
+                <span className="landing-steps-num" aria-hidden="true">
+                  3
+                </span>
+                <span>Реализуем автоматизацию и подключим к платформе</span>
+              </li>
+              <li>
+                <span className="landing-steps-num" aria-hidden="true">
+                  4
+                </span>
+                <span>Вы пользуетесь сервисом и оплачиваете подписку</span>
+              </li>
             </ol>
             <p className="landing-note">
               Для работы с подпиской и личным кабинетом{" "}
@@ -945,12 +1069,17 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
                 <button type="button" className="landing-btn landing-btn--outline" onClick={() => setDemoOpen(true)}>
                   Посмотреть демо
                 </button>
-                <button type="button" className="landing-btn landing-btn--ghost" onClick={onLogin}>
-                  Уже есть аккаунт — войти
-                </button>
               </>
             )}
           </div>
+          {sessionActive ? null : (
+            <p className="landing-cta-login">
+              Уже есть аккаунт?{" "}
+              <button type="button" className="landing-link-btn" onClick={onLogin}>
+                Войти
+              </button>
+            </p>
+          )}
         </section>
 
         </main>
@@ -975,90 +1104,99 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           <a href="/offer">Оферта</a>
           <a href="/privacy">Конфиденциальность</a>
         </nav>
-        <p className="landing-footer-badges">
-          <a href="https://saascubes.com" rel="noopener" title="Listed on SaaS Cubes">
-            <img
-              src="https://saascubes.com/images/badges/badge-dark.png"
-              alt="Listed on SaaS Cubes"
-              width="175"
-              height="54"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <a
-            href="https://zapustilis.ru/p/vmeste"
-            className="landing-footer-badge"
-            rel="noopener noreferrer"
-          >
-            <img
-              src="https://zapustilis.ru/badge.svg"
-              alt="Мы в «Запустились»"
-              width="194"
-              height="64"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <a href="https://twelve.tools" rel="noopener noreferrer">
-            Featured on twelve.tools
-          </a>
-          <a href="https://thesaasdir.com/product/vmeste?ref=badge" rel="dofollow">
-            <img
-              src="https://thesaasdir.com/badge/vmeste.svg"
-              alt="Featured on TheSaaSDir"
-              width="160"
-              height="44"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <a href="https://curlship.com/l/11765">
-            <img
-              src="https://curlship.com/badge.svg"
-              alt="Listed on CurlShip"
-              width="120"
-              height="20"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <a
-            href="https://publishyoursaas.com"
-            target="_blank"
-            rel="noopener"
-            data-publishyoursaas-badge="manual-submission"
-          >
-            <img
-              src="https://publishyoursaas.com/publishyoursaas-badge.svg"
-              alt="Listed on PublishYourSaaS"
-              width="240"
-              height="60"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <a href="https://marketingdb.live" target="_blank" rel="noopener">
-            <img
-              src="https://marketingdb.live/badge.svg"
-              alt="Launched on MarketingDB"
-              width="190"
-              height="44"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <a href="https://www.verifiedtools.info/tools/vmeste" target="_blank" rel="noopener noreferrer">
-            <img
-              src="https://www.verifiedtools.info/badge.svg"
-              alt="Vmeste on Verified Tools — AI & SaaS tools directory"
-              width="200"
-              height="54"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-        </p>
+        <details className="landing-footer-catalogs">
+          <summary>Мы в каталогах</summary>
+          <p className="landing-footer-badges">
+            <a href="https://saascubes.com" rel="noopener" title="Listed on SaaS Cubes" className="landing-footer-badge">
+              <img
+                src="https://saascubes.com/images/badges/badge-dark.png"
+                alt="Listed on SaaS Cubes"
+                width="175"
+                height="54"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <a
+              href="https://zapustilis.ru/p/vmeste"
+              className="landing-footer-badge"
+              rel="noopener noreferrer"
+            >
+              <img
+                src="https://zapustilis.ru/badge.svg"
+                alt="Мы в «Запустились»"
+                width="194"
+                height="64"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <a href="https://twelve.tools" className="landing-footer-badge landing-footer-badge--text" rel="noopener noreferrer">
+              Featured on twelve.tools
+            </a>
+            <a href="https://thesaasdir.com/product/vmeste?ref=badge" className="landing-footer-badge" rel="dofollow">
+              <img
+                src="https://thesaasdir.com/badge/vmeste.svg"
+                alt="Featured on TheSaaSDir"
+                width="160"
+                height="44"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <a href="https://curlship.com/l/11765" className="landing-footer-badge">
+              <img
+                src="https://curlship.com/badge.svg"
+                alt="Listed on CurlShip"
+                width="120"
+                height="20"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <a
+              href="https://publishyoursaas.com"
+              className="landing-footer-badge"
+              target="_blank"
+              rel="noopener"
+              data-publishyoursaas-badge="manual-submission"
+            >
+              <img
+                src="https://publishyoursaas.com/publishyoursaas-badge.svg"
+                alt="Listed on PublishYourSaaS"
+                width="240"
+                height="60"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <a href="https://marketingdb.live" className="landing-footer-badge" target="_blank" rel="noopener">
+              <img
+                src="https://marketingdb.live/badge.svg"
+                alt="Launched on MarketingDB"
+                width="190"
+                height="44"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <a
+              href="https://www.verifiedtools.info/tools/vmeste"
+              className="landing-footer-badge"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                src="https://www.verifiedtools.info/badge.svg"
+                alt="Vmeste on Verified Tools — AI & SaaS tools directory"
+                width="200"
+                height="54"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          </p>
+        </details>
       </footer>
     </div>
     </LandingSmoothScroll>

@@ -22,10 +22,42 @@ export default function LandingScrollBlocks({ rootSelector = ".landing" } = {}) 
       document.documentElement.classList.contains("native-app") ||
       window.matchMedia("(max-width: 900px), (hover: none), (pointer: coarse)").matches;
 
-    // Android WebView / phones: scrub + blur fights native scroll. Keep simple once-reveals only.
+    const wireAppMeet = () => {
+      const appBlock = root.querySelector(".landing-app-download");
+      if (!appBlock) return;
+      const copy = appBlock.querySelector(".landing-app-download-copy");
+      const qr = appBlock.querySelector(".landing-app-download-qr");
+      if (!copy || !qr) return;
+
+      const fromX = touchy ? 56 : 96;
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: appBlock,
+          start: "top bottom",
+          end: touchy ? "top 45%" : "center 55%",
+          scrub: touchy ? 0.55 : 0.9,
+          invalidateOnRefresh: true,
+        },
+      });
+      tl.fromTo(
+        copy,
+        { x: -fromX, opacity: 0.05, visibility: "visible" },
+        { x: 0, opacity: 1 },
+        0
+      ).fromTo(
+        qr,
+        { x: fromX, opacity: 0.05, rotate: touchy ? 5 : 9, visibility: "visible" },
+        { x: 0, opacity: 1, rotate: 0 },
+        0
+      );
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+    };
+
+    // Android WebView / phones: avoid blur scrub; keep side-meet for app block.
     if (touchy) {
       const soft = root.querySelectorAll(
-        ".landing-scroll-panel, .landing-delivery-card, .landing-cta, .landing-app-download-copy, .landing-app-download-qr"
+        ".landing-scroll-panel, .landing-delivery-card, .landing-cta"
       );
       soft.forEach((el) => {
         gsap.fromTo(
@@ -40,6 +72,7 @@ export default function LandingScrollBlocks({ rootSelector = ".landing" } = {}) 
           }
         );
       });
+      wireAppMeet();
       return;
     }
 
@@ -168,29 +201,7 @@ export default function LandingScrollBlocks({ rootSelector = ".landing" } = {}) 
       );
     }
 
-    const appBlock = root.querySelector(".landing-app-download");
-    if (appBlock && desktop) {
-      const copy = appBlock.querySelector(".landing-app-download-copy");
-      const qr = appBlock.querySelector(".landing-app-download-qr");
-      if (copy && qr) {
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: appBlock,
-              start: "top 85%",
-              end: "top 40%",
-              scrub: 1.2,
-            },
-          })
-          .fromTo(copy, { x: -28, opacity: 0.4, visibility: "visible" }, { x: 0, opacity: 1, ease: "none" }, 0)
-          .fromTo(
-            qr,
-            { x: 28, opacity: 0.4, rotate: 4, visibility: "visible" },
-            { x: 0, opacity: 1, rotate: 0, ease: "none" },
-            0
-          );
-      }
-    }
+    wireAppMeet();
 
     if (fine) {
       const glareCards = root.querySelectorAll(".landing-glare-card, .landing-biz-card, .landing-demo-sphere");

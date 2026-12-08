@@ -38,7 +38,7 @@
   --vm-space-5: 24px;
   --vm-space-6: 32px;
   --vm-font: Manrope, Segoe UI, system-ui, sans-serif;
-  --vm-font-display: Manrope, Segoe UI, system-ui, sans-serif;
+  --vm-font-display: "Unbounded", Manrope, Segoe UI, system-ui, sans-serif;
   --vm-focus-ring: 0 0 0 3px rgba(255, 122, 0, 0.35);
 }
 
