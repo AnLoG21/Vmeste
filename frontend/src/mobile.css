@@ -5,6 +5,13 @@
     padding: 12px 12px 24px;
   }
 
+  .page--guest {
+    max-width: none;
+    width: 100%;
+    padding: 0 0 24px;
+    background: transparent;
+  }
+
   .hero.top-row {
     gap: 8px;
   }
@@ -304,6 +311,10 @@
 @media (max-width: 400px) {
   .page {
     padding: 10px 10px 20px;
+  }
+
+  .page--guest {
+    padding: 0 0 20px;
   }
 
   .page-logged .hero.top-row > .brand-btn {

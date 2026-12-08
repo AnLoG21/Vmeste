@@ -25,6 +25,8 @@ import CountUp from "./motion/CountUp.jsx";
 import StaggerIn from "./motion/StaggerIn.jsx";
 import ShinyText from "./motion/ShinyText.jsx";
 import LandingOrbField from "./motion/LandingOrbField.jsx";
+import Magnet from "./motion/Magnet.jsx";
+import LandingScrollProgress from "./motion/LandingScrollProgress.jsx";
 
 function formatPlanPrice(plan) {
   if (plan?.plan_type === "free" || plan?.slug === "starter") return "Бесплатно";
@@ -190,6 +192,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
     <LandingSmoothScroll>
     <div className="landing">
       <JsonLd id="vmeste-home-jsonld" data={homeJsonLd} />
+      <LandingScrollProgress />
       <LandingReveal />
       <LandingDemo
         open={demoOpen}
@@ -223,29 +226,37 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
             <div className="landing-hero-actions">
               {sessionActive ? (
                 <>
-                  <button type="button" className="landing-btn landing-btn--primary" onClick={() => onOpenCabinet?.()}>
-                    В кабинет
-                  </button>
-                  <button
-                    type="button"
-                    className="landing-btn landing-btn--outline"
-                    onClick={() => setDemoOpen(true)}
-                  >
-                    Открыть демо
-                  </button>
+                  <Magnet as="div" className="landing-hero-magnet" strength={0.18}>
+                    <button type="button" className="landing-btn landing-btn--primary" onClick={() => onOpenCabinet?.()}>
+                      В кабинет
+                    </button>
+                  </Magnet>
+                  <Magnet as="div" className="landing-hero-magnet" strength={0.14}>
+                    <button
+                      type="button"
+                      className="landing-btn landing-btn--outline"
+                      onClick={() => setDemoOpen(true)}
+                    >
+                      Открыть демо
+                    </button>
+                  </Magnet>
                 </>
               ) : (
                 <>
-                  <button type="button" className="landing-btn landing-btn--primary" onClick={onRegister}>
-                    Попробовать бесплатно
-                  </button>
-                  <button
-                    type="button"
-                    className="landing-btn landing-btn--outline"
-                    onClick={() => setDemoOpen(true)}
-                  >
-                    Открыть демо
-                  </button>
+                  <Magnet as="div" className="landing-hero-magnet" strength={0.18}>
+                    <button type="button" className="landing-btn landing-btn--primary" onClick={onRegister}>
+                      Попробовать бесплатно
+                    </button>
+                  </Magnet>
+                  <Magnet as="div" className="landing-hero-magnet" strength={0.14}>
+                    <button
+                      type="button"
+                      className="landing-btn landing-btn--outline"
+                      onClick={() => setDemoOpen(true)}
+                    >
+                      Открыть демо
+                    </button>
+                  </Magnet>
                 </>
               )}
             </div>
@@ -287,37 +298,47 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
             Настоящий кабинет со сферой, услугами и записями. Можно менять данные — при выходе из
             демо ваши правки очистятся.
           </p>
-          <StaggerIn className="landing-demo-spheres landing-demo-spheres--page" itemSelector=":scope > .landing-demo-sphere">
-            <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("hair_salon")}>
-              <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="scissors" /></span>
-              <strong>Салон красоты</strong>
-              <span>Мастера, прайс, календарь записей</span>
-              <em>Открыть кабинет</em>
-            </button>
-            <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("service_center")}>
-              <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="wrench" /></span>
-              <strong>Автосервис</strong>
-              <span>Приёмка, механики, слоты диагностики</span>
-              <em>Открыть кабинет</em>
-            </button>
-            <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("cafe_restaurant")}>
-              <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="utensils" /></span>
-              <strong>Кафе</strong>
-              <span>Зал, PIN столов, меню и заказы</span>
-              <em>Открыть кабинет</em>
-            </button>
-            <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("shops")}>
-              <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="cart" /></span>
-              <strong>Магазин</strong>
-              <span>Каталог, склад, самовывоз и доставка</span>
-              <em>Открыть кабинет</em>
-            </button>
-            <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("marketplaces")}>
-              <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="package" /></span>
-              <strong>Маркетплейсы</strong>
-              <span>Ozon и Wildberries: товары, заказы, аналитика</span>
-              <em>Открыть кабинет</em>
-            </button>
+          <StaggerIn className="landing-demo-spheres landing-demo-spheres--page" itemSelector=":scope > .magnet-demo">
+            <Magnet as="div" className="magnet-demo" strength={0.22}>
+              <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("hair_salon")}>
+                <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="scissors" /></span>
+                <strong>Салон красоты</strong>
+                <span>Мастера, прайс, календарь записей</span>
+                <em>Открыть кабинет</em>
+              </button>
+            </Magnet>
+            <Magnet as="div" className="magnet-demo" strength={0.22}>
+              <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("service_center")}>
+                <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="wrench" /></span>
+                <strong>Автосервис</strong>
+                <span>Приёмка, механики, слоты диагностики</span>
+                <em>Открыть кабинет</em>
+              </button>
+            </Magnet>
+            <Magnet as="div" className="magnet-demo" strength={0.22}>
+              <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("cafe_restaurant")}>
+                <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="utensils" /></span>
+                <strong>Кафе</strong>
+                <span>Зал, PIN столов, меню и заказы</span>
+                <em>Открыть кабинет</em>
+              </button>
+            </Magnet>
+            <Magnet as="div" className="magnet-demo" strength={0.22}>
+              <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("shops")}>
+                <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="cart" /></span>
+                <strong>Магазин</strong>
+                <span>Каталог, склад, самовывоз и доставка</span>
+                <em>Открыть кабинет</em>
+              </button>
+            </Magnet>
+            <Magnet as="div" className="magnet-demo" strength={0.22}>
+              <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("marketplaces")}>
+                <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="package" /></span>
+                <strong>Маркетплейсы</strong>
+                <span>Ozon и Wildberries: товары, заказы, аналитика</span>
+                <em>Открыть кабинет</em>
+              </button>
+            </Magnet>
           </StaggerIn>
         </section>
 
