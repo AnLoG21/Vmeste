@@ -1587,55 +1587,111 @@ body.theme-dark .calendar-day-sheet--tearoff .calendar-day-sheet-item {
 
 /* ========== Pad rollout: clients base ========== */
 .page-logged .clients-base-panel {
-  background: var(--vm-surface);
-  border: 1px solid var(--vm-hairline);
-  border-radius: var(--vm-radius);
-  box-shadow: none;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: var(--vm-radius-lg);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.04);
   color: var(--vm-ink);
 }
 
 .page-logged .clients-base-panel h2 {
   font-family: var(--vm-font-display);
-  letter-spacing: -0.02em;
-  border-bottom: 1px solid var(--vm-gold);
-  padding-bottom: 10px;
+  letter-spacing: -0.03em;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .page-logged .clients-base-card {
   background: #fff;
-  border: 1px solid var(--vm-hairline);
-  border-radius: var(--vm-radius-sm);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
   box-shadow: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.page-logged .clients-base-card:hover {
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+  transform: translateY(-1px);
 }
 
 .page-logged .clients-base-modal {
-  border-radius: var(--vm-radius);
-  border: 1px solid var(--vm-hairline);
+  border-radius: var(--vm-radius-lg);
+  border: 1px solid rgba(15, 23, 42, 0.1);
   font-family: var(--vm-font);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+}
+
+.page-logged .clients-base-panel input,
+.page-logged .clients-base-panel select,
+.page-logged .clients-base-panel textarea {
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 12px;
+  background: #f7f8fa;
+}
+
+.page-logged .clients-base-panel input:focus,
+.page-logged .clients-base-panel select:focus,
+.page-logged .clients-base-panel textarea:focus {
+  outline: none;
+  background: #fff;
+  border-color: rgba(15, 23, 42, 0.2);
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
 }
 
 /* ========== Pad rollout: services catalog ========== */
 .page-logged .service-catalog-workspace > .card {
-  background: var(--vm-surface);
-  border: 1px solid var(--vm-hairline);
-  border-radius: var(--vm-radius);
-  box-shadow: none;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: var(--vm-radius-lg);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.04);
   color: var(--vm-ink);
 }
 
 .page-logged .service-catalog-workspace .catalog-help-panel h2 {
   font-family: var(--vm-font-display);
-  letter-spacing: -0.02em;
-  border-bottom: 1px solid var(--vm-gold);
-  padding-bottom: 10px;
+  letter-spacing: -0.03em;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  padding-bottom: 12px;
 }
 
 .page-logged .service-catalog-workspace .catalog-save-all-btn {
-  background: var(--vm-accent);
+  background: #111827;
   color: #fff;
   border: 0;
-  border-radius: var(--vm-radius-sm);
+  border-radius: 999px;
   font-weight: 700;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+}
+
+.page-logged .service-catalog-workspace .catalog-save-all-btn:hover {
+  filter: brightness(1.08);
+}
+
+.page-logged .service-catalog-workspace .service-editor-card,
+.page-logged .service-catalog-workspace .catalog-category-card,
+.page-logged .service-catalog-workspace .service-row {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  background: #fff;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.page-logged .service-catalog-workspace .service-editor-card:hover,
+.page-logged .service-catalog-workspace .catalog-category-card:hover,
+.page-logged .service-catalog-workspace .service-row:hover {
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.05);
+  transform: translateY(-1px);
+}
+
+.page-logged .service-catalog-workspace input,
+.page-logged .service-catalog-workspace select,
+.page-logged .service-catalog-workspace textarea {
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 12px;
+  background: #f7f8fa;
 }
 
 /* ========== Pad rollout: reviews ========== */
