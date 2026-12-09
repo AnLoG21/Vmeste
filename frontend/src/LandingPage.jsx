@@ -1100,7 +1100,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           <a href="/#pricing">Тарифы</a>
           <a href="/businesses">Для бизнеса</a>
           <a href="/apps">Сервисы</a>
-          <a href="/blog">Блог</a>
+          <a href="/blog">Статьи</a>
           <a href="/#app">Приложение</a>
           <a href="/contacts">Контакты</a>
           <a href="/offer">Оферта</a>

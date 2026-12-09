@@ -68,7 +68,7 @@ export default function LandingNotifyScene() {
       ScrollTrigger.create({
         trigger: root,
         start: "top top",
-        end: () => `+=${window.innerHeight * (native ? 1.8 : narrow ? 2.1 : 2.4)}`,
+        end: () => `+=${window.innerHeight * (native ? 1.25 : narrow ? 1.4 : 1.55)}`,
         pin: pin || root,
         pinSpacing: true,
         anticipatePin: 1,

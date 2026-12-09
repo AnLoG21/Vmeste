@@ -163,7 +163,7 @@ export default function LandingLiveScene() {
         }
       };
 
-      const travel = () => window.innerHeight * (native ? 2.6 : narrow ? 3.0 : 3.4);
+      const travel = () => window.innerHeight * (native ? 1.7 : narrow ? 1.9 : 2.15);
 
       ScrollTrigger.create({
         trigger: root,

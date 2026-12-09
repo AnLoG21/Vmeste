@@ -505,6 +505,9 @@ export default function CabinetChrome({
               <a href="#faq" data-nav="faq">
                 Вопросы
               </a>
+              <a href="/blog" data-nav="articles">
+                Статьи
+              </a>
             </nav>
             {sessionResume ? (
               <button

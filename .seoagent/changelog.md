@@ -61,3 +61,5 @@
 - 2026-11-25: TheSaaSDir dofollow badge in landing/legal/money footers; facts --mark @ 8b97de1.
 
 - 2026-11-25: TheSaaSDir listing LIVE https://thesaasdir.com/product/vmeste/ (badge verified on /salon).
+
+- 2026-03-09: Landing denser spacing + header Статьи tab; blog index magazine layout with filters/featured cards.

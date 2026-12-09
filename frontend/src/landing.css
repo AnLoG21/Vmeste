@@ -160,14 +160,14 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
 .landing-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(28px, 5vw, 56px);
+  gap: clamp(22px, 4vw, 40px);
   align-items: center;
   padding:
-    clamp(36px, 7vw, 88px)
+    clamp(28px, 5vw, 56px)
     var(--landing-gutter)
-    clamp(48px, 8vw, 96px);
+    clamp(28px, 5vw, 48px);
   position: relative;
-  min-height: min(86vh, 820px);
+  min-height: min(72vh, 680px);
   isolation: isolate;
 }
 
@@ -553,8 +553,8 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
 
 .landing-float-band {
   position: relative;
-  margin: clamp(4px, 1.5vw, 12px) 0 clamp(12px, 3vw, 28px);
-  padding: 22px 0;
+  margin: clamp(2px, 1vw, 8px) 0 clamp(6px, 1.5vw, 14px);
+  padding: 14px 0;
   overflow: hidden;
   border-top: 1px solid rgba(255, 191, 138, 0.28);
   border-bottom: 1px solid rgba(255, 191, 138, 0.28);
@@ -646,12 +646,12 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
 }
 
 .landing-live-pin {
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: min(86vh, 720px);
+  min-height: min(86dvh, 720px);
   display: flex;
   align-items: center;
   overflow: hidden;
-  padding: max(72px, env(safe-area-inset-top, 0px)) var(--landing-gutter) 28px;
+  padding: max(56px, env(safe-area-inset-top, 0px)) var(--landing-gutter) 20px;
   box-sizing: border-box;
 }
 
@@ -995,11 +995,11 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
 }
 
 .landing-notify-pin {
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: min(82vh, 680px);
+  min-height: min(82dvh, 680px);
   display: flex;
   align-items: center;
-  padding: max(72px, env(safe-area-inset-top, 0px)) var(--landing-gutter) 28px;
+  padding: max(56px, env(safe-area-inset-top, 0px)) var(--landing-gutter) 20px;
   box-sizing: border-box;
 }
 
@@ -1251,7 +1251,7 @@ html.native-app .landing-live-glow {
 }
 
 .landing-section {
-  padding: clamp(52px, 8vw, 92px) var(--landing-gutter);
+  padding: clamp(28px, 4.2vw, 52px) var(--landing-gutter);
   border-top: 0;
   position: relative;
 }
@@ -1273,12 +1273,12 @@ html.native-app .landing-live-glow {
 
 .landing-section h2 {
   font-family: var(--font-display);
-  font-size: clamp(1.55rem, 3vw, 2.15rem);
-  margin: 0 0 16px;
+  font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+  margin: 0 0 10px;
   color: #1a1208;
   letter-spacing: -0.04em;
   font-weight: 700;
-  max-width: 18ch;
+  max-width: 22ch;
   text-wrap: balance;
 }
 
@@ -1305,16 +1305,16 @@ html.native-app .landing-live-glow {
 
 .landing-section-lead {
   color: #5c3d1e;
-  line-height: 1.58;
-  max-width: 48ch;
-  margin: 0 0 36px;
-  font-size: 1.06rem;
+  line-height: 1.55;
+  max-width: 52ch;
+  margin: 0 0 18px;
+  font-size: 1.02rem;
 }
 
 .landing-features {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 28px 32px;
+  gap: 16px 22px;
 }
 
 .landing-feature {
@@ -1355,7 +1355,7 @@ html.native-app .landing-live-glow {
     radial-gradient(ellipse 50% 60% at 8% 20%, rgba(255, 140, 40, 0.12), transparent 70%),
     transparent;
   border-radius: 0;
-  padding: clamp(36px, 6vw, 64px) var(--landing-gutter);
+  padding: clamp(24px, 4vw, 44px) var(--landing-gutter);
   border: 0;
   border-top: 0;
 }
@@ -1576,7 +1576,7 @@ html.native-app .landing-live-glow {
 
 .landing-cta {
   text-align: center;
-  padding: clamp(64px, 10vw, 120px) var(--landing-gutter);
+  padding: clamp(40px, 6vw, 72px) var(--landing-gutter);
   margin: 0;
   border: 0;
   border-radius: 0;
@@ -2609,11 +2609,11 @@ html.native-app .landing-live-glow {
   }
 
   .landing-section {
-    padding: 40px var(--landing-gutter);
+    padding: 28px var(--landing-gutter);
   }
 
   .landing-cta {
-    padding: 56px var(--landing-gutter) 64px;
+    padding: 40px var(--landing-gutter) 48px;
   }
 
   .landing-float-band {
@@ -4093,8 +4093,8 @@ html.native-app .landing-live-glow {
 
 @media (max-width: 900px) {
   .landing-fold:not(.is-open) {
-    padding-top: 18px;
-    padding-bottom: 18px;
+    padding-top: 12px;
+    padding-bottom: 12px;
   }
 }
 
