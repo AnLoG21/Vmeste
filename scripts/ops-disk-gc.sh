@@ -17,11 +17,12 @@ free_mb() { df -Pm / | awk 'NR==2 {print $4}'; }
 
 report() {
   echo "[disk-gc] $(date -Is) host=$(hostname)"
-  df -h /
+  df -h / || true
   if command -v docker >/dev/null 2>&1; then
     docker system df 2>/dev/null || true
     echo "[disk-gc] top volumes:"
-    du -sh /var/lib/docker/volumes/* 2>/dev/null | sort -hr | head -15 || true
+    # Avoid pipefail SIGPIPE from `head` closing early.
+    du -sh /var/lib/docker/volumes/* 2>/dev/null | sort -hr | head -15 | cat || true
   fi
   echo "[disk-gc] free_mb=$(free_mb)"
 }
@@ -42,11 +43,15 @@ prune() {
     if [[ -d /var/lib/docker/containers ]]; then
       find /var/lib/docker/containers -name '*-json.log' -size +20M -print -exec truncate -s 0 {} \; 2>/dev/null || true
     fi
-    # Asterisk / app logs inside volumes
+    # Asterisk / app logs inside volumes (this volume alone was ~21G of messages)
     if [[ -d /var/lib/docker/volumes ]]; then
       find /var/lib/docker/volumes -type f \( -name 'messages.log' -o -name 'messages' -o -name 'queue_log' -o -name 'full' \) \
-        -size +20M -print -exec truncate -s 0 {} \; 2>/dev/null || true
-      find /var/lib/docker/volumes -type f -name '*.log' -size +50M -print -exec truncate -s 0 {} \; 2>/dev/null || true
+        -size +5M -print -exec truncate -s 0 {} \; 2>/dev/null || true
+      find /var/lib/docker/volumes -type f -name '*.log' -size +20M -print -exec truncate -s 0 {} \; 2>/dev/null || true
+      # Anything still huge under the asterisk_logs volume is log noise, not media.
+      if [[ -d /var/lib/docker/volumes/vmeste_asterisk_logs ]]; then
+        find /var/lib/docker/volumes/vmeste_asterisk_logs -type f -size +10M -print -exec truncate -s 0 {} \; 2>/dev/null || true
+      fi
     fi
   fi
 
@@ -113,12 +118,21 @@ EOF
 
 MODE="${1:-}"
 case "$MODE" in
-  --report) report; maybe_prune; exit 0 ;;
+  --report)
+    report || true
+    maybe_prune || true
+    exit 0
+    ;;
   --install-cron) install_cron; exit 0 ;;
-  --force) report; prune; exit 0 ;;
+  --force)
+    report || true
+    prune || true
+    exit 0
+    ;;
   "")
-    report
-    maybe_prune
+    report || true
+    maybe_prune || true
+    exit 0
     ;;
   *)
     echo "usage: $0 [--report|--force|--install-cron]" >&2
