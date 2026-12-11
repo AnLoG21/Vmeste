@@ -1,0 +1,45 @@
+{% extends "seo/base.html" %}
+{% block content %}
+<header>
+  <nav aria-label="Хлебные крошки">
+    <a href="/">Главная</a>
+    <span class="muted">/</span>
+    <span>Города</span>
+  </nav>
+  <h1>Города Вместе</h1>
+  <p>
+    Локальный бизнес на одной платформе: онлайн-запись, QR-меню кафе и карта организаций.
+    Откройте страницу города — там список точек с адресом и ссылки для клиентов.
+  </p>
+</header>
+<article>
+  <h2>Выберите город</h2>
+  <ul>
+    {% for key, title in cities %}
+    <li><a href="/city/{{ key }}">{{ title }}</a></li>
+    {% endfor %}
+  </ul>
+
+  <h2>Для бизнеса</h2>
+  <p>
+    Создайте организацию с адресом в нужном городе — страница города и карта подтянут точку
+    автоматически. Онлайн-запись бесплатна без срока; тариф «Бизнес» — 990&nbsp;₽/мес.
+  </p>
+  <ul>
+    <li><a href="/salon">Салон красоты</a></li>
+    <li><a href="/avtoservis">Автосервис</a></li>
+    <li><a href="/kafe">Кафе и ресторан</a></li>
+    <li>
+      <a href="/businesses">Все сценарии</a>
+      ·
+      <a href="/?register=1&amp;from=city-index"><strong>Создать организацию</strong></a>
+    </li>
+  </ul>
+
+  <p>
+    <a href="/map">Карта</a> ·
+    <a href="/blog">Блог</a> ·
+    <a href="/businesses">Для бизнеса</a>
+  </p>
+</article>
+{% endblock %}

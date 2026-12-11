@@ -196,6 +196,18 @@ class ProviderAcquiring(models.Model):
         default=50,
         help_text="Процент предоплаты при режиме «частичная» (1–100).",
     )
+    fiscal_receipts_enabled = models.BooleanField(
+        default=False,
+        help_text="Передавать объект receipt в ЮKassa (54‑ФЗ). Несовместимо с «Мой налог».",
+    )
+    fiscal_tax_system_code = models.PositiveSmallIntegerField(
+        default=2,
+        help_text="СНО для чека ЮKassa: 1 ОСН, 2 УСН доход, 3 УСН доход-расход, 4 ЕНВД, 5 ЕСХН, 6 патент.",
+    )
+    fiscal_vat_code = models.PositiveSmallIntegerField(
+        default=6,
+        help_text="Код НДС ЮKassa: 1=20%, 2=10%, 3=20/120, 4=10/110, 5=0%, 6=без НДС.",
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     def has_yookassa(self) -> bool:

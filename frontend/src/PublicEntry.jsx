@@ -6,6 +6,7 @@ import { InspectionPublicPage } from "./InspectionApproveView.jsx";
 import BusinessesPage from "./legal/BusinessesPage.jsx";
 import PlatformAppsPage from "./legal/PlatformAppsPage.jsx";
 import AndroidDownloadPage from "./legal/AndroidDownloadPage.jsx";
+import CityIndexPage from "./legal/CityIndexPage.jsx";
 import CityPage from "./legal/CityPage.jsx";
 import ContactsPage from "./legal/ContactsPage.jsx";
 import NotFoundPage from "./legal/NotFoundPage.jsx";
@@ -83,6 +84,7 @@ const LEGAL_ROUTES = {
   "/contacts": ContactsPage,
   "/privacy": PrivacyPage,
   "/businesses": BusinessesPage,
+  "/city": CityIndexPage,
   "/apps": PlatformAppsPage,
   "/android": AndroidDownloadPage,
   "/lubimaya_arinochka": LubimayaPage,

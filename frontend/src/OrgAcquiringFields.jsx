@@ -66,6 +66,53 @@ export default function OrgAcquiringFields({ form, onChange, saveStatus, provide
             placeholder={form.has_yookassa ? "••••••••" : ""}
           />
           <p className="muted small">HTTP-уведомления payment.succeeded → /api/subscriptions/webhook/yookassa/</p>
+          <label className="field-label" htmlFor="org-fiscal-enabled">
+            <input
+              id="org-fiscal-enabled"
+              type="checkbox"
+              checked={Boolean(form.fiscal_receipts_enabled)}
+              onChange={(e) => setForm({ fiscal_receipts_enabled: e.target.checked })}
+            />{" "}
+            Фискальные чеки ЮKassa (54‑ФЗ)
+          </label>
+          {form.fiscal_receipts_enabled ? (
+            <>
+              <label className="field-label" htmlFor="org-fiscal-sno">
+                Система налогообложения
+              </label>
+              <select
+                id="org-fiscal-sno"
+                value={form.fiscal_tax_system_code || 2}
+                onChange={(e) => setForm({ fiscal_tax_system_code: Number(e.target.value) })}
+              >
+                <option value={1}>ОСН</option>
+                <option value={2}>УСН доход</option>
+                <option value={3}>УСН доход − расход</option>
+                <option value={4}>ЕНВД</option>
+                <option value={5}>ЕСХН</option>
+                <option value={6}>Патент</option>
+              </select>
+              <label className="field-label" htmlFor="org-fiscal-vat">
+                НДС в чеке
+              </label>
+              <select
+                id="org-fiscal-vat"
+                value={form.fiscal_vat_code || 6}
+                onChange={(e) => setForm({ fiscal_vat_code: Number(e.target.value) })}
+              >
+                <option value={6}>Без НДС</option>
+                <option value={1}>НДС 20%</option>
+                <option value={2}>НДС 10%</option>
+                <option value={5}>НДС 0%</option>
+                <option value={3}>НДС 20/120</option>
+                <option value={4}>НДС 10/110</option>
+              </select>
+              <p className="muted small">
+                В кабинете ЮKassa магазина организации включите решение «Чеки» и подключите ККТ. Для самозанятых
+                используйте блок «Мой налог» — при нём чек ЮKassa не отправляется.
+              </p>
+            </>
+          ) : null}
         </>
       ) : null}
       {form.payment_provider === "tbank" ? (

@@ -143,6 +143,25 @@ def attach_prepay_if_needed(booking: Booking) -> dict | None:
     desc = f"Предоплата записи: {getattr(booking.service, 'name', 'услуга')}"
     if discount > 0:
         desc = f"{desc} (скидка баллами {discount} ₽)"
+    receipt = None
+    if code == "yookassa":
+        from payments.fiscal_receipt import (
+            FiscalReceiptError,
+            fiscal_config_for_provider,
+            receipt_for_booking_prepay,
+        )
+
+        cfg = fiscal_config_for_provider(booking.provider)
+        if cfg:
+            try:
+                receipt = receipt_for_booking_prepay(
+                    booking,
+                    amount=amount,
+                    tax_system_code=cfg["tax_system_code"],
+                    vat_code=cfg["vat_code"],
+                )
+            except FiscalReceiptError as exc:
+                raise ValueError(str(exc)) from exc
     pay = create_org_payment(
         provider_code=code,
         creds=creds,
@@ -152,6 +171,7 @@ def attach_prepay_if_needed(booking: Booking) -> dict | None:
         fail_url=return_url,
         metadata={"type": "booking", "booking_id": str(booking.id)},
         order_id=f"b{booking.id}",
+        receipt=receipt,
     )
     if not pay:
         raise ValueError("Не удалось создать платёж. Проверьте ключи эквайера организации.")

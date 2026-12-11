@@ -967,6 +967,9 @@ class AcquiringSettingsView(APIView):
                 and (acq.robokassa_password1 or "").strip()
                 and (acq.robokassa_password2 or "").strip()
             ),
+            "fiscal_receipts_enabled": bool(acq.fiscal_receipts_enabled),
+            "fiscal_tax_system_code": int(acq.fiscal_tax_system_code or 2),
+            "fiscal_vat_code": int(acq.fiscal_vat_code or 6),
             "has_payment_keys": provider_ready(code, creds),
             "providers": [{"key": k, "label": v} for k, v in PROVIDERS],
         }
@@ -1003,6 +1006,36 @@ class AcquiringSettingsView(APIView):
             except (TypeError, ValueError):
                 return Response({"prepay_percent": ["Укажите число 1–100."]}, status=status.HTTP_400_BAD_REQUEST)
             acq.prepay_percent = min(100, max(1, pct))
+        if "fiscal_receipts_enabled" in data:
+            acq.fiscal_receipts_enabled = bool(data.get("fiscal_receipts_enabled"))
+        if "fiscal_tax_system_code" in data:
+            try:
+                sno = int(data.get("fiscal_tax_system_code"))
+            except (TypeError, ValueError):
+                return Response(
+                    {"fiscal_tax_system_code": ["Укажите код СНО 1–6."]},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if sno < 1 or sno > 6:
+                return Response(
+                    {"fiscal_tax_system_code": ["Укажите код СНО 1–6."]},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            acq.fiscal_tax_system_code = sno
+        if "fiscal_vat_code" in data:
+            try:
+                vat = int(data.get("fiscal_vat_code"))
+            except (TypeError, ValueError):
+                return Response(
+                    {"fiscal_vat_code": ["Укажите код НДС 1–6."]},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if vat < 1 or vat > 6:
+                return Response(
+                    {"fiscal_vat_code": ["Укажите код НДС 1–6."]},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            acq.fiscal_vat_code = vat
         str_fields = [
             "yookassa_shop_id",
             "tbank_terminal_key",

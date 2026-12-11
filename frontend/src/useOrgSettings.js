@@ -76,6 +76,9 @@ export function useOrgSettings({
     robokassa_password1: "",
     robokassa_password2: "",
     has_robokassa: false,
+    fiscal_receipts_enabled: false,
+    fiscal_tax_system_code: 2,
+    fiscal_vat_code: 6,
     has_payment_keys: false,
   });
   const [orgAcquiringSaveStatus, setOrgAcquiringSaveStatus] = useState("");
@@ -172,6 +175,9 @@ export function useOrgSettings({
           robokassa_password1: "",
           robokassa_password2: "",
           has_robokassa: Boolean(acq.has_robokassa),
+          fiscal_receipts_enabled: Boolean(acq.fiscal_receipts_enabled),
+          fiscal_tax_system_code: Number(acq.fiscal_tax_system_code) || 2,
+          fiscal_vat_code: Number(acq.fiscal_vat_code) || 6,
           has_payment_keys: Boolean(acq.has_payment_keys),
         });
       }
@@ -612,6 +618,9 @@ export function useOrgSettings({
       tbank_terminal_key: orgAcquiringForm.tbank_terminal_key || "",
       cloudpayments_public_id: orgAcquiringForm.cloudpayments_public_id || "",
       robokassa_merchant_login: orgAcquiringForm.robokassa_merchant_login || "",
+      fiscal_receipts_enabled: Boolean(orgAcquiringForm.fiscal_receipts_enabled),
+      fiscal_tax_system_code: Number(orgAcquiringForm.fiscal_tax_system_code) || 2,
+      fiscal_vat_code: Number(orgAcquiringForm.fiscal_vat_code) || 6,
     };
     const secrets = [
       "yookassa_secret_key",
@@ -650,6 +659,9 @@ export function useOrgSettings({
       robokassa_password1: "",
       robokassa_password2: "",
       has_robokassa: Boolean(data.has_robokassa),
+      fiscal_receipts_enabled: Boolean(data.fiscal_receipts_enabled),
+      fiscal_tax_system_code: Number(data.fiscal_tax_system_code) || 2,
+      fiscal_vat_code: Number(data.fiscal_vat_code) || 6,
       has_payment_keys: Boolean(data.has_payment_keys),
     }));
     setOrgAcquiringSaveStatus("Сохранено.");

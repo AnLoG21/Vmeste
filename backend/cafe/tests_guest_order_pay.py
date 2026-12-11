@@ -130,6 +130,63 @@ class CafeGuestOrderPayTests(TestCase):
         self.assertEqual(res.status_code, 502, res.data)
         self.assertEqual(CafeOrder.objects.count(), 0)
 
+    def test_online_fiscal_receipt_attached(self):
+        from booking.models import ProviderAcquiring
+
+        ProviderAcquiring.objects.update_or_create(
+            provider=self.provider,
+            defaults={
+                "fiscal_receipts_enabled": True,
+                "fiscal_tax_system_code": 2,
+                "fiscal_vat_code": 6,
+                "payment_provider": "yookassa",
+            },
+        )
+        with patch(
+            "payments.gateway.create_org_payment",
+            return_value={"id": "yk-fiscal", "confirmation_url": "https://pay.example/fiscal"},
+        ) as create_pay:
+            with patch("payments.gateway.provider_ready", return_value=True):
+                with patch("cafe.notify.notify_new_cafe_order"):
+                    with patch("cafe.views.send_order_receipt_after_payment"):
+                        res = self.api.post(
+                            "/api/cafe/guest/order/",
+                            self._payload(guest_email="guest@cafe.test"),
+                            format="json",
+                            **self._headers(),
+                        )
+        self.assertEqual(res.status_code, 201, res.data)
+        receipt = create_pay.call_args.kwargs.get("receipt")
+        self.assertIsNotNone(receipt)
+        self.assertEqual(receipt["customer"]["email"], "guest@cafe.test")
+        self.assertEqual(receipt["tax_system_code"], 2)
+        self.assertTrue(any(i["description"] == "Борщ" for i in receipt["items"]))
+
+    def test_online_fiscal_requires_contact(self):
+        from booking.models import ProviderAcquiring
+
+        ProviderAcquiring.objects.update_or_create(
+            provider=self.provider,
+            defaults={
+                "fiscal_receipts_enabled": True,
+                "fiscal_tax_system_code": 2,
+                "fiscal_vat_code": 6,
+                "payment_provider": "yookassa",
+            },
+        )
+        with patch("payments.gateway.create_org_payment") as create_pay:
+            with patch("payments.gateway.provider_ready", return_value=True):
+                with patch("cafe.notify.notify_new_cafe_order"):
+                    res = self.api.post(
+                        "/api/cafe/guest/order/",
+                        self._payload(guest_phone="", guest_email=""),
+                        format="json",
+                        **self._headers(),
+                    )
+        self.assertEqual(res.status_code, 400, res.data)
+        create_pay.assert_not_called()
+        self.assertEqual(CafeOrder.objects.count(), 0)
+
     def test_tip_percent_included_in_payment_amount(self):
         with patch(
             "payments.gateway.create_org_payment",

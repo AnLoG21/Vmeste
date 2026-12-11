@@ -7,7 +7,14 @@ from .public_org import (
     PublicOrganizationSitemapView,
     SitemapXmlView,
 )
-from .seo_html import SeoCityHtmlView, SeoMenuHtmlView, SeoOrgHtmlView, SeoPresenceView, SeoShopHtmlView
+from .seo_html import (
+    SeoCityHtmlView,
+    SeoCityIndexHtmlView,
+    SeoMenuHtmlView,
+    SeoOrgHtmlView,
+    SeoPresenceView,
+    SeoShopHtmlView,
+)
 from .views import (
     AutomationRequestView,
     ChangeEmailView,
@@ -53,6 +60,7 @@ urlpatterns = [
     path("seo/o/<slug:slug>/", SeoOrgHtmlView.as_view(), name="seo-org-html"),
     path("seo/m/<slug:slug>/", SeoMenuHtmlView.as_view(), name="seo-menu-html"),
     path("seo/s/<slug:slug>/", SeoShopHtmlView.as_view(), name="seo-shop-html"),
+    path("seo/city/", SeoCityIndexHtmlView.as_view(), name="seo-city-index-html"),
     path("seo/city/<slug:city_key>/", SeoCityHtmlView.as_view(), name="seo-city-html"),
     path(
         "seo-presence/<slug:kind>/<slug:slug>/",

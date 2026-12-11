@@ -52,6 +52,25 @@ class AcquiringSettingsApiTests(TestCase):
         self.assertEqual(acq.prepay_percent, 30)
         self.assertEqual(acq.yookassa_shop_id, "shop-1")
 
+    def test_patch_fiscal_receipts(self):
+        res = self.api.patch(
+            "/api/booking/acquiring/",
+            {
+                "fiscal_receipts_enabled": True,
+                "fiscal_tax_system_code": 3,
+                "fiscal_vat_code": 1,
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, 200, res.data)
+        self.assertTrue(res.data["fiscal_receipts_enabled"])
+        self.assertEqual(res.data["fiscal_tax_system_code"], 3)
+        self.assertEqual(res.data["fiscal_vat_code"], 1)
+        acq = get_or_create_acquiring(self.provider)
+        self.assertTrue(acq.fiscal_receipts_enabled)
+        self.assertEqual(acq.fiscal_tax_system_code, 3)
+        self.assertEqual(acq.fiscal_vat_code, 1)
+
     def test_client_forbidden(self):
         self.api.force_authenticate(self.client_user)
         res = self.api.get("/api/booking/acquiring/")

@@ -38,6 +38,7 @@ CITY_SITEMAP = (
 SITEMAP_STATIC_URLS = (
     ("/", "1.0", "weekly"),
     ("/businesses", "0.95", "weekly"),
+    ("/city", "0.9", "weekly"),
     ("/salon", "0.9", "weekly"),
     ("/avtoservis", "0.9", "weekly"),
     ("/kafe", "0.9", "weekly"),

@@ -81,6 +81,7 @@ export default function LegalLayout({ title, path, description, children }) {
           <a href="/">Главная</a>
           <a href="/businesses">Для бизнеса</a>
           <a href="/blog">Блог</a>
+          <a href="/city">Города</a>
           <a href="/city/moscow">Москва</a>
           <a href="/city/spb">СПб</a>
           <a href="/city/ekaterinburg">Екатеринбург</a>

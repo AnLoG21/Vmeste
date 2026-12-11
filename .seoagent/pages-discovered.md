@@ -1,6 +1,6 @@
 ---
 generated: false
-discovered_at: 2026-11-24T14:29:11.485Z
+discovered_at: 2026-12-11T12:04:25.992Z
 row_count: 82
 ---
 
@@ -15,72 +15,72 @@ filled by `seoagent refresh --crawl` (a live fetch of each page).
 
 | URL | In sitemap | In nav | Status | Rendered | Word count | Notes |
 |---|---|---|---|---|---|---|
-| https://vsevmeste.space/ | yes | — | 200 | yes | 86 | static html, sitemap.xml |
+| https://vsevmeste.space/ | yes | — | 200 | yes | 307 | static html, sitemap.xml |
 | https://vsevmeste.space/404 | no | — | — | — | — | static html |
 | https://vsevmeste.space/android | yes | — | 200 | yes | 112 | static html, sitemap.xml |
 | https://vsevmeste.space/apps | yes | — | 200 | yes | 176 | static html, sitemap.xml |
-| https://vsevmeste.space/avtoservis | yes | — | 200 | yes | 607 | static html, sitemap.xml |
-| https://vsevmeste.space/blog | yes | — | 200 | yes | 344 | static html, sitemap.xml |
+| https://vsevmeste.space/avtoservis | yes | — | 200 | yes | 1206 | static html, sitemap.xml |
+| https://vsevmeste.space/blog | yes | — | 200 | yes | 316 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/abonementy-i-loyalnost-v-salone | yes | — | 200 | yes | 270 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/analitika-dlya-vladelca-salona | yes | — | 200 | yes | 208 | static html, sitemap.xml |
-| https://vsevmeste.space/blog/besplatnyj-tarif-vmeste-chto-vhodit | yes | — | 200 | yes | 177 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/besplatnyj-tarif-vmeste-chto-vhodit | yes | — | 200 | yes | 184 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/chaty-i-soobshcheniya-o-zapisi | yes | — | 200 | yes | 217 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/chem-vmeste-otlichaetsya-ot-aggregatorov | yes | — | 200 | yes | 329 | static html, sitemap.xml |
-| https://vsevmeste.space/blog/chem-vmeste-otlichaetsya-ot-yclients-i-dikidi | yes | — | 200 | yes | 615 | static html, sitemap.xml |
-| https://vsevmeste.space/blog/ekran-kuhni-dlya-kafe | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/galereya-i-grafik-organizacii | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/golosovye-napominaniya-o-zapisi | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/individualnaya-avtomatizaciya | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/kabinet-klienta-istoria-vizitov | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/kabinet-sellera-ozon-wildberries | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/chem-vmeste-otlichaetsya-ot-yclients-i-dikidi | yes | — | 200 | yes | 754 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/ekran-kuhni-dlya-kafe | yes | — | 200 | yes | 181 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/galereya-i-grafik-organizacii | yes | — | 200 | yes | 90 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/golosovye-napominaniya-o-zapisi | yes | — | 200 | yes | 146 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/individualnaya-avtomatizaciya | yes | — | 200 | yes | 121 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/kabinet-klienta-istoria-vizitov | yes | — | 200 | yes | 125 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/kabinet-sellera-ozon-wildberries | yes | — | 200 | yes | 136 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/kak-dobavit-sotrudnika-i-prava | yes | — | 200 | yes | 160 | static html, sitemap.xml |
-| https://vsevmeste.space/blog/kak-nastroit-intervaly-raboty | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/kak-nastroit-intervaly-raboty | yes | — | 200 | yes | 157 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/kak-nastroit-online-zapis-v-salone | yes | — | 200 | yes | 542 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/kak-nastroit-zapis-neskolkih-masterov | yes | — | 200 | yes | 337 | static html, sitemap.xml |
-| https://vsevmeste.space/blog/kak-otkryt-demo-kabinet | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/kak-perejti-s-drugoj-crm | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/kak-otkryt-demo-kabinet | yes | — | 200 | yes | 130 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/kak-perejti-s-drugoj-crm | yes | — | 200 | yes | 359 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/kak-podelitsya-ssylkoj-zapisi-klientam | yes | — | 200 | yes | 230 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/kak-privlech-klientov-cherez-kartu | yes | — | 200 | yes | 234 | static html, sitemap.xml |
-| https://vsevmeste.space/blog/kak-snizit-neprihody-predoplata | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/kak-zapisat-klienta-iz-kabineta | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/kak-zapustit-biznes-na-vmeste-za-15-minut | yes | — | 200 | yes | 360 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/kak-snizit-neprihody-predoplata | yes | — | 200 | yes | 401 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/kak-zapisat-klienta-iz-kabineta | yes | — | 200 | yes | 204 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/kak-zapustit-biznes-na-vmeste-za-15-minut | yes | — | 200 | yes | 363 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/kak-zapustit-vitrinu-magazina | yes | — | 200 | yes | 196 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/kalendar-zapisey-v-kabinete | yes | — | 200 | yes | 199 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/katalog-uslug-i-ceny | yes | — | 200 | yes | 346 | static html, sitemap.xml |
-| https://vsevmeste.space/blog/menyu-s-foto-i-kbzhu-v-kafe | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/napominaniya-o-zapisi-klientam | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/neskolko-filialov-v-odnom-kabinete | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/ochered-ozhidaniya-esli-net-slotov | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/online-zapis-v-avtoservise | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/oplata-zakazov-v-kafe | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/otzyvy-i-rejting-organizacii | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/plan-zala-i-qr-stolov-v-kafe | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/podtverzhdenie-i-otmena-zapisi | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/priemka-v-avtoservise-foto-defektov | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/prilozhenie-android-dlya-salona | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/menyu-s-foto-i-kbzhu-v-kafe | yes | — | 200 | yes | 100 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/napominaniya-o-zapisi-klientam | yes | — | 200 | yes | 387 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/neskolko-filialov-v-odnom-kabinete | yes | — | 200 | yes | 194 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/ochered-ozhidaniya-esli-net-slotov | yes | — | 200 | yes | 202 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/online-zapis-v-avtoservise | yes | — | 200 | yes | 273 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/oplata-zakazov-v-kafe | yes | — | 200 | yes | 164 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/otzyvy-i-rejting-organizacii | yes | — | 200 | yes | 134 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/plan-zala-i-qr-stolov-v-kafe | yes | — | 200 | yes | 126 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/podtverzhdenie-i-otmena-zapisi | yes | — | 200 | yes | 149 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/priemka-v-avtoservise-foto-defektov | yes | — | 200 | yes | 185 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/prilozhenie-android-dlya-salona | yes | — | 200 | yes | 174 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/programma-dlya-avtoservisa-chto-vybrat | yes | — | 200 | yes | 396 | static html, sitemap.xml |
-| https://vsevmeste.space/blog/promokod-na-tarif-biznes | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/publichnaya-stranica-organizacii | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/promokod-na-tarif-biznes | yes | — | 200 | yes | 124 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/publichnaya-stranica-organizacii | yes | — | 200 | yes | 152 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/qr-menyu-dlya-kafe-kak-zapustit | yes | — | 200 | yes | 392 | static html, sitemap.xml |
-| https://vsevmeste.space/blog/registraciya-i-podtverzhdenie-email | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/samovyvoz-iz-magazina | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/sinhronizaciya-s-google-i-yandex-kalendarem | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/sms-napominaniya-o-zapisi | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/telegram-napominaniya-organizacii | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/udalenie-akkaunta-i-152-fz | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/uvedomleniya-v-max | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/vidzhet-online-zapisi-na-sajt | yes | — | 200 | yes | 479 | static html, sitemap.xml |
-| https://vsevmeste.space/blog/vin-i-statusy-remonta | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/vkvartire-arenda-i-pokupka | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/vmagazine-poisk-magazinov | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/vmenyu-recepty-i-lenta | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/vmeste-v-moskve | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/vmeste-v-sankt-peterburge | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/whatsapp-ishodyashchie-napominaniya | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/zapis-dlya-solo-mastera | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/zapis-vmesto-whatsapp | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/blog/zony-dostavki-na-karte | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/businesses | yes | — | 200 | yes | 424 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/registraciya-i-podtverzhdenie-email | yes | — | 200 | yes | 98 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/samovyvoz-iz-magazina | yes | — | 200 | yes | 85 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/sinhronizaciya-s-google-i-yandex-kalendarem | yes | — | 200 | yes | 318 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/sms-napominaniya-o-zapisi | yes | — | 200 | yes | 164 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/telegram-napominaniya-organizacii | yes | — | 200 | yes | 273 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/udalenie-akkaunta-i-152-fz | yes | — | 200 | yes | 124 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/uvedomleniya-v-max | yes | — | 200 | yes | 115 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/vidzhet-online-zapisi-na-sajt | yes | — | 200 | yes | 481 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/vin-i-statusy-remonta | yes | — | 200 | yes | 107 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/vkvartire-arenda-i-pokupka | yes | — | 200 | yes | 91 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/vmagazine-poisk-magazinov | yes | — | 200 | yes | 83 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/vmenyu-recepty-i-lenta | yes | — | 200 | yes | 94 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/vmeste-v-moskve | yes | — | 200 | yes | 116 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/vmeste-v-sankt-peterburge | yes | — | 200 | yes | 95 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/whatsapp-ishodyashchie-napominaniya | yes | — | 200 | yes | 127 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/zapis-dlya-solo-mastera | yes | — | 200 | yes | 361 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/zapis-vmesto-whatsapp | yes | — | 200 | yes | 479 | static html, sitemap.xml |
+| https://vsevmeste.space/blog/zony-dostavki-na-karte | yes | — | 200 | yes | 122 | static html, sitemap.xml |
+| https://vsevmeste.space/businesses | yes | — | 200 | yes | 1188 | static html, sitemap.xml |
 | https://vsevmeste.space/city/chelyabinsk | yes | — | 200 | yes | 176 | sitemap.xml |
 | https://vsevmeste.space/city/ekaterinburg | yes | — | 200 | yes | 180 | sitemap.xml |
 | https://vsevmeste.space/city/kazan | yes | — | 200 | yes | 188 | sitemap.xml |
@@ -92,8 +92,8 @@ filled by `seoagent refresh --crawl` (a live fetch of each page).
 | https://vsevmeste.space/city/samara | yes | — | 200 | yes | 180 | sitemap.xml |
 | https://vsevmeste.space/city/spb | yes | — | 200 | yes | 198 | sitemap.xml |
 | https://vsevmeste.space/contacts | yes | — | 200 | yes | 122 | static html, sitemap.xml |
-| https://vsevmeste.space/kafe | yes | — | 200 | yes | 375 | static html, sitemap.xml |
+| https://vsevmeste.space/kafe | yes | — | 200 | yes | 1188 | static html, sitemap.xml |
 | https://vsevmeste.space/offer | yes | — | 200 | yes | 262 | static html, sitemap.xml |
 | https://vsevmeste.space/privacy | yes | — | 200 | yes | 206 | static html, sitemap.xml |
-| https://vsevmeste.space/salon | yes | — | 200 | yes | 542 | static html, sitemap.xml |
+| https://vsevmeste.space/salon | yes | — | 200 | yes | 1222 | static html, sitemap.xml |
 | https://vsevmeste.space/yandex_84ec889f078f5b2d | no | — | — | — | — | static html |

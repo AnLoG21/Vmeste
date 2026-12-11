@@ -4,7 +4,7 @@
   <nav aria-label="Хлебные крошки">
     <a href="/">Главная</a>
     <span class="muted">/</span>
-    <a href="/businesses">Для бизнеса</a>
+    <a href="/city">Города</a>
     <span class="muted">/</span>
     <span>{{ city_title }}</span>
   </nav>
@@ -76,6 +76,7 @@
   {% endif %}
 
   <p>
+    <a href="/city">Все города</a> ·
     <a href="/businesses">Все сферы</a> ·
     <a href="/blog">Блог</a>
     {% for key, title in cities %}

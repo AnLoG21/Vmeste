@@ -13,6 +13,7 @@ content_dir: frontend/public/blog
 schedule: "none — no Cursor weekday agent scheduler in this harness; cadence = owner opens Agent and says continue SEO / process inbox; optional host cron: 0 9 * * 1-5 seoagent sync --silent"
 facts_checked_commit: 3ee8b5a109a598ad190117f0ecb7c3763f8b88f8
 facts_checked_at: "2026-11-25T11:45:26.483Z"
+md_twins: static
 ---
 # SEOAgent Project — vsevmeste.space
 

@@ -1290,6 +1290,28 @@ class CafeGuestOrderCreateView(APIView):
                     else f"{settings.FRONTEND_URL}/m/{provider.organization_slug}"
                 )
                 return_url = f"{return_base}?order={order.id}"
+                receipt = None
+                if code == "yookassa":
+                    from payments.fiscal_receipt import (
+                        FiscalReceiptError,
+                        fiscal_config_for_provider,
+                        receipt_for_cafe_order,
+                    )
+
+                    cfg = fiscal_config_for_provider(provider)
+                    if cfg:
+                        try:
+                            receipt = receipt_for_cafe_order(
+                                order,
+                                tax_system_code=cfg["tax_system_code"],
+                                vat_code=cfg["vat_code"],
+                            )
+                        except FiscalReceiptError as exc:
+                            order.delete()
+                            return Response(
+                                {"detail": str(exc)},
+                                status=status.HTTP_400_BAD_REQUEST,
+                            )
                 pay = create_org_payment(
                     provider_code=code,
                     creds=creds,
@@ -1299,6 +1321,7 @@ class CafeGuestOrderCreateView(APIView):
                     fail_url=return_url,
                     metadata={"type": "cafe_order", "order_id": str(order.id)},
                     order_id=f"c{order.id}",
+                    receipt=receipt,
                 )
                 if pay and pay.get("id"):
                     order.yookassa_payment_id = pay["id"]

@@ -1,6 +1,6 @@
 ---
 generated: true
-generated_at: 2026-11-30T05:01:34.092Z
+generated_at: 2026-12-10T05:46:34.480Z
 domain: vsevmeste.space
 row_count: 20
 ---
@@ -42,7 +42,7 @@ position (GSC) — labeled by opportunity. Read-only; regenerated on enrich.
 
 | Keyword | Opportunity | Volume | Difficulty | Your position | Intent |
 |---|---|---|---|---|---|
-| vsevmeste | striking distance | — | — | #6.2 | — |
+| vsevmeste | striking distance | — | — | #6.3 | — |
 | автоматизация записи клиентов | low priority | — | — | — | — |
 | автоматизация малого бизнеса с чатами | low priority | — | — | — | — |
 | запись клиентов через интернет | low priority | — | — | — | — |

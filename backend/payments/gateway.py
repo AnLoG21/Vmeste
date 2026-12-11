@@ -64,6 +64,7 @@ def create_org_payment(
     order_id: str | None = None,
     save_payment_method: bool = False,
     payment_method_id: str | None = None,
+    receipt: dict | None = None,
 ) -> dict | None:
     """
     Returns {id, confirmation_url, provider, status} or None.
@@ -82,6 +83,7 @@ def create_org_payment(
             secret_key=(creds.get("secret_key") or "").strip(),
             save_payment_method=bool(save_payment_method),
             payment_method_id=(payment_method_id or "").strip() or None,
+            receipt=receipt,
         )
         if not yk or not yk.get("id"):
             return None

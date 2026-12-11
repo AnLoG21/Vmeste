@@ -99,7 +99,7 @@ export default function CityPage({ cityKey }) {
       organizationJsonLd(),
       breadcrumbListJsonLd([
         { name: "Главная", path: "/" },
-        { name: "Для бизнеса", path: "/businesses" },
+        { name: "Города", path: "/city" },
         { name: seo.title, path: `/city/${cityKey}` },
       ]),
       {
@@ -216,7 +216,8 @@ export default function CityPage({ cityKey }) {
         ) : null}
 
         <p>
-          <a href="/businesses">Все сферы</a> · <a href="/blog">Блог</a>
+          <a href="/city">Все города</a> · <a href="/businesses">Все сферы</a> ·{" "}
+          <a href="/blog">Блог</a>
           {CITY_LIST.map((c) => (
             <span key={c.key}>
               {" "}

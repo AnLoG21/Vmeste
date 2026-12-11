@@ -9,64 +9,64 @@
 - [Скачать Android-приложение Вместе — RuStore и APK](https://vsevmeste.space/android): Приложение Вместе в RuStore: системные push и виджет записей. Ярлык «На экран Домой» из Chrome — это сайт, не приложение. Есть запасной APK.
 - [Сервисы платформы — Вменю, Вмагазине, Вквартире | Вместе](https://vsevmeste.space/apps): Микросервисы Вместе: Вменю (рецепты), Вмагазине (витрины), Вквартире (жильё) и голосовой ассистент. Один аккаунт, без отдельных регистраций.
 - [Программа для автосервиса: запись и приёмка — Вместе](https://vsevmeste.space/avtoservis): Онлайн-запись в автосервис, VIN и госномер, интерактивная приёмка, статусы ремонта и чат с клиентом. Бесплатный тариф без срока, Бизнес — 990 ₽/мес.
-- [Блог Вместе — для владельцев салонов, СТО и кафе](https://vsevmeste.space/blog): Гайды для бизнеса: запись вместо WhatsApp, предоплата и неприходы, напоминания, абонементы, YCLIENTS и Dikidi, виджет, QR-меню. Без воды — к регистрации.
+- [Статьи Вместе — гайды для салонов, СТО и кафе](https://vsevmeste.space/blog): Практические статьи: онлайн-запись вместо WhatsApp, предоплата и неприходы, QR-меню, сравнение с YCLIENTS и Dikidi. Без воды — к делу.
 - [Абонементы и лояльность в салоне — пакеты визитов во Вместе](https://vsevmeste.space/blog/abonementy-i-loyalnost-v-salone): Как завести абонементы и баллы лояльности в кабинете Вместе: пакеты визитов, списание при записи, напоминание о конце срока. Для салонов красоты и сервисов.
 - [Аналитика для владельца салона: выручка, услуги, нагрузка — Вместе](https://vsevmeste.space/blog/analitika-dlya-vladelca-salona): Что смотреть владельцу салона в аналитике Вместе: динамика записей, популярные услуги, нагрузка мастеров. Решения на цифрах, а не на ощущении «вчера было тихо».
 - [Бесплатный тариф Вместе: что входит и когда нужен «Бизнес»](https://vsevmeste.space/blog/besplatnyj-tarif-vmeste-chto-vhodit): Что даёт бесплатный тариф Вместе без срока: онлайн-запись, каталог, чаты, карта. Чем отличается «Бизнес» за 990 ₽/мес — сотрудники и приоритетная поддержка.
 - [Чаты и сообщения о записи во Вместе — гайд со скринами](https://vsevmeste.space/blog/chaty-i-soobshcheniya-o-zapisi): Где чаты с клиентами и шаблоны подтверждения/отмены записи. Скрины кабинета Вместе: Чаты и Организация → сообщения.
 - [Чем Вместе отличается от агрегаторов записи — блог Вместе](https://vsevmeste.space/blog/chem-vmeste-otlichaetsya-ot-aggregatorov): Агрегатор продаёт витрину чужих объявлений. Вместе — ваш кабинет: запись, чаты, меню, сотрудники и публичная страница. Сравнение без воды.
 - [Вместе vs YCLIENTS и Dikidi: сравнение для салона и сервиса](https://vsevmeste.space/blog/chem-vmeste-otlichaetsya-ot-yclients-i-dikidi): Чем Вместе отличается от YCLIENTS и Dikidi: свой кабинет без комиссии с записи, сценарии для салона, автосервиса и QR-меню кафе, бесплатный тариф без срока. Честное сравнение для выбора.
-- [Ekran Kuhni Dlya Kafe](https://vsevmeste.space/blog/ekran-kuhni-dlya-kafe)
-- [Galereya I Grafik Organizacii](https://vsevmeste.space/blog/galereya-i-grafik-organizacii)
-- [Golosovye Napominaniya O Zapisi](https://vsevmeste.space/blog/golosovye-napominaniya-o-zapisi)
-- [Individualnaya Avtomatizaciya](https://vsevmeste.space/blog/individualnaya-avtomatizaciya)
-- [Kabinet Klienta Istoria Vizitov](https://vsevmeste.space/blog/kabinet-klienta-istoria-vizitov)
-- [Kabinet Sellera Ozon Wildberries](https://vsevmeste.space/blog/kabinet-sellera-ozon-wildberries)
+- [Экран кухни для кафе во Вместе — новые заказы со звуком](https://vsevmeste.space/blog/ekran-kuhni-dlya-kafe): Экран кухни во Вместе: лента новых заказов из QR-меню со звуковым сигналом. Как разгрузить зал и не терять позиции с телефона гостя.
+- [Галерея, график и контакты организации во Вместе](https://vsevmeste.space/blog/galereya-i-grafik-organizacii): Как заполнить профиль организации: адрес, график работы, галерея и контакты. Что видит клиент на публичной странице и зачем это для карты.
+- [Голосовые напоминания о записи — исходящие звонки во Вместе](https://vsevmeste.space/blog/golosovye-napominaniya-o-zapisi): Голосовой ассистент Вместе: исходящие звонки клиентам с напоминанием о записи и подтверждением на базе Yandex SpeechKit. Когда звонок сильнее SMS и push.
+- [Индивидуальная автоматизация бизнеса на Вместе — заявка](https://vsevmeste.space/blog/individualnaya-avtomatizaciya): Когда готовых сфер мало: заявка на индивидуальную автоматизацию во Вместе. Как оставить контакты, что уточняем и как подключаем сценарий к платформе.
+- [Кабинет клиента во Вместе — история визитов, чат, запись](https://vsevmeste.space/blog/kabinet-klienta-istoria-vizitov): Что видит клиент в кабинете Вместе: история визитов, чат с организацией, уведомления и повторная запись. Зачем просить гостей завести аккаунт, а не только ссылку /w/…
+- [Кабинет селлера Ozon и Wildberries во Вместе — заказы и остатки](https://vsevmeste.space/blog/kabinet-sellera-ozon-wildberries): Как вести Ozon и Wildberries в одном кабинете Вместе: ключи площадок, выгрузка товаров, заказы, склады и аналитика без прыжков между личными кабинетами маркетплейсов.
 - [Как добавить сотрудника и настроить права — Вместе](https://vsevmeste.space/blog/kak-dobavit-sotrudnika-i-prava): Скрины кабинета: приглашение мастера или администратора, роли и права. Тариф «Бизнес» 990 ₽/мес. Пошагово для салона и сервиса.
-- [Kak Nastroit Intervaly Raboty](https://vsevmeste.space/blog/kak-nastroit-intervaly-raboty)
+- [Как настроить интервалы работы и слоты записи во Вместе](https://vsevmeste.space/blog/kak-nastroit-intervaly-raboty): Рабочие интервалы мастеров во Вместе: почему без графика виджет пустой, как задать окна и связать длительность услуг со слотами. Скрины календаря.
 - [Как настроить онлайн-запись в салоне красоты — Вместе](https://vsevmeste.space/blog/kak-nastroit-online-zapis-v-salone): Пошагово: каталог услуг, график мастеров, ссылка для клиентов и карта. Онлайн-запись в салоне без мессенджер-хаоса — на платформе Вместе.
 - [Как настроить запись к нескольким мастерам — Вместе](https://vsevmeste.space/blog/kak-nastroit-zapis-neskolkih-masterov): Онлайн-запись для салона с несколькими мастерами: роли сотрудников, график, услуги и публичная ссылка. Без отдельного администратора на телефоне.
-- [Kak Otkryt Demo Kabinet](https://vsevmeste.space/blog/kak-otkryt-demo-kabinet)
-- [Kak Perejti S Drugoj Crm](https://vsevmeste.space/blog/kak-perejti-s-drugoj-crm)
+- [Как открыть демо-кабинет Вместе — салон, автосервис, кафе](https://vsevmeste.space/blog/kak-otkryt-demo-kabinet): Как попробовать Вместе без регистрации: демо на главной по сферам — салон, автосервис, кафе. Что уже заполнено внутри и как перейти к своей организации.
+- [Как перейти с YCLIENTS, Dikidi или WhatsApp на Вместе — чек-лист](https://vsevmeste.space/blog/kak-perejti-s-drugoj-crm): Чек-лист миграции салона на Вместе: параллельный запуск, перенос услуг и графика, новая ссылка клиентам, отключение старой CRM. Без «большого взрыва» в пятницу вечером.
 - [Как поделиться ссылкой записи с клиентами — Вместе](https://vsevmeste.space/blog/kak-podelitsya-ssylkoj-zapisi-klientam): Где взять ссылку /w/… и iframe виджета в кабинете Вместе: скрины настроек организации и публичной записи. Отправьте клиентам или вставьте на сайт.
 - [Как привлечь клиентов через карту организаций — Вместе](https://vsevmeste.space/blog/kak-privlech-klientov-cherez-kartu): Как попасть на карту Вместе и получать клиентов рядом: адрес, сфера, фото, запись с карточки. Советы для салонов, СТО и кафе в Москве и СПб.
-- [Kak Snizit Neprihody Predoplata](https://vsevmeste.space/blog/kak-snizit-neprihody-predoplata)
-- [Kak Zapisat Klienta Iz Kabineta](https://vsevmeste.space/blog/kak-zapisat-klienta-iz-kabineta)
+- [Как снизить неприходы: предоплата при онлайн-записи — Вместе](https://vsevmeste.space/blog/kak-snizit-neprihody-predoplata): Частичная или полная предоплата записи через ЮKassa, Т‑Банк, CloudPayments или Robokassa. Как включить процент предоплаты в кабинете Вместе и меньше пустых слотов.
+- [Как записать клиента из кабинета — звонок и walk-in во Вместе](https://vsevmeste.space/blog/kak-zapisat-klienta-iz-kabineta): Не все клиенты жмут /w/… сами: звонок, walk-in, перенос. Как администратору создать запись в кабинете Вместе — слот, услуга, клиент — и не разъезжаться с онлайн-виджетом.
 - [Как запустить бизнес на Вместе за 15 минут — чек-лист](https://vsevmeste.space/blog/kak-zapustit-biznes-na-vmeste-za-15-minut): Пошаговый чек-лист: регистрация организации, каталог услуг или меню, ссылка клиентам. Онлайн-запись бесплатно без срока. Для салона, автосервиса и кафе.
 - [Как запустить интернет-витрину магазина онлайн — Вместе](https://vsevmeste.space/blog/kak-zapustit-vitrinu-magazina): Как открыть публичную витрину магазина на Вместе: каталог, самовывоз и доставка, ссылка /s/… без отдельного сайта. Для салонов, СТО и магазинов.
 - [Календарь записей в кабинете Вместе — где смотреть и бронировать](https://vsevmeste.space/blog/kalendar-zapisey-v-kabinete): Гайд со скринами: вкладка «Записи», календарь интервалов, ручная бронь клиента. Как вести день салона или сервиса во Вместе.
 - [Каталог услуг и цены во Вместе — как настроить](https://vsevmeste.space/blog/katalog-uslug-i-ceny): Скрины: Меню → Услуги и категории. Загрузка шаблона сферы, цены, длительность, лояльность и абонементы. Для салона и сервиса.
-- [Menyu S Foto I Kbzhu V Kafe](https://vsevmeste.space/blog/menyu-s-foto-i-kbzhu-v-kafe)
-- [Napominaniya O Zapisi Klientam](https://vsevmeste.space/blog/napominaniya-o-zapisi-klientam)
-- [Neskolko Filialov V Odnom Kabinete](https://vsevmeste.space/blog/neskolko-filialov-v-odnom-kabinete)
-- [Ochered Ozhidaniya Esli Net Slotov](https://vsevmeste.space/blog/ochered-ozhidaniya-esli-net-slotov)
-- [Online Zapis V Avtoservise](https://vsevmeste.space/blog/online-zapis-v-avtoservise)
-- [Oplata Zakazov V Kafe](https://vsevmeste.space/blog/oplata-zakazov-v-kafe)
-- [Otzyvy I Rejting Organizacii](https://vsevmeste.space/blog/otzyvy-i-rejting-organizacii)
-- [Plan Zala I Qr Stolov V Kafe](https://vsevmeste.space/blog/plan-zala-i-qr-stolov-v-kafe)
-- [Podtverzhdenie I Otmena Zapisi](https://vsevmeste.space/blog/podtverzhdenie-i-otmena-zapisi)
-- [Priemka V Avtoservise Foto Defektov](https://vsevmeste.space/blog/priemka-v-avtoservise-foto-defektov)
-- [Prilozhenie Android Dlya Salona](https://vsevmeste.space/blog/prilozhenie-android-dlya-salona)
+- [Меню кафе с фото, новинками и кБЖУ во Вместе](https://vsevmeste.space/blog/menyu-s-foto-i-kbzhu-v-kafe): Как оформить меню кафе во Вместе: фото блюд, блок новинок, кБЖУ. Гость видит состав до заказа по QR — выше средний чек и меньше вопросов официанту.
+- [Напоминания о записи клиентам — email, чат, мессенджеры — Вместе](https://vsevmeste.space/blog/napominaniya-o-zapisi-klientam): Как включить напоминания о записи во Вместе: email клиенту, сообщения в кабинете, исходящие алерты. Меньше забытых визитов без ручных SMS администратору.
+- [Несколько филиалов в одном кабинете — адреса и запись во Вместе](https://vsevmeste.space/blog/neskolko-filialov-v-odnom-kabinete): Как вести несколько точек салона или сервиса в одной организации Вместе: адреса филиалов, карта, ссылка записи и сотрудники без отдельных CRM на каждую точку.
+- [Очередь ожидания, если нет свободных слотов — лист ожидания во Вместе](https://vsevmeste.space/blog/ochered-ozhidaniya-esli-net-slotov): Что делать, когда у мастера нет окон: лист ожидания во Вместе. Клиент встаёт в очередь, вы предлагаете слот при отмене — без хаоса в личных сообщениях.
+- [Онлайн-запись в автосервисе: слоты, посты, ссылка клиентам — Вместе](https://vsevmeste.space/blog/online-zapis-v-avtoservise): Как запустить онлайн-запись в автосервисе на Вместе: услуги и длительность, график постов, ссылка /w/… вместо «перезвоните». Чек-лист на один вечер.
+- [Оплата заказов в кафе по QR во Вместе — меню и эквайринг](https://vsevmeste.space/blog/oplata-zakazov-v-kafe): Как принять оплату заказа из QR-меню кафе на Вместе: эквайринг организации, онлайн-оплата без очереди к кассе, связка с гостевым меню.
+- [Отзывы и рейтинг организации во Вместе — доверие с карты](https://vsevmeste.space/blog/otzyvy-i-rejting-organizacii): Как работают отзывы и рейтинг организаций на Вместе: зачем они на публичной странице и карте, как отвечать в чате и что усиливает доверие новым клиентам.
+- [План зала и QR-карточки столов в кафе — Вместе](https://vsevmeste.space/blog/plan-zala-i-qr-stolov-v-kafe): Как настроить план зала кафе во Вместе: QR и PIN столов, печать карточек, заказ с конкретного места. Связка с меню и статусами.
+- [Подтверждение и отмена записи во Вместе — статусы в кабинете](https://vsevmeste.space/blog/podtverzhdenie-i-otmena-zapisi): Как работают подтверждение и отмена записи во Вместе: статусы в календаре и чате, уведомления клиенту, освобождение слота для онлайн-виджета.
+- [Приёмка в автосервисе: фото дефектов, согласование, акт — Вместе](https://vsevmeste.space/blog/priemka-v-avtoservise-foto-defektov): Интерактивная приёмка во Вместе для сервисных центров: фото дефектов, согласование с клиентом, акт и заказ-наряд. Меньше споров «так уже было».
+- [Приложение Android для салона: push о записях и виджет — Вместе](https://vsevmeste.space/blog/prilozhenie-android-dlya-salona): Зачем салону приложение Вместе на Android: push о новых записях, виджет на рабочий стол, установка из RuStore. Чем ярлык с сайта отличается от приложения.
 - [Программа для автосервиса: на что смотреть при выборе — Вместе](https://vsevmeste.space/blog/programma-dlya-avtoservisa-chto-vybrat): Чек-лист выбора программы для СТО: запись, VIN, приёмка, статусы ремонта, чат с клиентом. Как Вместе закрывает цепочку от слота до «готово».
-- [Promokod Na Tarif Biznes](https://vsevmeste.space/blog/promokod-na-tarif-biznes)
-- [Publichnaya Stranica Organizacii](https://vsevmeste.space/blog/publichnaya-stranica-organizacii)
+- [Промокод на тариф «Бизнес» во Вместе — как применить](https://vsevmeste.space/blog/promokod-na-tarif-biznes): Как оплатить тариф «Бизнес» во Вместе через ЮKassa и куда ввести промокод. Чем «Бизнес» отличается от бесплатного и что с возвратом при отмене.
+- [Публичная страница организации во Вместе — карточка, запись, доверие](https://vsevmeste.space/blog/publichnaya-stranica-organizacii): Как оформить публичную карточку организации на Вместе: название, адрес, услуги, ссылка записи. Чем страница отличается от виджета /w/… и зачем она нужна для карты.
 - [QR-меню для кафе: как запустить без приложения для гостя — Вместе](https://vsevmeste.space/blog/qr-menyu-dlya-kafe-kak-zapustit): Как сделать QR-меню в кафе: план зала, PIN стола, карточки блюд, заказ за столом / навынос / доставка. Без установки приложения гостем — на Вместе.
-- [Registraciya I Podtverzhdenie Email](https://vsevmeste.space/blog/registraciya-i-podtverzhdenie-email)
-- [Samovyvoz Iz Magazina](https://vsevmeste.space/blog/samovyvoz-iz-magazina)
-- [Sms Napominaniya O Zapisi](https://vsevmeste.space/blog/sms-napominaniya-o-zapisi)
-- [Udalenie Akkaunta I 152 Fz](https://vsevmeste.space/blog/udalenie-akkaunta-i-152-fz)
-- [Uvedomleniya V Max](https://vsevmeste.space/blog/uvedomleniya-v-max)
+- [Регистрация и подтверждение email во Вместе — быстрый старт](https://vsevmeste.space/blog/registraciya-i-podtverzhdenie-email): Как зарегистрироваться во Вместе: email, письмо подтверждения, вход в кабинет. Что делать, если письма нет в «Входящих», и чем регистрация отличается от демо.
+- [Самовывоз из магазина во Вместе — витрина, склад, заказ](https://vsevmeste.space/blog/samovyvoz-iz-magazina): Как настроить самовывоз во Вместе: витрина, склад, заказ без курьера. Когда самовывоз выгоднее доставки и как сочетать с зонами на карте.
+- [SMS-напоминания о записи через SMS.ru — Вместе](https://vsevmeste.space/blog/sms-napominaniya-o-zapisi): Как включить исходящие SMS о записи во Вместе через SMS.ru: ключ платформы или свой api_id организации. Когда SMS нужнее push и мессенджеров.
+- [Удаление аккаунта и 152‑ФЗ во Вместе — согласия и cookies](https://vsevmeste.space/blog/udalenie-akkaunta-i-152-fz): Как во Вместе устроены согласия 152‑ФЗ, cookies/Метрика и удаление аккаунта. Где читать политику и оферту, что происходит с данными при выходе из сервиса.
+- [Уведомления в MAX для организации во Вместе](https://vsevmeste.space/blog/uvedomleniya-v-max): Исходящие уведомления о записи в MAX-бот: token и chat id организации во Вместе. Когда имеет смысл подключать MAX рядом с Telegram и SMS.
 - [Виджет онлайн-записи на сайт салона или сервиса — Вместе](https://vsevmeste.space/blog/vidzhet-online-zapisi-na-sajt): Как встроить виджет онлайн-записи Вместе на свой сайт: ссылка /w/…, для кого подходит, чем отличается от переписки в мессенджере. Без разработчика за вечер.
-- [Vin I Statusy Remonta](https://vsevmeste.space/blog/vin-i-statusy-remonta)
-- [Vkvartire Arenda I Pokupka](https://vsevmeste.space/blog/vkvartire-arenda-i-pokupka)
-- [Vmagazine Poisk Magazinov](https://vsevmeste.space/blog/vmagazine-poisk-magazinov)
-- [Vmenyu Recepty I Lenta](https://vsevmeste.space/blog/vmenyu-recepty-i-lenta)
-- [Vmeste V Moskve](https://vsevmeste.space/blog/vmeste-v-moskve)
-- [Vmeste V Sankt Peterburge](https://vsevmeste.space/blog/vmeste-v-sankt-peterburge)
-- [Whatsapp Ishodyashchie Napominaniya](https://vsevmeste.space/blog/whatsapp-ishodyashchie-napominaniya)
-- [Zapis Dlya Solo Mastera](https://vsevmeste.space/blog/zapis-dlya-solo-mastera)
-- [Zapis Vmesto Whatsapp](https://vsevmeste.space/blog/zapis-vmesto-whatsapp)
-- [Zony Dostavki Na Karte](https://vsevmeste.space/blog/zony-dostavki-na-karte)
+- [VIN и статусы ремонта в автосервисе во Вместе](https://vsevmeste.space/blog/vin-i-statusy-remonta): Как вести автомобиль в кабинете Вместе: VIN, статусы ремонта, связка с записью на пост и приёмкой с фото дефектов. Прозрачность для клиента без звонков «ну как там моя машина?».
+- [Вквартире — аренда и покупка: лента и карта во Вместе](https://vsevmeste.space/blog/vkvartire-arenda-i-pokupka): Сервис Вквартире в экосистеме Вместе: подбор квартир для аренды и покупки — лента с фото, карта с ценами, фильтр удалённости от точки или метро, избранное.
+- [Вмагазине — поиск магазинов, избранное и заказы во Вместе](https://vsevmeste.space/blog/vmagazine-poisk-magazinov): Сервис Вмагазине в экосистеме Вместе: поиск витрин рядом, избранное и история заказов с самовывозом и доставкой. Чем отличается от кабинета селлера и своей витрины.
+- [Вменю — рецепты, лента и книга внутри Вместе](https://vsevmeste.space/blog/vmenyu-recepty-i-lenta): Что такое Вменю в экосистеме Вместе: социальная сеть рецептов — лента, личная книга, подписки, чаты и редактор с импортом с популярных сайтов.
+- [Вместе в Москве — онлайн-запись, карта организаций, кафе](https://vsevmeste.space/blog/vmeste-v-moskve): Вместе в Москве: салоны, автосервисы и кафе на одной платформе — онлайн-запись, карта организаций, QR-меню. Городская страница и как подключить свой бизнес.
+- [Вместе в Санкт-Петербурге — онлайн-запись и карта организаций](https://vsevmeste.space/blog/vmeste-v-sankt-peterburge): Вместе в Санкт-Петербурге: салоны, автосервисы и кафе — онлайн-запись, карта организаций, QR-меню. Городская страница и как подключить свой бизнес в СПб.
+- [WhatsApp-напоминания о записи через Green-API — Вместе](https://vsevmeste.space/blog/whatsapp-ishodyashchie-napominaniya): Исходящие WhatsApp-напоминания во Вместе через ваши ключи Green-API. Чем это отличается от записи в личном чате и входящего WhatsApp-диалога.
+- [Онлайн-запись для соло-мастера: без администратора и тяжёлой CRM — Вместе](https://vsevmeste.space/blog/zapis-dlya-solo-mastera): Как мастеру на себя запустить онлайн-запись во Вместе: услуги, свой график, ссылка /w/… в шапке соцсетей. Без абонентки «на салон» и без администратора в штате.
+- [Онлайн-запись вместо WhatsApp: как уйти от переписки «есть окошко?» — Вместе](https://vsevmeste.space/blog/zapis-vmesto-whatsapp): Почему запись через WhatsApp тормозит салон и как за вечер заменить её ссылкой /w/… во Вместе: каталог, слоты, шаринг клиентам, без тяжёлой CRM.
+- [Зоны доставки на карте — полигоны, цена и минимум во Вместе](https://vsevmeste.space/blog/zony-dostavki-na-karte): Как задать зоны доставки во Вместе: полигоны на карте, отдельная цена и минимум заказа по зоне. Для кафе, магазина и самовывоза рядом с доставкой.
 - [Для бизнеса — онлайн-запись, QR-меню и кабинет | Вместе](https://vsevmeste.space/businesses): Вместе для салонов, автосервисов и кафе: онлайн-запись без комиссии с визита, QR-меню, чаты, сотрудники. Бесплатный тариф без срока, Бизнес — 990 ₽/мес. Запуск за вечер.
 - [Вместе в Челябинске — онлайн-запись и QR-меню | vsevmeste](https://vsevmeste.space/city/chelyabinsk): Вместе в Челябинске: онлайн-запись для салонов и автосервисов, меню кафе по QR, карта организаций и чаты.
 - [Вместе в Екатеринбурге — онлайн-запись и QR-меню | vsevmeste](https://vsevmeste.space/city/ekaterinburg): Вместе в Екатеринбурге: запись в салоны и автосервисы, меню кафе по QR, карта организаций и чаты с клиентами.
@@ -87,5 +87,5 @@
 
 ## Articles
 
-- [Синхронизация с Google и Яндекс Календарём](https://vsevmeste.space/blog/sinhronizaciya-s-google-i-yandex-kalendarem)
-- [Telegram-напоминания для салона](https://vsevmeste.space/blog/telegram-napominaniya-organizacii)
+- [Синхронизация с Google и Яндекс Календарём — ICS из Вместе](https://vsevmeste.space/blog/sinhronizaciya-s-google-i-yandex-kalendarem): Как подписаться на расписание Вместе в Google Calendar и Яндекс Календаре по ICS-ссылке из настроек организации. Расписание ведёте в кабинете — слоты видны на телефоне.
+- [Telegram-напоминания для салона во Вместе — исходящие алерты](https://vsevmeste.space/blog/telegram-napominaniya-organizacii): Как работают Telegram-алерты во Вместе: исходящие напоминания о записи в чат организации и клиенту при привязанном боте. Чем это отличается от полноценного Telegram-чата.

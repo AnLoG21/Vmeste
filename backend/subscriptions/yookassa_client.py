@@ -30,6 +30,7 @@ def create_payment(
     secret_key: str | None = None,
     save_payment_method: bool = False,
     payment_method_id: str | None = None,
+    receipt: dict | None = None,
 ) -> dict | None:
     sid = shop_id or settings.YOOKASSA_SHOP_ID
     secret = secret_key or settings.YOOKASSA_SECRET_KEY
@@ -48,6 +49,8 @@ def create_payment(
         payload["payment_method_id"] = str(payment_method_id)
     if save_payment_method and not payment_method_id:
         payload["save_payment_method"] = True
+    if receipt:
+        payload["receipt"] = receipt
     auth = base64.b64encode(f"{sid}:{secret}".encode()).decode()
     req = urllib.request.Request(
         "https://api.yookassa.ru/v3/payments",

@@ -85,6 +85,26 @@ class PaymentCreateOrgPaymentTests(SimpleTestCase):
         self.assertEqual(out["provider"], "yookassa")
         self.assertEqual(out["confirmation_url"], "https://yookassa.test/pay")
         mock_yk.assert_called_once()
+        self.assertIsNone(mock_yk.call_args.kwargs.get("receipt"))
+
+    @override_settings(FRONTEND_URL="https://vsevmeste.space")
+    @patch("payments.gateway.yookassa_create")
+    def test_create_org_payment_yookassa_with_receipt(self, mock_yk):
+        mock_yk.return_value = {
+            "id": "yk-2",
+            "status": "pending",
+            "confirmation": {"confirmation_url": "https://yookassa.test/pay2"},
+        }
+        receipt = {"customer": {"phone": "79001112233"}, "items": [], "tax_system_code": 2}
+        create_org_payment(
+            provider_code="yookassa",
+            creds={"shop_id": "shop", "secret_key": "secret"},
+            amount="200.00",
+            description="С чеком",
+            return_url="https://vsevmeste.space/pay/return",
+            receipt=receipt,
+        )
+        self.assertEqual(mock_yk.call_args.kwargs.get("receipt"), receipt)
 
     @override_settings(FRONTEND_URL="https://vsevmeste.space")
     @patch("payments.gateway._cloudpayments_create")

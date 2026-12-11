@@ -15,11 +15,21 @@ Allow: /android
 Allow: /o/
 Allow: /m/
 Allow: /s/
+Allow: /city
 Allow: /city/
 Allow: /legal/
 
 # Дубли HTML-файлов (канонические URL без .html)
 Disallow: /*.html$
+
+# Markdown twins — AI assistants may fetch; search bots should not index
+User-agent: Googlebot
+Disallow: /*.md$
+
+User-agent: Bingbot
+Disallow: /*.md$
+
+User-agent: *
 
 # Личный кабинет и приложение — не индексировать
 Disallow: /cabinet

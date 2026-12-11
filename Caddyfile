@@ -85,6 +85,9 @@ www.{$DOMAIN} {
 		not header_regexp User-Agent (?i)(Googlebot|Google-InspectionTool|Storebot-Google|bingbot|BingPreview|Yandex(Bot|RenderResourcesBot|Images|Webmaster|Metrika)|DuckDuckBot|Baiduspider|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|WhatsApp|Applebot|SemrushBot|AhrefsBot|DotBot|PetalBot|Discordbot)
 	}
 	# Города — SSR для всех UA
+	@seo_city_index {
+		path /city
+	}
 	@seo_city {
 		path_regexp seo_city ^/city/(moscow|spb|ekaterinburg|kazan|novosibirsk|nizhny|rostov|krasnodar|samara|chelyabinsk)/?$
 	}
@@ -134,6 +137,14 @@ www.{$DOMAIN} {
 			header_up X-Forwarded-Host {host}
 		}
 		reverse_proxy frontend:80 {
+			header_up Host {host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+	handle @seo_city_index {
+		rewrite * /api/users/seo/city/
+		reverse_proxy web:8000 {
 			header_up Host {host}
 			header_up X-Forwarded-Proto {scheme}
 			header_up X-Forwarded-Host {host}

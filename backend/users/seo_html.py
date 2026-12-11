@@ -501,6 +501,51 @@ class SeoShopHtmlView(View):
         )
 
 
+class SeoCityIndexHtmlView(View):
+    def get(self, request):
+        crumbs = {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Главная", "item": f"{SITE_ORIGIN}/"},
+                {"@type": "ListItem", "position": 2, "name": "Города", "item": f"{SITE_ORIGIN}/city"},
+            ],
+        }
+        collection = {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "Города Вместе",
+            "description": (
+                "Городской раздел Вместе: салоны, автосервисы и кафе по городам России. "
+                "Выберите город — карта, онлайн-запись и публичные страницы организаций."
+            ),
+            "url": f"{SITE_ORIGIN}/city",
+            "hasPart": [
+                {
+                    "@type": "WebPage",
+                    "name": f"Вместе · {title}",
+                    "url": f"{SITE_ORIGIN}/city/{key}",
+                }
+                for key, title in CITY_SITEMAP
+            ],
+        }
+        return render(
+            request,
+            "seo/city_index.html",
+            _base_ctx(
+                title="Города Вместе — онлайн-запись и локальный бизнес | vsevmeste",
+                description=(
+                    "Городской раздел Вместе: салоны, автосервисы и кафе по городам России. "
+                    "Выберите город — карта, онлайн-запись и публичные страницы организаций."
+                ),
+                canonical=f"{SITE_ORIGIN}/city",
+                robots="index,follow",
+                cities=CITY_SITEMAP,
+                json_ld=json.dumps([collection, crumbs], ensure_ascii=False),
+            ),
+        )
+
+
 class SeoCityHtmlView(View):
     def get(self, request, city_key):
         city_key = (city_key or "").strip().lower()
@@ -561,7 +606,7 @@ class SeoCityHtmlView(View):
                 "@type": "BreadcrumbList",
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": "Главная", "item": f"{SITE_ORIGIN}/"},
-                    {"@type": "ListItem", "position": 2, "name": "Для бизнеса", "item": f"{SITE_ORIGIN}/businesses"},
+                    {"@type": "ListItem", "position": 2, "name": "Города", "item": f"{SITE_ORIGIN}/city"},
                     {
                         "@type": "ListItem",
                         "position": 3,
