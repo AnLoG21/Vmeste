@@ -2013,6 +2013,189 @@ html.native-app .landing-live-glow {
   margin: 4px 0 0;
 }
 
+.landing-live-grid {
+  gap: 18px 20px;
+}
+
+.landing-live-card.landing-demo-sphere,
+.landing-live-card.landing-biz-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff8f2;
+  box-shadow: 0 1px 0 rgba(255, 191, 138, 0.35);
+  text-align: left;
+  color: inherit;
+  transition:
+    transform 320ms var(--ease-out),
+    box-shadow 320ms var(--ease-out);
+}
+
+.landing-live-card-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #1a1208;
+}
+
+.landing-live-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transform: scale(1.001);
+  transition: transform 700ms var(--ease-out);
+}
+
+.landing-live-card-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 42%, rgba(12, 9, 6, 0.38) 100%);
+  opacity: 0.85;
+  transition: opacity 320ms var(--ease-out);
+}
+
+.landing-live-card-toast {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 8px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 248, 242, 0.28);
+  background: rgba(14, 10, 7, 0.78);
+  color: #fff8f2;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  pointer-events: none;
+  transition:
+    opacity 280ms var(--ease-out),
+    transform 380ms var(--ease-out);
+}
+
+.landing-live-card-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #ff9a3d;
+  box-shadow: 0 0 0 0 rgba(255, 154, 61, 0.55);
+}
+
+.landing-live-card-body {
+  display: grid;
+  gap: 5px;
+  padding: 14px 14px 16px;
+}
+
+.landing-live-card-body strong {
+  font-family: var(--font-display, Unbounded, sans-serif);
+  font-size: 1.05rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.landing-live-card-body > span:not(.landing-biz-link) {
+  color: rgba(26, 18, 8, 0.68);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.landing-live-card:hover,
+.landing-live-card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow:
+    0 18px 36px rgba(92, 42, 8, 0.14),
+    0 0 0 1px rgba(255, 122, 0, 0.22);
+  outline: none;
+  background: #fff8f2;
+  border-color: transparent;
+}
+
+.landing-live-card:hover .landing-live-card-img,
+.landing-live-card:focus-visible .landing-live-card-img {
+  transform: scale(1.07);
+}
+
+.landing-live-card:hover .landing-live-card-veil,
+.landing-live-card:focus-visible .landing-live-card-veil {
+  opacity: 1;
+}
+
+.landing-live-card:hover .landing-live-card-toast,
+.landing-live-card:focus-visible .landing-live-card-toast {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.landing-live-card:hover .landing-live-card-dot,
+.landing-live-card:focus-visible .landing-live-card-dot {
+  animation: landing-live-dot 1.4s ease-out infinite;
+}
+
+.landing-live-card:hover em,
+.landing-live-card:focus-visible em,
+.landing-live-card:hover .landing-biz-link,
+.landing-live-card:focus-visible .landing-biz-link {
+  color: var(--stamp, #ff7a00);
+}
+
+.landing-live-card.landing-demo-sphere::after,
+.landing-live-card.landing-biz-card::after {
+  content: none;
+  display: none;
+}
+
+@keyframes landing-live-dot {
+  0% { box-shadow: 0 0 0 0 rgba(255, 154, 61, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(255, 154, 61, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 154, 61, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-live-card,
+  .landing-live-card-img,
+  .landing-live-card-toast {
+    transition: none !important;
+  }
+
+  .landing-live-card:hover,
+  .landing-live-card:focus-visible {
+    transform: none;
+  }
+
+  .landing-live-card:hover .landing-live-card-img,
+  .landing-live-card:focus-visible .landing-live-card-img {
+    transform: none;
+  }
+
+  .landing-live-card:hover .landing-live-card-dot,
+  .landing-live-card:focus-visible .landing-live-card-dot {
+    animation: none;
+  }
+
+  .landing-live-card-toast {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .landing-demo-sphere {
   display: grid;
   gap: 6px;
@@ -4168,6 +4351,10 @@ html.native-app .landing-live-glow {
 
   .landing-demo-spheres--page {
     gap: 0;
+  }
+
+  .landing-demo-spheres--page.landing-live-grid {
+    gap: 14px;
   }
 }
 

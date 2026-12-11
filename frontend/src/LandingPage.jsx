@@ -32,6 +32,48 @@ import LandingAppMeet from "./motion/LandingAppMeet.jsx";
 import LandingProductFilm from "./motion/LandingProductFilm.jsx";
 import LandingHeroPadLive from "./motion/LandingHeroPadLive.jsx";
 
+const LIVE_BIZ_CARDS = {
+  salon: {
+    img: "/landing/biz/biz-salon.jpg",
+    live: "Новая запись · Анна · 10:00",
+  },
+  auto: {
+    img: "/landing/biz/biz-auto.jpg",
+    live: "Статус · диагностика → в работе",
+  },
+  cafe: {
+    img: "/landing/biz/biz-cafe.jpg",
+    live: "Стол 4 · заказ ушёл на кухню",
+  },
+  shop: {
+    img: "/landing/biz/biz-shop.jpg",
+    live: "Самовывоз готов · заказ #184",
+  },
+  market: {
+    img: "/landing/biz/biz-market.jpg",
+    live: "WB · отправление собрано",
+  },
+  custom: {
+    img: "/landing/biz/biz-custom.jpg",
+    live: "Сценарий · под ваш процесс",
+  },
+};
+
+function LiveCardMedia({ kind, alt = "" }) {
+  const card = LIVE_BIZ_CARDS[kind];
+  if (!card) return null;
+  return (
+    <span className="landing-live-card-media" aria-hidden="true">
+      <img className="landing-live-card-img" src={card.img} alt={alt} loading="lazy" decoding="async" />
+      <span className="landing-live-card-veil" />
+      <span className="landing-live-card-toast">
+        <span className="landing-live-card-dot" />
+        {card.live}
+      </span>
+    </span>
+  );
+}
+
 function formatPlanPrice(plan) {
   if (plan?.plan_type === "free" || plan?.slug === "starter") return "Бесплатно";
   if (plan?.plan_type === "trial") return "Бесплатно";
@@ -390,50 +432,60 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
             демо ваши правки очистятся.
           </p>
           <StaggerIn
-            className="landing-demo-spheres landing-demo-spheres--page"
+            className="landing-demo-spheres landing-demo-spheres--page landing-live-grid"
             itemSelector=":scope > .magnet-demo"
             scrub
             y={36}
             stagger={0.1}
           >
-            <Magnet as="div" className="magnet-demo" strength={0.22}>
-              <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("hair_salon")}>
-                <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="scissors" /></span>
-                <strong>Салон красоты</strong>
-                <span>Мастера, прайс, календарь записей</span>
-                <em>Открыть кабинет</em>
+            <Magnet as="div" className="magnet-demo" strength={0.18}>
+              <button type="button" className="landing-demo-sphere landing-live-card" onClick={() => startFromPage("hair_salon")}>
+                <LiveCardMedia kind="salon" />
+                <span className="landing-live-card-body">
+                  <strong>Салон красоты</strong>
+                  <span>Мастера, прайс, календарь записей</span>
+                  <em>Открыть кабинет</em>
+                </span>
               </button>
             </Magnet>
-            <Magnet as="div" className="magnet-demo" strength={0.22}>
-              <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("service_center")}>
-                <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="wrench" /></span>
-                <strong>Автосервис</strong>
-                <span>Приёмка, механики, слоты диагностики</span>
-                <em>Открыть кабинет</em>
+            <Magnet as="div" className="magnet-demo" strength={0.18}>
+              <button type="button" className="landing-demo-sphere landing-live-card" onClick={() => startFromPage("service_center")}>
+                <LiveCardMedia kind="auto" />
+                <span className="landing-live-card-body">
+                  <strong>Автосервис</strong>
+                  <span>Приёмка, механики, слоты диагностики</span>
+                  <em>Открыть кабинет</em>
+                </span>
               </button>
             </Magnet>
-            <Magnet as="div" className="magnet-demo" strength={0.22}>
-              <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("cafe_restaurant")}>
-                <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="utensils" /></span>
-                <strong>Кафе</strong>
-                <span>Зал, PIN столов, меню и заказы</span>
-                <em>Открыть кабинет</em>
+            <Magnet as="div" className="magnet-demo" strength={0.18}>
+              <button type="button" className="landing-demo-sphere landing-live-card" onClick={() => startFromPage("cafe_restaurant")}>
+                <LiveCardMedia kind="cafe" />
+                <span className="landing-live-card-body">
+                  <strong>Кафе</strong>
+                  <span>Зал, PIN столов, меню и заказы</span>
+                  <em>Открыть кабинет</em>
+                </span>
               </button>
             </Magnet>
-            <Magnet as="div" className="magnet-demo" strength={0.22}>
-              <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("shops")}>
-                <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="cart" /></span>
-                <strong>Магазин</strong>
-                <span>Каталог, склад, самовывоз и доставка</span>
-                <em>Открыть кабинет</em>
+            <Magnet as="div" className="magnet-demo" strength={0.18}>
+              <button type="button" className="landing-demo-sphere landing-live-card" onClick={() => startFromPage("shops")}>
+                <LiveCardMedia kind="shop" />
+                <span className="landing-live-card-body">
+                  <strong>Магазин</strong>
+                  <span>Каталог, склад, самовывоз и доставка</span>
+                  <em>Открыть кабинет</em>
+                </span>
               </button>
             </Magnet>
-            <Magnet as="div" className="magnet-demo" strength={0.22}>
-              <button type="button" className="landing-demo-sphere" onClick={() => startFromPage("marketplaces")}>
-                <span className="landing-demo-sphere-emoji" aria-hidden="true"><LandingIcon name="package" /></span>
-                <strong>Маркетплейсы</strong>
-                <span>Ozon и Wildberries: товары, заказы, аналитика</span>
-                <em>Открыть кабинет</em>
+            <Magnet as="div" className="magnet-demo" strength={0.18}>
+              <button type="button" className="landing-demo-sphere landing-live-card" onClick={() => startFromPage("marketplaces")}>
+                <LiveCardMedia kind="market" />
+                <span className="landing-live-card-body">
+                  <strong>Маркетплейсы</strong>
+                  <span>Ozon и Wildberries: товары, заказы, аналитика</span>
+                  <em>Открыть кабинет</em>
+                </span>
               </button>
             </Magnet>
           </StaggerIn>
@@ -562,61 +614,61 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           <p className="landing-section-lead">
             Подключайте готовую сферу с каталогом услуг — или закажите индивидуальную настройку.
           </p>
-          <StaggerIn className="landing-businesses-grid" itemSelector=":scope > a" scrub y={30} stagger={0.07}>
-            <a className="landing-biz-card" href="/salon">
-              <span className="landing-biz-emoji" aria-hidden="true">
-                <LandingIcon name="scissors" />
+          <StaggerIn className="landing-businesses-grid landing-live-grid" itemSelector=":scope > a" scrub y={30} stagger={0.07}>
+            <a className="landing-biz-card landing-live-card" href="/salon">
+              <LiveCardMedia kind="salon" />
+              <span className="landing-live-card-body">
+                <strong>Салоны красоты</strong>
+                <span>Запись, мастера, услуги</span>
+                <span className="landing-biz-link">Подробнее</span>
               </span>
-              <strong>Салоны красоты</strong>
-              <span>Запись, мастера, услуги</span>
-              <span className="landing-biz-link">Подробнее</span>
             </a>
-            <a className="landing-biz-card" href="/avtoservis">
-              <span className="landing-biz-emoji" aria-hidden="true">
-                <LandingIcon name="wrench" />
+            <a className="landing-biz-card landing-live-card" href="/avtoservis">
+              <LiveCardMedia kind="auto" />
+              <span className="landing-live-card-body">
+                <strong>Автосервисы</strong>
+                <span>VIN, приёмка, статусы ремонта</span>
+                <span className="landing-biz-link">Подробнее</span>
               </span>
-              <strong>Автосервисы</strong>
-              <span>VIN, приёмка, статусы ремонта</span>
-              <span className="landing-biz-link">Подробнее</span>
             </a>
-            <a className="landing-biz-card" href="/kafe">
-              <span className="landing-biz-emoji" aria-hidden="true">
-                <LandingIcon name="utensils" />
+            <a className="landing-biz-card landing-live-card" href="/kafe">
+              <LiveCardMedia kind="cafe" />
+              <span className="landing-live-card-body">
+                <strong>Кафе и рестораны</strong>
+                <span>Зал, QR, меню, оплата</span>
+                <span className="landing-biz-link">Подробнее</span>
               </span>
-              <strong>Кафе и рестораны</strong>
-              <span>Зал, QR, меню, оплата</span>
-              <span className="landing-biz-link">Подробнее</span>
             </a>
-            <a className="landing-biz-card" href="/businesses#shops">
-              <span className="landing-biz-emoji" aria-hidden="true">
-                <LandingIcon name="cart" />
+            <a className="landing-biz-card landing-live-card" href="/businesses#shops">
+              <LiveCardMedia kind="shop" />
+              <span className="landing-live-card-body">
+                <strong>Магазины</strong>
+                <span>Каталог, склад, доставка</span>
+                <span className="landing-biz-link">Подробнее</span>
               </span>
-              <strong>Магазины</strong>
-              <span>Каталог, склад, доставка</span>
-              <span className="landing-biz-link">Подробнее</span>
             </a>
-            <a className="landing-biz-card" href="/businesses#marketplaces">
-              <span className="landing-biz-emoji" aria-hidden="true">
-                <LandingIcon name="package" />
+            <a className="landing-biz-card landing-live-card" href="/businesses#marketplaces">
+              <LiveCardMedia kind="market" />
+              <span className="landing-live-card-body">
+                <strong>Маркетплейсы</strong>
+                <span>Ozon и Wildberries</span>
+                <span className="landing-biz-link">Подробнее</span>
               </span>
-              <strong>Маркетплейсы</strong>
-              <span>Ozon и Wildberries</span>
-              <span className="landing-biz-link">Подробнее</span>
             </a>
             <a
-              className="landing-biz-card landing-biz-card--more"
+              className="landing-biz-card landing-biz-card--more landing-live-card"
               href="#automation-request"
               onClick={(e) => {
                 e.preventDefault();
                 scrollToRequest();
               }}
             >
-              <span className="landing-biz-emoji" aria-hidden="true">
-                <LandingIcon name="sparkles" />
+              <LiveCardMedia kind="custom" />
+              <span className="landing-live-card-body">
+                <strong>Другая сфера</strong>
+                <span>Индивидуальная автоматизация</span>
+                <span className="landing-biz-link">Оставить заявку</span>
               </span>
-              <strong>Другая сфера</strong>
-              <span>Индивидуальная автоматизация</span>
-              <span className="landing-biz-link">Оставить заявку</span>
             </a>
           </StaggerIn>
         </section>
