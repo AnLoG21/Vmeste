@@ -292,12 +292,18 @@ export default function LandingProductFilm() {
       applyVisual(0);
       gsap.set(glass, { autoAlpha: 1, y: 0 });
 
-      // Enough travel so each second of footage has scroll room
+      // Enough travel so each second of footage has scroll room (shorter on phones)
       const travel = () => {
         const known = videos.reduce((sum, v) => sum + (Number.isFinite(v.duration) ? v.duration : 0), 0);
         const seconds = known > 8 ? known : SCENES.length * 5.2;
-        const px = seconds * (native || narrow ? 210 : 255);
-        return Math.max(window.innerHeight * (native ? 6.4 : 8.5), px);
+        const perSec = native ? 150 : narrow ? 165 : 255;
+        const minMul = native ? 4.6 : narrow ? 5.2 : 8.5;
+        const px = seconds * perSec;
+        return Math.max(window.innerHeight * minMul, px);
+      };
+
+      const setReelActive = (on) => {
+        document.documentElement.classList.toggle("landing-reel-active", Boolean(on));
       };
 
       ScrollTrigger.create({
@@ -309,6 +315,7 @@ export default function LandingProductFilm() {
         anticipatePin: 1,
         scrub: native || narrow ? 1.05 : 1.4,
         invalidateOnRefresh: true,
+        onToggle: (self) => setReelActive(self.isActive),
         onUpdate: (self) => {
           targetProgress = self.progress;
           ticking = true;
@@ -317,6 +324,7 @@ export default function LandingProductFilm() {
           targetProgress = self.progress;
           visualProgress = self.progress;
           applyVisual(visualProgress);
+          setReelActive(self.isActive);
         },
       });
 
@@ -332,6 +340,7 @@ export default function LandingProductFilm() {
       requestAnimationFrame(() => ScrollTrigger.refresh());
 
       return () => {
+        setReelActive(false);
         gsap.ticker.remove(tick);
         copyTween?.kill();
         videos.forEach((v) => v.pause());

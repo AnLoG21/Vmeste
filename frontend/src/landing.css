@@ -1209,13 +1209,53 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
 }
 
 @media (max-width: 700px) {
+  .landing-reel {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .landing-reel-pin {
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+
+  .landing-reel-hud {
+    top: max(12px, env(safe-area-inset-top, 0px));
+    left: 14px;
+    right: 14px;
+  }
+
+  .landing-reel-stage-label {
+    font-size: 1.05rem;
+  }
+
   .landing-reel-pop {
-    top: 14%;
-    max-width: min(210px, 58vw);
+    top: 12%;
+    right: 12px;
+    max-width: min(200px, 54vw);
+    padding: 10px 12px;
   }
 
   .landing-reel-glass {
-    padding: 18px 18px 16px;
+    left: 12px;
+    right: 12px;
+    bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    padding: 14px 14px 12px;
+  }
+
+  .landing-reel-title {
+    font-size: clamp(1.2rem, 5.8vw, 1.5rem);
+    max-width: none;
+  }
+
+  .landing-reel-text {
+    font-size: 0.9rem;
+    max-width: none;
+    line-height: 1.4;
   }
 }
 
@@ -2976,12 +3016,13 @@ html.native-app .landing-live-glow {
 
   .landing-hero {
     grid-template-columns: 1fr;
-    gap: 22px;
+    gap: 16px;
     min-height: 0;
     padding:
-      20px
-      var(--landing-gutter)
-      36px;
+      12px
+      max(14px, env(safe-area-inset-right, 0px), var(--landing-gutter))
+      28px
+      max(14px, env(safe-area-inset-left, 0px), var(--landing-gutter));
   }
 
   .landing-hero-visual {
@@ -2995,7 +3036,7 @@ html.native-app .landing-live-glow {
     width: 100%;
     transform: none;
     border-radius: 14px;
-    padding: 18px 16px 12px;
+    padding: 14px 14px 10px;
   }
 
   .landing-hero-pad::after {
@@ -3003,24 +3044,35 @@ html.native-app .landing-live-glow {
     bottom: 12px;
   }
 
+  .landing-hero-pad-list li {
+    padding: 8px 0;
+    font-size: 0.92rem;
+  }
+
+  .landing-hero-pad-list li.is-muted {
+    display: none;
+  }
+
   .landing-hero-glow {
-    height: 360px;
-    opacity: 0.8;
+    height: 280px;
+    opacity: 0.75;
   }
 
   .landing-brand-mark {
-    font-size: clamp(2.4rem, 12vw, 3.2rem);
-    margin-bottom: 12px;
+    font-size: clamp(2.1rem, 11vw, 2.85rem);
+    margin-bottom: 8px;
   }
 
   .landing-hero-title {
     max-width: none;
-    font-size: clamp(1.35rem, 5.6vw, 1.7rem);
+    font-size: clamp(1.22rem, 5.2vw, 1.55rem);
+    line-height: 1.2;
   }
 
   .landing-hero-lead {
-    margin-bottom: 20px;
-    font-size: 1rem;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+    max-width: none;
   }
 
   .landing-features {
@@ -4360,11 +4412,20 @@ html.native-app .landing-live-glow {
 
 @media (max-width: 520px) {
   .landing-hero {
-    padding-top: 16px;
+    padding-top: 10px;
+    gap: 12px;
   }
 
   .landing-hero-visual {
-    gap: 10px;
+    gap: 8px;
+  }
+
+  .landing-hero-pad-head {
+    gap: 8px;
+  }
+
+  .landing-hero-pad-head strong {
+    font-size: 0.95rem;
   }
 
   .landing-hero-card {
@@ -4383,6 +4444,10 @@ html.native-app .landing-live-glow {
   .landing-hero-card p {
     margin: 2px 0 0;
     font-size: 0.9rem;
+  }
+
+  .landing-btn {
+    min-height: 46px;
   }
 
   .cookie-consent {
