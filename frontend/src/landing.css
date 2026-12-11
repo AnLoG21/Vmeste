@@ -1208,6 +1208,29 @@ html[data-landing-section="faq"] .landing-header-nav a[data-nav="faq"]::after {
   }
 }
 
+/* Phone / touch: drop expensive layer promotion — lite film path already avoids seeks. */
+@media (max-width: 900px), (hover: none) {
+  .landing-reel-layer,
+  .landing-reel-progress-fill,
+  .landing-reel-pop,
+  .landing-reel-glass {
+    will-change: auto;
+  }
+
+  .landing-reel-layer {
+    backface-visibility: visible;
+  }
+
+  .landing-reel-video {
+    /* Prefer compositor-friendly paint; avoid forced 3D on every frame */
+    transform: none;
+  }
+
+  .landing-reel-pop {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+}
+
 @media (max-width: 700px) {
   .landing-reel {
     width: 100%;

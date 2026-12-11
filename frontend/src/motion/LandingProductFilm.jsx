@@ -101,8 +101,9 @@ function scrubTo(video, t) {
 }
 
 /**
- * True scroll-scrubbed product film: videos stay paused; currentTime
- * is driven only by scroll progress. Stop scrolling → frame freezes.
+ * Desktop: true scroll-scrub (paused videos, currentTime from scroll).
+ * Phone / touch: lite mode — no seek-scrub (decoder thrash). Scroll only
+ * crossfades scenes; the active clip plays normally.
  */
 export default function LandingProductFilm() {
   const rootRef = useRef(null);
@@ -115,6 +116,9 @@ export default function LandingProductFilm() {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const narrow = window.matchMedia("(max-width: 900px)").matches;
       const native = document.documentElement.classList.contains("native-app");
+      const coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      /** Mobile/touch cannot keep up with random-access video seeks. */
+      const lite = narrow || native || coarse;
       const pin = root.querySelector(".landing-reel-pin");
       const layers = [...root.querySelectorAll(".landing-reel-layer")];
       const videos = [...root.querySelectorAll(".landing-reel-video")];
@@ -136,13 +140,40 @@ export default function LandingProductFilm() {
       let visualProgress = 0;
       let ticking = false;
       let lastHud = -1;
+      let playingIndex = -1;
+      let lastLiteTop = -1;
+      let lastLiteOpacityBucket = -1;
 
       const ensureReady = (video) => {
         if (!video) return;
-        if (!video.src && video.dataset.src) {
+        if (!video.getAttribute("src") && video.dataset.src) {
           video.src = video.dataset.src;
           video.load();
         }
+      };
+
+      const playScene = (index) => {
+        if (index === playingIndex) return;
+        playingIndex = index;
+        const nextI = Math.min(SCENES.length - 1, index + 1);
+        ensureReady(videos[index]);
+        if (nextI !== index) ensureReady(videos[nextI]);
+        videos.forEach((v, i) => {
+          if (i === index) {
+            const start = () => {
+              try {
+                if (v.currentTime > 0.05) v.currentTime = 0;
+              } catch {
+                /* ignore */
+              }
+              v.play?.().catch(() => {});
+            };
+            if (v.readyState >= 2) start();
+            else v.addEventListener("loadeddata", start, { once: true });
+          } else if (!v.paused) {
+            v.pause();
+          }
+        });
       };
 
       const setCopy = (index, animate) => {
@@ -159,8 +190,9 @@ export default function LandingProductFilm() {
           dots.forEach((d, i) => d.classList.toggle("is-on", i === index));
         };
 
-        if (!animate || !glass) {
+        if (!animate || !glass || lite) {
           write();
+          if (glass && lite) gsap.set(glass, { autoAlpha: 1, y: 0 });
           return;
         }
 
@@ -180,7 +212,8 @@ export default function LandingProductFilm() {
         const local = raw - index;
         const next = Math.min(n - 1, index + 1);
 
-        const fadeT = smoothstep(1 - CROSSFADE, 1, local);
+        const fadeSpan = lite ? 0.22 : CROSSFADE;
+        const fadeT = smoothstep(1 - fadeSpan, 1, local);
         const weights = new Array(n).fill(0);
         weights[index] = mixOut(fadeT);
         if (next !== index) weights[next] = mixIn(fadeT);
@@ -193,40 +226,58 @@ export default function LandingProductFilm() {
           if (weights[i] > weights[topI]) topI = i;
         }
 
-        layers.forEach((layer, i) => {
-          const w = weights[i];
-          const on = w > HIDE_AT;
-          if (on) ensureReady(videos[i]);
-          gsap.set(layer, {
-            opacity: w,
-            visibility: on ? "visible" : "hidden",
-            zIndex: i === topI ? 4 : on ? 2 : 1,
-            force3D: true,
+        if (lite) {
+          // Throttle opacity writes — scroll remains smooth; decoder is not sought.
+          const opacityBucket = Math.floor(fadeT * 12) + topI * 20;
+          if (opacityBucket !== lastLiteOpacityBucket || topI !== lastLiteTop) {
+            lastLiteOpacityBucket = opacityBucket;
+            layers.forEach((layer, i) => {
+              const w = weights[i];
+              const on = w > HIDE_AT;
+              if (on) ensureReady(videos[i]);
+              layer.style.opacity = String(w);
+              layer.style.visibility = on ? "visible" : "hidden";
+              layer.style.zIndex = String(i === topI ? 4 : on ? 2 : 1);
+              layer.classList.toggle("is-on", i === topI);
+            });
+          }
+          if (topI !== lastLiteTop) {
+            lastLiteTop = topI;
+            playScene(topI);
+            setCopy(topI, false);
+          }
+        } else {
+          layers.forEach((layer, i) => {
+            const w = weights[i];
+            const on = w > HIDE_AT;
+            if (on) ensureReady(videos[i]);
+            gsap.set(layer, {
+              opacity: w,
+              visibility: on ? "visible" : "hidden",
+              zIndex: i === topI ? 4 : on ? 2 : 1,
+              force3D: true,
+            });
+            layer.classList.toggle("is-on", i === topI);
           });
-          layer.classList.toggle("is-on", i === topI);
-        });
 
-        // Frame-locked scrub: each scene plays 0→end only while it is primary.
-        // Incoming next stays on first frame during fade-in (do NOT scrub 0→0.2
-        // here — that replayed every scene opening twice). Outgoing stays on end.
-        const scrubLocal = (i, loc) => {
-          const video = videos[i];
-          if (!video || weights[i] < SHOW_AT) return;
-          ensureReady(video);
-          if (!video.paused) video.pause();
-          if (video.readyState < 1 || !Number.isFinite(video.duration) || video.duration <= 0) return;
-          scrubTo(video, clamp01(loc) * video.duration);
-        };
+          const scrubLocal = (i, loc) => {
+            const video = videos[i];
+            if (!video || weights[i] < SHOW_AT) return;
+            ensureReady(video);
+            if (!video.paused) video.pause();
+            if (video.readyState < 1 || !Number.isFinite(video.duration) || video.duration <= 0) return;
+            scrubTo(video, clamp01(loc) * video.duration);
+          };
 
-        scrubLocal(index, local);
-        if (next !== index && weights[next] > SHOW_AT) scrubLocal(next, 0);
-        if (index > 0 && weights[index - 1] > SHOW_AT) scrubLocal(index - 1, 0.98);
+          scrubLocal(index, local);
+          if (next !== index && weights[next] > SHOW_AT) scrubLocal(next, 0);
+          if (index > 0 && weights[index - 1] > SHOW_AT) scrubLocal(index - 1, 0.98);
 
-        if (topI + 1 < n) ensureReady(videos[topI + 1]);
+          if (topI + 1 < n) ensureReady(videos[topI + 1]);
+          setCopy(topI, true);
+        }
 
-        setCopy(topI, true);
-
-        const hudBucket = Math.floor(p * 120);
+        const hudBucket = Math.floor(p * (lite ? 40 : 120));
         if (hudBucket !== lastHud) {
           lastHud = hudBucket;
           if (fill) fill.style.transform = `scaleX(${p})`;
@@ -237,28 +288,34 @@ export default function LandingProductFilm() {
         }
 
         if (pop) {
-          const mid = smoothstep(0.22, 0.4, local) * (1 - smoothstep(0.7, 0.9, local));
-          const popA = mid * (1 - fadeT * 0.92);
-          gsap.set(pop, {
-            opacity: popA,
-            y: (1 - popA) * 10,
-            scale: 0.985 + popA * 0.015,
-            force3D: true,
-          });
+          if (lite) {
+            const show = local > 0.18 && local < 0.82;
+            pop.style.opacity = show ? "1" : "0";
+            pop.style.transform = show ? "translate3d(0,0,0)" : "translate3d(0,8px,0)";
+          } else {
+            const mid = smoothstep(0.22, 0.4, local) * (1 - smoothstep(0.7, 0.9, local));
+            const popA = mid * (1 - fadeT * 0.92);
+            gsap.set(pop, {
+              opacity: popA,
+              y: (1 - popA) * 10,
+              scale: 0.985 + popA * 0.015,
+              force3D: true,
+            });
+          }
         }
       };
 
       const tick = () => {
         if (!ticking) return;
         const delta = targetProgress - visualProgress;
-        if (Math.abs(delta) < 0.00003) {
+        if (Math.abs(delta) < (lite ? 0.0008 : 0.00003)) {
           visualProgress = targetProgress;
           applyVisual(visualProgress);
           ticking = false;
           return;
         }
         const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
-        const ease = native || narrow ? 8 : 5.4;
+        const ease = lite ? 14 : 5.4;
         visualProgress += delta * (1 - Math.exp(-dt * ease));
         applyVisual(visualProgress);
       };
@@ -267,19 +324,26 @@ export default function LandingProductFilm() {
         v.muted = true;
         v.defaultMuted = true;
         v.playsInline = true;
-        v.loop = false;
-        v.removeAttribute("loop");
+        v.loop = Boolean(lite);
+        if (lite) v.setAttribute("loop", "");
+        else v.removeAttribute("loop");
         v.pause();
         v.playbackRate = 1;
         v.setAttribute("playsinline", "");
         v.setAttribute("webkit-playsinline", "");
         v.setAttribute("muted", "");
-        v.preload = "auto";
+        v.preload = lite ? "none" : "auto";
+        // Lite: start without src so 6 clips are not decoded at once.
+        if (lite && v.dataset.src) {
+          v.removeAttribute("src");
+          v.load();
+        }
       });
 
-      videos.forEach((v) => ensureReady(v));
+      if (!lite) videos.forEach((v) => ensureReady(v));
 
       if (reduce) {
+        ensureReady(videos[0]);
         applyVisual(0);
         const v0 = videos[0];
         if (v0) {
@@ -291,19 +355,24 @@ export default function LandingProductFilm() {
 
       applyVisual(0);
       gsap.set(glass, { autoAlpha: 1, y: 0 });
+      if (lite) playScene(0);
 
-      // Enough travel so each second of footage has scroll room (shorter on phones)
+      // Desktop: long travel for frame scrub. Lite: short story beats only.
       const travel = () => {
+        if (lite) return Math.max(window.innerHeight * 3.1, SCENES.length * window.innerHeight * 0.55);
         const known = videos.reduce((sum, v) => sum + (Number.isFinite(v.duration) ? v.duration : 0), 0);
         const seconds = known > 8 ? known : SCENES.length * 5.2;
-        const perSec = native ? 150 : narrow ? 165 : 255;
-        const minMul = native ? 4.6 : narrow ? 5.2 : 8.5;
-        const px = seconds * perSec;
-        return Math.max(window.innerHeight * minMul, px);
+        return Math.max(window.innerHeight * 8.5, seconds * 255);
       };
 
       const setReelActive = (on) => {
         document.documentElement.classList.toggle("landing-reel-active", Boolean(on));
+        if (lite && !on && playingIndex >= 0) {
+          videos[playingIndex]?.pause();
+        }
+        if (lite && on && playingIndex >= 0) {
+          videos[playingIndex]?.play?.().catch(() => {});
+        }
       };
 
       ScrollTrigger.create({
@@ -312,8 +381,8 @@ export default function LandingProductFilm() {
         end: () => `+=${travel()}`,
         pin: pin || root,
         pinSpacing: true,
-        anticipatePin: 1,
-        scrub: native || narrow ? 1.05 : 1.4,
+        anticipatePin: lite ? 0 : 1,
+        scrub: lite ? 0.35 : 1.4,
         invalidateOnRefresh: true,
         onToggle: (self) => setReelActive(self.isActive),
         onUpdate: (self) => {
@@ -330,12 +399,14 @@ export default function LandingProductFilm() {
 
       gsap.ticker.add(tick);
 
-      videos.forEach((video) => {
-        video.addEventListener("loadedmetadata", () => {
-          ScrollTrigger.refresh();
-          applyVisual(visualProgress);
+      if (!lite) {
+        videos.forEach((video) => {
+          video.addEventListener("loadedmetadata", () => {
+            ScrollTrigger.refresh();
+            applyVisual(visualProgress);
+          });
         });
-      });
+      }
 
       requestAnimationFrame(() => ScrollTrigger.refresh());
 
@@ -360,11 +431,10 @@ export default function LandingProductFilm() {
             >
               <video
                 className="landing-reel-video"
-                src={scene.src}
                 data-src={scene.src}
                 muted
                 playsInline
-                preload="auto"
+                preload="none"
                 disablePictureInPicture
                 tabIndex={-1}
               />
