@@ -72,11 +72,11 @@ export default function LandingSmoothScroll({ children }) {
         autoToggle: true,
         allowNestedScroll: true,
         stopInertiaOnNavigate: true,
-        // Softer inertia so scrubbed GSAP panels feel buttery
-        duration: 1.25,
-        lerp: 0.075,
+        // Extra-soft inertia for cinematic scrub panels
+        duration: 1.45,
+        lerp: 0.055,
         smoothWheel: true,
-        wheelMultiplier: 0.92,
+        wheelMultiplier: 0.85,
       }}
     >
       {children}

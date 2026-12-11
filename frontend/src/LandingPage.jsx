@@ -29,9 +29,7 @@ import Magnet from "./motion/Magnet.jsx";
 import LandingScrollProgress from "./motion/LandingScrollProgress.jsx";
 import LandingScrollBlocks from "./motion/LandingScrollBlocks.jsx";
 import LandingAppMeet from "./motion/LandingAppMeet.jsx";
-import LandingFloatBand from "./motion/LandingFloatBand.jsx";
-import LandingLiveScene from "./motion/LandingLiveScene.jsx";
-import LandingNotifyScene from "./motion/LandingNotifyScene.jsx";
+import LandingProductFilm from "./motion/LandingProductFilm.jsx";
 import LandingHeroPadLive from "./motion/LandingHeroPadLive.jsx";
 
 function formatPlanPrice(plan) {
@@ -383,7 +381,7 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
           </div>
         </section>
 
-        <LandingFloatBand />
+        <LandingProductFilm />
 
         <section className="landing-section landing-reveal" id="demo">
           <h2>Живое демо кабинета</h2>
@@ -440,8 +438,6 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
             </Magnet>
           </StaggerIn>
         </section>
-
-        <LandingLiveScene />
 
         <LandingSectionFold
           alwaysFold
@@ -721,8 +717,6 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
             ))}
           </div>
         </LandingSectionFold>
-
-        <LandingNotifyScene />
 
         <section className="landing-section landing-pricing landing-reveal" ref={pricingRef} id="pricing">
           <h2>Тарифы и цены</h2>
