@@ -27,7 +27,7 @@ test.describe("Client delete account", () => {
 
     await expect.poll(() => postBody?.confirm, { timeout: 15_000 }).toBe("удалить");
     expect(postBody.password).toBe("DeleteMe123!");
-    await expect(page.getByRole("button", { name: "Войти", exact: true })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole("heading", { name: "Личный кабинет" })).toHaveCount(0);
+    await expect(page.locator(".landing-header-btn--login")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "Удаление аккаунта" })).toHaveCount(0);
   });
 });

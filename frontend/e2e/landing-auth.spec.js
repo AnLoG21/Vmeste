@@ -44,11 +44,13 @@ test.describe("Landing auth smoke", () => {
     });
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Вместе/i }).first()).toBeVisible({
+    await expect(
+      page.getByRole("heading", { name: /Онлайн-запись и кабинет/i }).first(),
+    ).toBeVisible({
       timeout: 20_000,
     });
 
-    await page.getByRole("button", { name: "Уже есть аккаунт — войти" }).click();
+    await page.locator(".landing-header-btn--login").click();
     await expect(page.getByPlaceholder("Логин")).toBeVisible({ timeout: 10_000 });
     await page.getByPlaceholder("Логин").fill("e2e-client");
     await page.getByPlaceholder("Пароль").fill("password123");
