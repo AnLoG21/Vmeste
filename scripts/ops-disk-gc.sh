@@ -91,14 +91,25 @@ prune() {
   report
 }
 
+trim_asterisk_logs() {
+  # Always reclaim Asterisk log volume bloat (can grow to tens of GB).
+  if [[ -d /var/lib/docker/volumes/vmeste_asterisk_logs ]]; then
+    echo "[disk-gc] trimming vmeste_asterisk_logs…"
+    find /var/lib/docker/volumes/vmeste_asterisk_logs -type f -size +10M -print -exec truncate -s 0 {} \; 2>/dev/null || true
+  fi
+}
+
 maybe_prune() {
   local cur
   cur="$(free_mb)"
+  # Cheap, always-on: Asterisk messages must not fill the disk again.
+  trim_asterisk_logs
   if [[ "${cur:-0}" -lt "$MIN_FREE_MB" ]]; then
     echo "[disk-gc] free ${cur}MiB < ${MIN_FREE_MB}MiB — running prune"
     prune
   else
-    echo "[disk-gc] free ${cur}MiB ≥ ${MIN_FREE_MB}MiB — skip prune"
+    echo "[disk-gc] free ${cur}MiB ≥ ${MIN_FREE_MB}MiB — skip full prune"
+    report
   fi
 }
 
