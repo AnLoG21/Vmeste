@@ -2315,6 +2315,7 @@ export default function App() {
     const bot = String(authProviders.telegram || "").replace(/^@/, "");
     if (!showAuthModal || !host || !bot) return undefined;
     host.innerHTML = "";
+    host.removeAttribute("data-tg-error");
     const script = document.createElement("script");
     script.src = "https://telegram.org/js/telegram-widget.js?22";
     script.async = true;
@@ -2325,7 +2326,24 @@ export default function App() {
     script.setAttribute("data-request-access", "write");
     script.setAttribute("data-onauth", "onTelegramAuth(user)");
     host.appendChild(script);
+
+    // Telegram injects English "Bot domain invalid" when the site host
+    // is not set for the bot in BotFather → /setdomain.
+    const showDomainHint = () => {
+      if (host.getAttribute("data-tg-error") === "1") return;
+      const text = (host.textContent || "").trim();
+      if (!/bot domain invalid/i.test(text)) return;
+      host.setAttribute("data-tg-error", "1");
+      host.innerHTML =
+        '<p class="auth-telegram-domain-hint">Telegram-вход недоступен на этом домене. В <strong>@BotFather</strong> для бота укажите домен сайта командой <code>/setdomain</code> (например <code>vsevmeste.space</code>, без https и www — или с www, если сайт открывается так).</p>';
+    };
+    const obs = new MutationObserver(showDomainHint);
+    obs.observe(host, { childList: true, subtree: true, characterData: true });
+    const timer = window.setTimeout(showDomainHint, 1200);
+
     return () => {
+      window.clearTimeout(timer);
+      obs.disconnect();
       host.innerHTML = "";
     };
   }, [showAuthModal, authProviders.telegram, authMode]);

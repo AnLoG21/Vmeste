@@ -8719,6 +8719,26 @@ html.native-app .page-logged .hero.top-row {
   display: block;
 }
 
+.auth-telegram-domain-hint {
+  margin: 0;
+  max-width: 28rem;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 122, 0, 0.35);
+  background: rgba(255, 247, 240, 0.95);
+  color: #5a3a22;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.auth-telegram-domain-hint code {
+  font-size: 0.84em;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(255, 191, 138, 0.35);
+}
+
 .auth-social-btn {
   display: inline-flex;
   align-items: center;
