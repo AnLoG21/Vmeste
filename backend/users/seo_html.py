@@ -5,11 +5,23 @@ from __future__ import annotations
 import html
 import json
 import re
+from decimal import Decimal
 
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.views import View
+
+
+def _json_ld_dumps(data) -> str:
+    """Serialize JSON-LD; Decimal (coords/prices) must not 500 the page."""
+
+    def _default(obj):
+        if isinstance(obj, Decimal):
+            return float(obj)
+        raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
+
+    return json.dumps(data, ensure_ascii=False, default=_default)
 
 from .city_seo import get_city_seo
 from .map_visibility import providers_visible_on_map
@@ -124,14 +136,14 @@ def _org_json_ld(payload: dict) -> list:
     if payload.get("organization_latitude") is not None and payload.get("organization_longitude") is not None:
         entity["geo"] = {
             "@type": "GeoCoordinates",
-            "latitude": payload["organization_latitude"],
-            "longitude": payload["organization_longitude"],
+            "latitude": float(payload["organization_latitude"]),
+            "longitude": float(payload["organization_longitude"]),
         }
     if payload.get("average_rating") and payload.get("reviews_count"):
         entity["aggregateRating"] = {
             "@type": "AggregateRating",
-            "ratingValue": payload["average_rating"],
-            "reviewCount": payload["reviews_count"],
+            "ratingValue": float(payload["average_rating"]),
+            "reviewCount": int(payload["reviews_count"]),
         }
     crumbs = {
         "@context": "https://schema.org",
@@ -270,7 +282,7 @@ class SeoOrgHtmlView(View):
                 og_image=og,
                 org=payload,
                 hours_lines=_hours_lines(payload.get("working_hours") or default_working_hours()),
-                json_ld=json.dumps(json_ld, ensure_ascii=False),
+                json_ld=_json_ld_dumps(json_ld),
             ),
         )
 
@@ -401,7 +413,7 @@ class SeoMenuHtmlView(View):
                 org_slug=provider.organization_slug,
                 address=addr,
                 menu=menu,
-                json_ld=json.dumps([menu_ld, crumbs], ensure_ascii=False),
+                json_ld=_json_ld_dumps([menu_ld, crumbs]),
             ),
         )
 
@@ -493,9 +505,8 @@ class SeoShopHtmlView(View):
                 shop_slug=provider.organization_slug,
                 address=addr,
                 products=products,
-                json_ld=json.dumps(
-                    [{k: v for k, v in store_ld.items() if v is not None}, crumbs],
-                    ensure_ascii=False,
+                json_ld=_json_ld_dumps(
+                    [{k: v for k, v in store_ld.items() if v is not None}, crumbs]
                 ),
             ),
         )
@@ -541,7 +552,7 @@ class SeoCityIndexHtmlView(View):
                 canonical=f"{SITE_ORIGIN}/city",
                 robots="index,follow",
                 cities=CITY_SITEMAP,
-                json_ld=json.dumps([collection, crumbs], ensure_ascii=False),
+                json_ld=_json_ld_dumps([collection, crumbs]),
             ),
         )
 
@@ -648,6 +659,6 @@ class SeoCityHtmlView(View):
                 city_faqs=city_faqs,
                 orgs=orgs,
                 cities=CITY_SITEMAP,
-                json_ld=json.dumps(json_ld, ensure_ascii=False),
+                json_ld=_json_ld_dumps(json_ld),
             ),
         )

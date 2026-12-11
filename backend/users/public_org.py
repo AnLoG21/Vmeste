@@ -108,6 +108,14 @@ SITEMAP_STATIC_URLS = (
     ("/contacts", "0.9", "monthly"),
     ("/offer", "0.8", "monthly"),
     ("/privacy", "0.6", "monthly"),
+    # Marketing demos (is_demo=True — excluded from dynamic org listing)
+    ("/o/demo-salon", "0.75", "weekly"),
+    ("/w/demo-salon", "0.75", "weekly"),
+    ("/o/demo-cafe", "0.75", "weekly"),
+    ("/m/demo-cafe", "0.75", "weekly"),
+    ("/o/demo-autoservice", "0.7", "weekly"),
+    ("/o/demo-shop", "0.7", "weekly"),
+    ("/s/demo-shop", "0.7", "weekly"),
 )
 
 
@@ -218,8 +226,17 @@ def build_public_org_payload(provider, request):
         "provider_sphere": provider.provider_sphere or "",
         "sphere_label": dict(User.ProviderSphere.choices).get(provider.provider_sphere or "", ""),
         "organization_address": provider.organization_address or "",
-        "organization_latitude": provider.organization_latitude,
-        "organization_longitude": provider.organization_longitude,
+        # JSON-LD / templates need plain floats — Decimal breaks json.dumps.
+        "organization_latitude": (
+            float(provider.organization_latitude)
+            if provider.organization_latitude is not None
+            else None
+        ),
+        "organization_longitude": (
+            float(provider.organization_longitude)
+            if provider.organization_longitude is not None
+            else None
+        ),
         "working_hours": hours,
         "phones": phones,
         "websites": websites,
