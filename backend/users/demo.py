@@ -58,6 +58,37 @@ DEMO_SPHERES = {
             {"username": "demo_auto_client_2", "first_name": "Андрей", "last_name": "Лебедев"},
         ],
     },
+    "driving_instructor": {
+        "username": "demo_instructor",
+        "email": "demo.instructor@vsevmeste.space",
+        "first_name": "Максим",
+        "last_name": "Орлов",
+        "organization_name": "Инструктор «Курс»",
+        "organization_slug": "demo-avtoinstruktor",
+        "address": "Москва, Ленинградский просп., 36",
+        "lat": Decimal("55.788420"),
+        "lng": Decimal("37.559180"),
+        "phone": "+7 495 000-66-77",
+        "label": "Автоинструктор",
+        "staff": [
+            {
+                "username": "demo_instructor_staff_1",
+                "first_name": "Максим",
+                "last_name": "Орлов",
+                "job_title": "Инструктор",
+            },
+            {
+                "username": "demo_instructor_staff_2",
+                "first_name": "Кирилл",
+                "last_name": "Васильев",
+                "job_title": "Инструктор",
+            },
+        ],
+        "clients": [
+            {"username": "demo_instructor_client_1", "first_name": "Артём", "last_name": "Никитин"},
+            {"username": "demo_instructor_client_2", "first_name": "София", "last_name": "Ершова"},
+        ],
+    },
     "cafe_restaurant": {
         "username": "demo_cafe",
         "email": "demo.cafe@vsevmeste.space",
@@ -637,6 +668,28 @@ def ensure_demo_world(*, sphere: str | None = None, reset: bool = True):
     for key in spheres:
         if key in DEMO_SPHERES:
             seed_sphere(key, reset=reset)
+
+
+def sphere_for_demo_slug(slug: str) -> str | None:
+    """Map public demo slug (/w/demo-…) to DEMO_SPHERES key."""
+    needle = (slug or "").strip().lower()
+    if not needle:
+        return None
+    for key, cfg in DEMO_SPHERES.items():
+        if (cfg.get("organization_slug") or "").lower() == needle:
+            return key
+    return None
+
+
+def ensure_demo_by_slug(slug: str, *, reset: bool = False):
+    """
+    Lazy-create a known demo org so /w/demo-… and /o/demo-… work before
+    someone opens cabinet demo-login.
+    """
+    sphere = sphere_for_demo_slug(slug)
+    if not sphere:
+        return None
+    return seed_sphere(sphere, reset=reset)
 
 
 def login_demo(sphere: str) -> dict:

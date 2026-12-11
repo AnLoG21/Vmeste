@@ -115,6 +115,8 @@ SITEMAP_STATIC_URLS = (
     ("/o/demo-cafe", "0.75", "weekly"),
     ("/m/demo-cafe", "0.75", "weekly"),
     ("/o/demo-autoservice", "0.7", "weekly"),
+    ("/o/demo-avtoinstruktor", "0.7", "weekly"),
+    ("/w/demo-avtoinstruktor", "0.75", "weekly"),
     ("/o/demo-shop", "0.7", "weekly"),
     ("/s/demo-shop", "0.7", "weekly"),
 )

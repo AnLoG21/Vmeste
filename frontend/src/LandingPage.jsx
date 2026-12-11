@@ -459,6 +459,16 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
               </button>
             </Magnet>
             <Magnet as="div" className="magnet-demo" strength={0.18}>
+              <button type="button" className="landing-demo-sphere landing-live-card" onClick={() => startFromPage("driving_instructor")}>
+                <LiveCardMedia kind="auto" />
+                <span className="landing-live-card-body">
+                  <strong>Автоинструктор</strong>
+                  <span>Занятия, слоты и напоминания ученикам</span>
+                  <em>Открыть кабинет</em>
+                </span>
+              </button>
+            </Magnet>
+            <Magnet as="div" className="magnet-demo" strength={0.18}>
               <button type="button" className="landing-demo-sphere landing-live-card" onClick={() => startFromPage("cafe_restaurant")}>
                 <LiveCardMedia kind="cafe" />
                 <span className="landing-live-card-body">

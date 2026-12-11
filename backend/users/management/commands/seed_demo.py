@@ -5,7 +5,7 @@ from users.demo import DEMO_SPHERES, ensure_demo_world
 
 
 class Command(BaseCommand):
-    help = "Создаёт общие демо-кабинеты (салон, автосервис, кафе, маркетплейсы) с тестовыми данными."
+    help = "Создаёт общие демо-кабинеты (салон, автосервис, автоинструктор, кафе, маркетплейсы, магазин)."
 
     def add_arguments(self, parser):
         parser.add_argument(

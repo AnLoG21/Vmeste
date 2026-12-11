@@ -15,6 +15,12 @@ const SPHERES = [
     text: "Приёмка, механики, слоты диагностики и записи клиентов.",
   },
   {
+    id: "driving_instructor",
+    icon: "wrench",
+    title: "Автоинструктор",
+    text: "Занятия в городе и на трассе, слоты и напоминания ученикам.",
+  },
+  {
     id: "cafe_restaurant",
     icon: "utensils",
     title: "Кафе",

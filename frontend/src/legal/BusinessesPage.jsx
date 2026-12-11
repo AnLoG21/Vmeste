@@ -266,7 +266,11 @@ export default function BusinessesPage() {
                   >
                     Подключить
                   </a>
-                  {biz.moreHref ? (
+                  {biz.id === "driving_instructor" ? (
+                    <a className="landing-btn landing-btn--outline" href="/w/demo-avtoinstruktor">
+                      Демо-запись
+                    </a>
+                  ) : biz.moreHref ? (
                     <a className="landing-btn landing-btn--outline" href={biz.moreHref}>
                       Подробнее
                     </a>

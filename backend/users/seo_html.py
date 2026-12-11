@@ -62,12 +62,28 @@ def _provider_by_slug(slug: str):
     slug = (slug or "").strip().lower()
     if not slug:
         return None
-    return User.objects.filter(
+    provider = User.objects.filter(
         role=User.Role.PROVIDER,
         is_active=True,
         map_hidden=False,
         organization_slug__iexact=slug,
     ).first()
+    if provider:
+        return provider
+    if slug.startswith("demo-"):
+        try:
+            from .demo import ensure_demo_by_slug
+
+            ensure_demo_by_slug(slug, reset=False)
+        except Exception:
+            return None
+        return User.objects.filter(
+            role=User.Role.PROVIDER,
+            is_active=True,
+            map_hidden=False,
+            organization_slug__iexact=slug,
+        ).first()
+    return None
 
 
 def _hours_spec(hours: dict) -> list:
@@ -241,16 +257,7 @@ class SeoPresenceView(View):
 class SeoOrgHtmlView(View):
     def get(self, request, slug):
         slug = (slug or "").strip().lower()
-        provider = (
-            User.objects.filter(
-                role=User.Role.PROVIDER,
-                is_active=True,
-                map_hidden=False,
-                organization_slug__iexact=slug,
-            ).first()
-            if slug
-            else None
-        )
+        provider = _provider_by_slug(slug) if slug else None
         if not provider:
             return render(
                 request,

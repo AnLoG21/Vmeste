@@ -29,11 +29,27 @@ def _provider_by_slug(slug: str):
     slug = (slug or "").strip()
     if not slug:
         return None
-    return (
+    provider = (
         User.objects.filter(role=User.Role.PROVIDER, is_active=True, organization_slug__iexact=slug)
         .exclude(provider_sphere=User.ProviderSphere.CAFE_RESTAURANT)
         .first()
     )
+    if provider:
+        return provider
+    # Public marketing demos: create on first /w/demo-… hit.
+    if slug.lower().startswith("demo-"):
+        try:
+            from users.demo import ensure_demo_by_slug
+
+            ensure_demo_by_slug(slug, reset=False)
+        except Exception:
+            return None
+        return (
+            User.objects.filter(role=User.Role.PROVIDER, is_active=True, organization_slug__iexact=slug)
+            .exclude(provider_sphere=User.ProviderSphere.CAFE_RESTAURANT)
+            .first()
+        )
+    return None
 
 
 def _get_or_create_guest_client(*, phone: str, name: str = ""):
