@@ -11,6 +11,7 @@ function publicCleanHtml() {
     ["/salon", "/salon.html"],
     ["/avtoservis", "/avtoservis.html"],
     ["/kafe", "/kafe.html"],
+    ["/avtoinstruktor", "/avtoinstruktor.html"],
   ]);
   return {
     name: "public-clean-html",

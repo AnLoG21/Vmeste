@@ -7,6 +7,7 @@ Allow: /privacy
 Allow: /businesses
 Allow: /salon
 Allow: /avtoservis
+Allow: /avtoinstruktor
 Allow: /kafe
 Allow: /blog
 Allow: /blog/

@@ -175,6 +175,9 @@ export default function CityPage({ cityKey }) {
             <a href="/avtoservis">Программа для автосервиса</a>
           </li>
           <li>
+            <a href="/avtoinstruktor">Онлайн-запись для автоинструктора</a>
+          </li>
+          <li>
             <a href="/kafe">QR-меню для кафе</a>
           </li>
           <li>

@@ -631,6 +631,14 @@ export default function LandingPage({ onLogin, onRegister, onStartDemo, sessionA
                 <span className="landing-biz-link">Подробнее</span>
               </span>
             </a>
+            <a className="landing-biz-card landing-live-card" href="/avtoinstruktor">
+              <LiveCardMedia kind="auto" />
+              <span className="landing-live-card-body">
+                <strong>Автоинструкторы</strong>
+                <span>Слоты занятий и напоминания ученикам</span>
+                <span className="landing-biz-link">Подробнее</span>
+              </span>
+            </a>
             <a className="landing-biz-card landing-live-card" href="/kafe">
               <LiveCardMedia kind="cafe" />
               <span className="landing-live-card-body">

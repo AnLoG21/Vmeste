@@ -79,6 +79,9 @@ export default function CityIndexPage() {
             <a href="/avtoservis">Автосервис</a>
           </li>
           <li>
+            <a href="/avtoinstruktor">Автоинструктор</a>
+          </li>
+          <li>
             <a href="/kafe">Кафе и ресторан</a>
           </li>
           <li>

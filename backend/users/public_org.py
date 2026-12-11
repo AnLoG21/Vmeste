@@ -41,6 +41,7 @@ SITEMAP_STATIC_URLS = (
     ("/city", "0.9", "weekly"),
     ("/salon", "0.9", "weekly"),
     ("/avtoservis", "0.9", "weekly"),
+    ("/avtoinstruktor", "0.9", "weekly"),
     ("/kafe", "0.9", "weekly"),
     ("/blog", "0.85", "weekly"),
     # All public blog posts (keep in sync with frontend/public/blog/*.html)
