@@ -45,6 +45,25 @@ const BUSINESSES = [
     ],
   },
   {
+    id: "driving_instructor",
+    emoji: "🚗",
+    accent: "#1f4e79",
+    title: "Автоинструктор",
+    lead: "Частные занятия: город, трасса, экзамен — ученик выбирает слот по ссылке, вы ведёте календарь и напоминания.",
+    highlights: [
+      "Каталог занятий с длительностью и ценой",
+      "Свободные окна вместо переписки «есть ли время?»",
+      "Исходящие напоминания ученикам",
+      "Публичная ссылка /w/… и точка на карте",
+    ],
+    categories: [
+      { name: "Занятия", items: ["Город", "Трасса и площадка", "Подготовка к экзамену"] },
+      { name: "Запись", items: ["Слоты", "Виджет на сайт", "Предоплата"] },
+      { name: "Ученики", items: ["Напоминания", "История", "Отзывы"] },
+    ],
+    moreHref: "/avtoinstruktor",
+  },
+  {
     id: "cafe_restaurant",
     emoji: "🍽️",
     accent: "#8b3a2a",
@@ -241,12 +260,21 @@ export default function BusinessesPage() {
                   ))}
                 </div>
                 <div className="businesses-card-actions">
-                  <a className="landing-btn landing-btn--primary" href="/?register=1">
+                  <a
+                    className="landing-btn landing-btn--primary"
+                    href={`/?register=1&from=${biz.id === "driving_instructor" ? "avtoinstruktor" : biz.id}`}
+                  >
                     Подключить
                   </a>
-                  <a className="landing-btn landing-btn--outline" href="/#demo">
-                    Смотреть демо
-                  </a>
+                  {biz.moreHref ? (
+                    <a className="landing-btn landing-btn--outline" href={biz.moreHref}>
+                      Подробнее
+                    </a>
+                  ) : (
+                    <a className="landing-btn landing-btn--outline" href="/#demo">
+                      Смотреть демо
+                    </a>
+                  )}
                 </div>
               </section>
             ))}

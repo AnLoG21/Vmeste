@@ -155,7 +155,7 @@ def provider_catalog_status(provider) -> dict[str, Any]:
     }
 
 
-BOOKING_QUICK_START_SPHERES = frozenset({"hair_salon", "service_center"})
+BOOKING_QUICK_START_SPHERES = frozenset({"hair_salon", "service_center", "driving_instructor"})
 
 
 def run_provider_quick_start(
@@ -178,7 +178,9 @@ def run_provider_quick_start(
 
     sphere = (getattr(provider, "provider_sphere", "") or "").strip()
     if sphere not in BOOKING_QUICK_START_SPHERES:
-        raise ValueError("Быстрый старт доступен для салона красоты и сервисного центра.")
+        raise ValueError(
+            "Быстрый старт доступен для салона красоты, автосервиса и автоинструктора."
+        )
 
     activate_limit = max(1, min(20, int(activate_limit or 5)))
     days = max(1, min(14, int(days or 7)))

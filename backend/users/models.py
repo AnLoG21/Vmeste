@@ -12,6 +12,7 @@ class User(AbstractUser):
     class ProviderSphere(models.TextChoices):
         HAIR_SALON = "hair_salon", "Салон красоты"
         SERVICE_CENTER = "service_center", "Автосервис"
+        DRIVING_INSTRUCTOR = "driving_instructor", "Автоинструктор"
         CAFE_RESTAURANT = "cafe_restaurant", "Кафе и рестораны"
         MARKETPLACES = "marketplaces", "Маркетплейсы"
         SHOPS = "shops", "Магазины"

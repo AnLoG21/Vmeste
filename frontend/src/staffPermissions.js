@@ -65,7 +65,12 @@ export function staffPermLabelsForSphere(sphere) {
 }
 
 export function sphereUsesServiceAssignment(sphere) {
-  return sphere === "hair_salon" || sphere === "service_center" || !sphere;
+  return (
+    sphere === "hair_salon" ||
+    sphere === "service_center" ||
+    sphere === "driving_instructor" ||
+    !sphere
+  );
 }
 
 export const STAFF_PERM_DEFAULTS = {

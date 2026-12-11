@@ -721,6 +721,7 @@ export default function App() {
     : [
         { key: "hair_salon", value: "Салон красоты" },
         { key: "service_center", value: "Автосервис" },
+        { key: "driving_instructor", value: "Автоинструктор" },
         { key: "cafe_restaurant", value: "Кафе и рестораны" },
         { key: "marketplaces", value: "Маркетплейсы" },
         { key: "shops", value: "Магазины" },
@@ -2263,8 +2264,24 @@ export default function App() {
     }
     if (params.get("register") === "1" || params.get("auth") === "register") {
       openAuth("register");
+      const from = (params.get("from") || "").trim();
+      if (from === "avtoinstruktor" || from === "driving_instructor") {
+        setForm((prev) => ({
+          ...prev,
+          role: "provider",
+          provider_sphere: "driving_instructor",
+        }));
+        setRegisterStep(1);
+      } else if (from === "salon") {
+        setForm((prev) => ({ ...prev, role: "provider", provider_sphere: "hair_salon" }));
+      } else if (from === "avtoservis") {
+        setForm((prev) => ({ ...prev, role: "provider", provider_sphere: "service_center" }));
+      } else if (from === "kafe") {
+        setForm((prev) => ({ ...prev, role: "provider", provider_sphere: "cafe_restaurant" }));
+      }
       params.delete("register");
       params.delete("auth");
+      params.delete("from");
       const q = params.toString();
       window.history.replaceState({}, document.title, `${window.location.pathname}${q ? `?${q}` : ""}${window.location.hash || ""}`);
     } else if (params.get("login") === "1" || params.get("auth") === "login") {

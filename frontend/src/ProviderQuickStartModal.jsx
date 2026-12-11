@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 
-const BOOKING_QUICK_SPHERES = new Set(["hair_salon", "service_center"]);
+const BOOKING_QUICK_SPHERES = new Set(["hair_salon", "service_center", "driving_instructor"]);
 
 const SPHERE_FIRST_STEP = {
   cafe_restaurant: {

@@ -291,6 +291,7 @@ function boxStickerSvg() {
 export function sphereMapIconHref(sphere) {
   if (sphere === "hair_salon") return svgDataUrl(scissorsStickerSvg());
   if (sphere === "service_center") return svgDataUrl(wheelStickerSvg());
+  if (sphere === "driving_instructor") return svgDataUrl(wheelStickerSvg());
   if (sphere === "cafe_restaurant") return svgDataUrl(plateStickerSvg());
   if (sphere === "marketplaces") return svgDataUrl(boxStickerSvg());
   return svgDataUrl(defaultStickerSvg());
