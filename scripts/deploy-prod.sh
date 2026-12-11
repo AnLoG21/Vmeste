@@ -16,8 +16,9 @@ free_kb() { df -Pk / | awk 'NR==2 {print $4}'; }
 
 ensure_disk_space() {
   # Always trim Asterisk log volume first — it silently grew to ~21G once.
-  if [[ -x "$ROOT/scripts/ops-disk-gc.sh" ]]; then
-    "$ROOT/scripts/ops-disk-gc.sh" --report || true
+  if [[ -f "$ROOT/scripts/ops-disk-gc.sh" ]]; then
+    chmod +x "$ROOT/scripts/ops-disk-gc.sh" 2>/dev/null || true
+    bash "$ROOT/scripts/ops-disk-gc.sh" --report || true
   fi
   local free_mb=$(( $(free_kb) / 1024 ))
   echo "[deploy] free on /: ${free_mb} MiB (min ${MIN_FREE_MB})"

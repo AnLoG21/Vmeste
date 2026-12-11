@@ -62,3 +62,5 @@ Allow: /yandex_84ec889f078f5b2d.html
 Sitemap: https://vsevmeste.space/sitemap.xml
 
 # disk-gc 2026-12-11T10:50:47.5605979+03:00
+
+# gc2
