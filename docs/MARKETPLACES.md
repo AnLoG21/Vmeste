@@ -23,8 +23,8 @@
 | POST | `products/import/` | Выгрузка карточек |
 | POST | `products/import-status/` | Статус задачи Ozon |
 | POST | `products/fetch/` | Загрузка карточки с площадки |
-| POST | `products/sync-catalog/` | Подтянуть карточки с Ozon/WB в историю |
-| POST | `call/` | Универсальный вызов `action` Ozon/WB |
+| POST | `products/sync-catalog/` | Подтянуть карточки с Ozon/WB/Яндекс Маркет в историю |
+| POST | `call/` | Универсальный вызов `action` Ozon/WB/Яндекс |
 | POST | `media/` | Загрузка фото/видео |
 | GET | `logs/` | Логи API провайдера |
 | GET | `export/?export=csv\|xlsx` | Экспорт истории CSV/Excel |
@@ -95,8 +95,9 @@
 ## Яндекс Маркет
 
 Ключи в `MarketplaceSettings`: `yandex_market_api_key`, `yandex_market_campaign_id`.  
-Через `POST /call/` с `marketplace: "yandex"`: `campaigns.list`, `products.list`, `orders.list`, `orders.info`, `orders.label`, `orders.status`.  
-Campaign ID подставляется из настроек, если не передан в `params.campaignId`.
+Через `POST /call/` с `marketplace: "yandex"`: `campaigns.list`, `products.list`, `products.prices`, `products.stocks`, `products.stocks_info`, `orders.list`, `orders.info`, `orders.label`, `orders.status`.  
+Campaign ID подставляется из настроек, если не передан в `params.campaignId`.  
+Ключ Ozon для вызовов Яндекса не нужен: пустые ключи Ozon не блокируют Яндекс.
 
 ---
 
@@ -144,7 +145,7 @@ Campaign ID подставляется из настроек, если не пе
 
 ### Подтянуть каталог с площадки
 
-`POST /products/sync-catalog/` (кнопка «Подтянуть с площадки» во вкладке Товары) читает карточки Ozon/WB и пишет или обновляет локальную историю. Нужен боевой режим. Учитывайте лимит API около 2 запросов в секунду.
+`POST /products/sync-catalog/` (кнопка «Подтянуть с площадки» во вкладке Товары) читает карточки Ozon/WB/Яндекс Маркет и пишет или обновляет локальную историю. Нужен боевой режим. Для Яндекса обязательны Api-Key и Campaign ID; запрос идёт только в Partner API Яндекса. Учитывайте лимит API около 2 запросов в секунду.
 
 - Перед выгрузкой карточки проверяются: артикул, название, категория/тип, обязательные атрибуты, хотя бы одно фото с публичным URL. Ошибки API (rate limit, тариф отзывов и т.п.) показываются коротко по-русски.
 - Слайды витрины: в «Создать товар» визуальный редактор шаблонов (Fabric: текст/фигуры/кисть, `/card-designs/` + `canvas` JSON), генерация PNG. Есть стартовые макеты.

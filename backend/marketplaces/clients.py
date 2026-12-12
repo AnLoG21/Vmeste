@@ -124,6 +124,25 @@ def yandex_market_headers(settings: MarketplaceSettings) -> dict[str, str]:
     }
 
 
+def normalize_marketplace_key(value: str | None) -> str:
+    """Normalize UI/API marketplace aliases to ozon | wildberries | yandex."""
+    raw = str(value or "ozon").strip().lower()
+    if raw in ("wildberries", "wb"):
+        return "wildberries"
+    if raw in ("yandex", "yandex_market", "ym", "yandex-market"):
+        return "yandex"
+    if raw in ("ozon", ""):
+        return "ozon"
+    return raw
+
+
+def yandex_campaign_id(settings: MarketplaceSettings, override: str | int | None = None) -> str:
+    cid = str(override if override not in (None, "") else (settings.yandex_market_campaign_id or "")).strip()
+    if not cid:
+        raise MarketplaceError("Укажите Campaign ID Яндекс Маркета в Управлении.")
+    return cid
+
+
 def request_json(
     *,
     provider,
@@ -368,9 +387,7 @@ def fetch_yandex_order_label_pdf(
     campaign_id: int | str | None = None,
     label_format: str = "A7",
 ) -> bytes:
-    cid = str(campaign_id or settings.yandex_market_campaign_id or "").strip()
-    if not cid:
-        raise MarketplaceError("Укажите Campaign ID Яндекс Маркета в Управлении.")
+    cid = yandex_campaign_id(settings, campaign_id)
     oid = str(order_id).strip()
     if not oid:
         raise MarketplaceError("Укажите orderId Яндекс Маркета.")
@@ -735,6 +752,45 @@ def parse_wb_card(card: dict) -> dict:
     }
 
 
+def parse_yandex_offer(offer: dict) -> dict:
+    """Normalize Partner API campaign offer into local product_data shape."""
+    if not isinstance(offer, dict):
+        return {}
+    offer_id = str(offer.get("offerId") or offer.get("shopSku") or offer.get("offer_id") or "").strip()
+    price_obj = offer.get("campaignPrice") or offer.get("basicPrice") or {}
+    if not isinstance(price_obj, dict):
+        price_obj = {}
+    price = price_obj.get("value")
+    if price is None:
+        price = offer.get("price") or ""
+    stock = 0
+    for key in ("stock", "count", "warehouseStock"):
+        if offer.get(key) is not None:
+            try:
+                stock = max(stock, int(offer.get(key) or 0))
+            except (TypeError, ValueError):
+                pass
+    name = str(offer.get("name") or offer.get("offerName") or offer.get("title") or offer_id).strip()
+    return {
+        "offer_id": offer_id,
+        "vendor_code": offer_id,
+        "name": name,
+        "brand": str(offer.get("vendor") or offer.get("vendorName") or offer.get("brand") or "").strip(),
+        "price": str(price if price is not None else ""),
+        "stock": stock,
+        "description": str(offer.get("description") or "").strip(),
+        "barcode": str(offer.get("barcode") or "").strip(),
+        "category": "",
+        "type": "",
+        "characteristics": {},
+        "images": [],
+        "product_id": offer.get("marketSku") or offer.get("market_sku"),
+        "nm_id": None,
+        "status": str(offer.get("status") or "").strip(),
+        "available": offer.get("available"),
+    }
+
+
 def parse_ozon_product_item(item: dict) -> dict:
     """Map Ozon product info item to cabinet product form."""
     if not isinstance(item, dict):
@@ -802,14 +858,20 @@ def parse_ozon_product_item(item: dict) -> dict:
 def normalize_product_identifiers(product: dict, marketplace: str) -> dict:
     """Ensure vendor_code / nm_id / product_id are stored in product_data."""
     data = dict(product or {})
+    mp = normalize_marketplace_key(marketplace)
     offer_id = str(data.get("offer_id") or data.get("wb_sku") or data.get("vendor_code") or "").strip()
     if offer_id:
         data["offer_id"] = offer_id
-    if marketplace == "wildberries":
+    if mp == "wildberries":
         data["vendor_code"] = str(data.get("vendor_code") or offer_id).strip()
         nm = data.get("nm_id") or data.get("nmID") or data.get("nmId")
         if nm not in (None, ""):
             data["nm_id"] = int(nm) if str(nm).isdigit() else nm
+    elif mp == "yandex":
+        data["vendor_code"] = str(data.get("vendor_code") or offer_id).strip()
+        pid = data.get("product_id") or data.get("marketSku") or data.get("market_sku")
+        if pid not in (None, ""):
+            data["product_id"] = int(pid) if str(pid).isdigit() else pid
     else:
         pid = data.get("product_id") or data.get("ozon_product_id")
         if pid not in (None, ""):
@@ -819,13 +881,17 @@ def normalize_product_identifiers(product: dict, marketplace: str) -> dict:
 
 def validate_product_for_import(product: dict, marketplace: str) -> list[str]:
     errors: list[str] = []
+    mp = normalize_marketplace_key(marketplace)
     offer_id = str(product.get("offer_id") or product.get("wb_sku") or "").strip()
     name = str(product.get("name") or "").strip()
     if not offer_id:
         errors.append("Укажите артикул.")
     if not name:
         errors.append("Укажите название.")
-    if marketplace == "wildberries":
+    if mp == "yandex":
+        # Card upload to Yandex Market is not implemented yet; keep validation soft for local drafts.
+        return errors
+    if mp == "wildberries":
         if not str(product.get("category") or "").strip():
             errors.append("Выберите предмет Wildberries.")
     else:
@@ -1052,6 +1118,9 @@ WB_ACTIONS = {
 YANDEX_ACTIONS = {
     "campaigns.list": ("GET", f"{YANDEX_MARKET_BASE}/v2/campaigns"),
     "products.list": ("POST", f"{YANDEX_MARKET_BASE}/v2/campaigns/{{campaignId}}/offers"),
+    "products.prices": ("POST", f"{YANDEX_MARKET_BASE}/v2/campaigns/{{campaignId}}/offer-prices/updates"),
+    "products.stocks": ("PUT", f"{YANDEX_MARKET_BASE}/v2/campaigns/{{campaignId}}/offers/stocks"),
+    "products.stocks_info": ("POST", f"{YANDEX_MARKET_BASE}/v2/campaigns/{{campaignId}}/offers/stocks"),
     "orders.list": ("GET", f"{YANDEX_MARKET_BASE}/v2/campaigns/{{campaignId}}/orders"),
     "orders.info": ("GET", f"{YANDEX_MARKET_BASE}/v2/campaigns/{{campaignId}}/orders/{{orderId}}"),
     "orders.label": ("GET", f"{YANDEX_MARKET_BASE}/v2/campaigns/{{campaignId}}/orders/{{orderId}}/delivery/labels"),

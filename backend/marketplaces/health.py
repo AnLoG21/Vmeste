@@ -107,7 +107,17 @@ def structural_audit() -> list[dict[str, Any]]:
                 "detail": "Нет WB orders.stickers в таблице действий",
             }
         )
-    for key in ("campaigns.list", "orders.list", "orders.label"):
+    REQUIRED_YANDEX = {
+        "campaigns.list": "/v2/campaigns",
+        "products.list": "/v2/campaigns/{campaignId}/offers",
+        "products.prices": "/offer-prices/updates",
+        "products.stocks": "/offers/stocks",
+        "orders.list": "/v2/campaigns/{campaignId}/orders",
+        "orders.label": "/delivery/labels",
+        "orders.status": "/status",
+    }
+    for key, needle in REQUIRED_YANDEX.items():
+        url = (YANDEX_ACTIONS.get(key) or ("", ""))[1]
         if key not in YANDEX_ACTIONS:
             issues.append(
                 {
@@ -117,6 +127,25 @@ def structural_audit() -> list[dict[str, Any]]:
                     "detail": f"Нет Yandex action «{key}»",
                 }
             )
+            continue
+        if needle not in url:
+            issues.append(
+                {
+                    "marketplace": "yandex",
+                    "check": f"structural:{key}",
+                    "ok": False,
+                    "detail": f"Ожидался путь с «{needle}», сейчас: {url}",
+                }
+            )
+    if YANDEX_ACTIONS.get("products.list", ("", ""))[0] != "POST":
+        issues.append(
+            {
+                "marketplace": "yandex",
+                "check": "structural:products.list.method",
+                "ok": False,
+                "detail": "products.list Яндекс Маркета должен быть POST",
+            }
+        )
     if not issues:
         issues.append({"marketplace": "all", "check": "structural", "ok": True, "detail": "Пути API актуальны"})
     return issues
@@ -260,10 +289,25 @@ def live_probes_for_settings(s: MarketplaceSettings) -> list[dict[str, Any]]:
                     method="GET",
                     url=url,
                     headers=headers,
-                    params={"pageSize": 1},
+                    params={"limit": 1},
+                )
+
+            def ym_products():
+                from .clients import resolve_url
+
+                url = resolve_url(YANDEX_ACTIONS["products.list"][1], {"campaignId": cid})
+                request_json(
+                    provider=provider,
+                    marketplace="yandex",
+                    method="POST",
+                    url=url,
+                    headers=headers,
+                    json_body={},
+                    params={"limit": 1},
                 )
 
             out.append(_probe("orders.list", "yandex", ym_orders))
+            out.append(_probe("products.list", "yandex", ym_products))
 
     return out
 

@@ -27,16 +27,19 @@ from .clients import (
     humanize_api_error,
     is_retired_api_endpoint,
     normalize_marketplace_images,
+    normalize_marketplace_key,
     normalize_ozon_orders_list_payload,
     normalize_product_identifiers,
     ozon_headers,
     parse_ozon_product_item,
     parse_wb_card,
+    parse_yandex_offer,
     request_json,
     resolve_url,
     summarize_ozon_import_status,
     validate_product_for_import,
     wb_headers,
+    yandex_campaign_id,
     yandex_market_headers,
 )
 from .models import (
@@ -1001,7 +1004,9 @@ class MarketplaceOrderChatLinkView(APIView):
         order_id = str(data.get("order_id") or data.get("posting_number") or "").strip()
         if not order_id:
             return Response({"detail": "Укажите order_id / posting_number."}, status=400)
-        marketplace = "wildberries" if (data.get("marketplace") or "") == "wildberries" else "ozon"
+        marketplace = normalize_marketplace_key(data.get("marketplace"))
+        if marketplace not in ("ozon", "wildberries", "yandex"):
+            marketplace = "ozon"
         client = None
         client_id = data.get("client_id")
         if client_id not in (None, ""):
@@ -1039,7 +1044,7 @@ class MarketplaceImportView(APIView):
         if err:
             return err
         data = request.data if isinstance(request.data, dict) else {}
-        marketplace = (data.get("marketplace") or "ozon").strip()
+        marketplace = normalize_marketplace_key(data.get("marketplace"))
         products = data.get("products") if isinstance(data.get("products"), list) else []
         if not products:
             one = {k: data.get(k) for k in ("offer_id", "name", "brand", "price", "stock", "description", "images", "barcode", "category", "type", "characteristics", "wb_sku", "wb_images")}
@@ -1051,7 +1056,17 @@ class MarketplaceImportView(APIView):
             return Response({"detail": "Не больше 100 товаров за раз."}, status=400)
 
         s = _settings(provider)
-        mp_key = "wildberries" if marketplace == "wildberries" else "ozon"
+        if marketplace == "yandex":
+            return Response(
+                {
+                    "detail": "Выгрузка карточек на Яндекс Маркет пока не поддерживается. "
+                    "Доступны подтягивание каталога, заказы, цены/остатки и ярлыки."
+                },
+                status=400,
+            )
+        if marketplace not in ("ozon", "wildberries"):
+            return Response({"detail": "marketplace: ozon | wildberries | yandex"}, status=400)
+        mp_key = marketplace
         results = []
         for product in products:
             product = normalize_product_identifiers(dict(product), mp_key)
@@ -1147,9 +1162,9 @@ class MarketplaceCallView(APIView):
         if err:
             return err
         data = request.data if isinstance(request.data, dict) else {}
-        marketplace = (data.get("marketplace") or "ozon").strip()
-        if marketplace in ("yandex_market", "ym"):
-            marketplace = "yandex"
+        marketplace = normalize_marketplace_key(data.get("marketplace"))
+        if marketplace not in ("ozon", "wildberries", "yandex"):
+            return Response({"detail": "marketplace: ozon | wildberries | yandex"}, status=400)
         action = (data.get("action") or "").strip()
         payload = data.get("payload") if isinstance(data.get("payload"), dict) else {}
         extra = dict(data.get("params") if isinstance(data.get("params"), dict) else {})
@@ -1162,8 +1177,13 @@ class MarketplaceCallView(APIView):
             table = WB_ACTIONS
         if action not in table:
             return Response({"detail": f"Неизвестное действие: {action}"}, status=400)
-        if marketplace == "yandex" and "campaignId" not in extra and (s.yandex_market_campaign_id or "").strip():
-            extra["campaignId"] = s.yandex_market_campaign_id.strip()
+        if marketplace == "yandex" and not str(extra.get("campaignId") or "").strip():
+            try:
+                extra["campaignId"] = yandex_campaign_id(s)
+            except MarketplaceError as exc:
+                # campaigns.list does not need campaignId
+                if "{campaignId}" in table[action][1]:
+                    return Response({"detail": str(exc)}, status=400)
         method, url_tmpl = table[action]
         url = resolve_url(url_tmpl, extra)
         if "{" in url and "}" in url:
@@ -1207,13 +1227,41 @@ class MarketplaceCallView(APIView):
                 return Response(result)
 
             use_json = method in ("POST", "PUT", "PATCH")
-            json_body = payload if use_json else None
+            json_body = dict(payload) if use_json and isinstance(payload, dict) else (payload if use_json else None)
+            query_params: dict | None = None
             if marketplace == "ozon" and action == "orders.list" and isinstance(json_body, dict):
                 json_body = normalize_ozon_orders_list_payload(json_body)
+            if marketplace == "yandex":
+                # Partner API pagination: limit/pageToken are query params, not body fields.
+                query_params = {}
+                if isinstance(json_body, dict):
+                    for key in ("limit", "pageToken", "page_token"):
+                        if key in json_body and json_body[key] not in (None, ""):
+                            dest = "pageToken" if key in ("pageToken", "page_token") else key
+                            query_params[dest] = json_body.pop(key)
+                    # UI historically sent Ozon-shaped products.list body for non-WB tabs.
+                    if action == "products.list":
+                        json_body.pop("filter", None)
+                        json_body.pop("last_id", None)
+                        if "limit" not in query_params and json_body.get("pageSize") not in (None, ""):
+                            query_params["limit"] = json_body.pop("pageSize")
+                if method == "GET":
+                    query_params = dict(payload or {})
+                    if "pageSize" in query_params and "limit" not in query_params:
+                        query_params["limit"] = query_params.pop("pageSize")
+                    elif "pageSize" in query_params:
+                        query_params.pop("pageSize", None)
+                # Drop path-only keys from leftover params so they are not re-sent as query.
+                for path_key in ("campaignId", "orderId"):
+                    extra.pop(path_key, None)
+                    if query_params is not None:
+                        query_params.pop(path_key, None)
             if method in ("POST", "PUT") and not json_body:
                 json_body = {}
             if method == "PATCH" and not payload:
                 json_body = None
+            if query_params is None:
+                query_params = payload if method == "GET" else (extra or None)
             result = request_json(
                 provider=provider,
                 marketplace=marketplace,
@@ -1221,7 +1269,7 @@ class MarketplaceCallView(APIView):
                 url=url,
                 headers=headers,
                 json_body=json_body,
-                params=payload if method == "GET" else (extra or None),
+                params=query_params or None,
             )
             return Response(result)
         except MarketplaceError as exc:
@@ -1335,10 +1383,12 @@ class MarketplaceProductFetchView(APIView):
         if err:
             return err
         data = request.data if isinstance(request.data, dict) else {}
-        marketplace = (data.get("marketplace") or "ozon").strip()
+        marketplace = normalize_marketplace_key(data.get("marketplace"))
         offer_id = str(data.get("offer_id") or "").strip()
         if not offer_id:
             return Response({"detail": "Укажите артикул (offer_id)."}, status=400)
+        if marketplace not in ("ozon", "wildberries", "yandex"):
+            return Response({"detail": "marketplace: ozon | wildberries | yandex"}, status=400)
         s = _settings(provider)
         if s.environment != "prod":
             return Response({"detail": "Загрузка с площадки доступна в боевом режиме."}, status=400)
@@ -1362,6 +1412,34 @@ class MarketplaceProductFetchView(APIView):
                 if not card:
                     return Response({"detail": "Товар не найден на Wildberries."}, status=404)
                 product = parse_wb_card(card)
+                if not product.get("offer_id"):
+                    product["offer_id"] = offer_id
+                    product["vendor_code"] = offer_id
+            elif marketplace == "yandex":
+                cid = yandex_campaign_id(s)
+                url = resolve_url(YANDEX_ACTIONS["products.list"][1], {"campaignId": cid})
+                resp = request_json(
+                    provider=provider,
+                    marketplace="yandex",
+                    method="POST",
+                    url=url,
+                    headers=yandex_market_headers(s),
+                    json_body={"offerIds": [offer_id]},
+                )
+                result = resp.get("result") if isinstance(resp.get("result"), dict) else resp
+                offers = (result or {}).get("offers") or []
+                offer = next(
+                    (
+                        o
+                        for o in offers
+                        if isinstance(o, dict)
+                        and str(o.get("offerId") or o.get("shopSku") or "").strip() == offer_id
+                    ),
+                    offers[0] if offers and isinstance(offers[0], dict) else None,
+                )
+                if not offer:
+                    return Response({"detail": "Товар не найден на Яндекс Маркете."}, status=404)
+                product = parse_yandex_offer(offer)
                 if not product.get("offer_id"):
                     product["offer_id"] = offer_id
                     product["vendor_code"] = offer_id
@@ -1393,8 +1471,10 @@ class MarketplaceCatalogSyncView(APIView):
         if err:
             return err
         data = request.data if isinstance(request.data, dict) else {}
-        marketplace = (data.get("marketplace") or "ozon").strip()
-        mp_key = "wildberries" if marketplace == "wildberries" else "ozon"
+        marketplace = normalize_marketplace_key(data.get("marketplace"))
+        if marketplace not in ("ozon", "wildberries", "yandex"):
+            return Response({"detail": "marketplace: ozon | wildberries | yandex"}, status=400)
+        mp_key = marketplace
         limit = max(1, min(int(data.get("limit") or 50), 100))
         s = _settings(provider)
         if s.environment != "prod":
@@ -1426,6 +1506,44 @@ class MarketplaceCatalogSyncView(APIView):
                         skipped += 1
                         continue
                     products.append(product)
+            elif mp_key == "yandex":
+                cid = yandex_campaign_id(s)
+                url = resolve_url(YANDEX_ACTIONS["products.list"][1], {"campaignId": cid})
+                headers = yandex_market_headers(s)
+                page_token = ""
+                while len(products) < limit:
+                    chunk = min(200, limit - len(products))
+                    params = {"limit": chunk}
+                    if page_token:
+                        params["pageToken"] = page_token
+                    listing = request_json(
+                        provider=provider,
+                        marketplace="yandex",
+                        method="POST",
+                        url=url,
+                        headers=headers,
+                        json_body={},
+                        params=params,
+                    )
+                    result = listing.get("result") if isinstance(listing.get("result"), dict) else listing
+                    offers = (result or {}).get("offers") or []
+                    if not offers:
+                        break
+                    for offer in offers:
+                        if not isinstance(offer, dict):
+                            continue
+                        product = parse_yandex_offer(offer)
+                        if not str(product.get("offer_id") or "").strip():
+                            skipped += 1
+                            continue
+                        products.append(product)
+                        if len(products) >= limit:
+                            break
+                    paging = (result or {}).get("paging") if isinstance((result or {}).get("paging"), dict) else {}
+                    page_token = str(paging.get("nextPageToken") or "").strip()
+                    if not page_token or len(offers) < chunk:
+                        break
+                    time.sleep(0.3)
             else:
                 last_id = ""
                 offer_ids: list[str] = []
@@ -1549,8 +1667,15 @@ class MarketplaceProductsMergeView(APIView):
         if err:
             return err
         data = request.data if isinstance(request.data, dict) else {}
-        marketplace = (data.get("marketplace") or "ozon").strip()
-        mp_key = "wildberries" if marketplace == "wildberries" else "ozon"
+        marketplace = normalize_marketplace_key(data.get("marketplace"))
+        if marketplace == "yandex":
+            return Response(
+                {"detail": "Объединение вариантов для Яндекс Маркета пока не поддерживается."},
+                status=400,
+            )
+        if marketplace not in ("ozon", "wildberries"):
+            return Response({"detail": "marketplace: ozon | wildberries"}, status=400)
+        mp_key = marketplace
         action = (data.get("action") or "merge").strip()  # merge | ungroup
         ids = data.get("history_ids") if isinstance(data.get("history_ids"), list) else []
         try:
@@ -2172,11 +2297,7 @@ class MarketplaceOrderLabelView(APIView):
         if err:
             return err
         data = request.data if isinstance(request.data, dict) else {}
-        marketplace = str(data.get("marketplace") or "ozon").strip().lower()
-        if marketplace in ("yandex_market", "ym"):
-            marketplace = "yandex"
-        if marketplace == "wb":
-            marketplace = "wildberries"
+        marketplace = normalize_marketplace_key(data.get("marketplace"))
         s = _settings(provider)
         if s.environment != "prod":
             return Response(

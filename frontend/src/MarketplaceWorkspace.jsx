@@ -107,7 +107,8 @@ function historyHasSuccessfulImport(rows) {
 }
 
 function warehouseStorageKey(marketplace) {
-  return `vmeste_mp_warehouse_${marketplace === "wildberries" ? "wb" : "ozon"}`;
+  const key = marketplace === "wildberries" ? "wb" : marketplace === "yandex" ? "ym" : "ozon";
+  return `vmeste_mp_warehouse_${key}`;
 }
 
 function readStoredWarehouse(marketplace) {
@@ -133,7 +134,9 @@ const MEDIA_LIMITS = {
 };
 
 function mediaLimitsFor(marketplace) {
-  return marketplace === "wildberries" ? MEDIA_LIMITS.wildberries : MEDIA_LIMITS.ozon;
+  if (marketplace === "wildberries") return MEDIA_LIMITS.wildberries;
+  if (marketplace === "yandex") return MEDIA_LIMITS.ozon;
+  return MEDIA_LIMITS.ozon;
 }
 
 function isVideoMediaItem(item) {
@@ -1418,6 +1421,9 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
   async function submitOne(e) {
     e.preventDefault();
     await withBusy("create", async () => {
+      if (mp === "yandex") {
+        throw new Error("Выгрузка карточек на Яндекс Маркет пока не поддерживается. Можно подтянуть каталог, заказы и ярлыки.");
+      }
       if (settings?.environment !== "prod") {
         throw new Error("Для выгрузки включите «Боевой» режим в шаге «Ключи» / Управление.");
       }
@@ -2019,7 +2025,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
   async function sendPriceStockRows(rows) {
     const list = (rows || []).filter((r) => r.offer_id || r.nm_id || r.product_id);
     if (!list.length) throw new Error("Нет строк для обновления.");
-    if (list.some((r) => r.stock !== "" && r.stock != null) && !warehouseId) {
+    if (mp !== "yandex" && list.some((r) => r.stock !== "" && r.stock != null) && !warehouseId) {
       throw new Error("Укажите ID склада для обновления остатков.");
     }
     const withPrice = list.filter((r) => r.price !== "" && r.price != null);
@@ -2029,55 +2035,77 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       const protect = Boolean(settings?.price_protect_enabled ?? keysForm.price_protect_enabled);
       const floorPct = Math.max(0, Math.min(90, Number(settings?.price_min_floor_percent ?? keysForm.price_min_floor_percent ?? 10)));
       const disableAuto = Boolean(settings?.ozon_disable_auto_actions ?? keysForm.ozon_disable_auto_actions);
-      const payload =
-        mp === "wildberries"
-          ? {
-              data: withPrice.map((r) => ({
-                nmID: Number(r.nm_id || r.offer_id),
-                price: Number(r.price),
-                discount: protect ? 0 : 0,
-              })),
-            }
-          : {
-              prices: withPrice.map((r) => {
-                const priceNum = Number(String(r.price).replace(",", "."));
-                const minPrice =
-                  protect && Number.isFinite(priceNum)
-                    ? String(Math.max(1, Math.round(priceNum * (100 - floorPct)) / 100))
-                    : "0";
-                const item = {
-                  offer_id: r.offer_id,
-                  product_id: r.product_id ? Number(r.product_id) : undefined,
-                  price: String(r.price),
-                  old_price: "0",
-                  min_price: minPrice,
-                  currency_code: "RUB",
-                };
-                if (protect && disableAuto) item.auto_action_enabled = "DISABLED";
-                return item;
-              }),
+      let payload;
+      if (mp === "wildberries") {
+        payload = {
+          data: withPrice.map((r) => ({
+            nmID: Number(r.nm_id || r.offer_id),
+            price: Number(r.price),
+            discount: protect ? 0 : 0,
+          })),
+        };
+      } else if (mp === "yandex") {
+        payload = {
+          offers: withPrice.map((r) => ({
+            offerId: r.offer_id,
+            price: {
+              value: Number(String(r.price).replace(",", ".")),
+              currencyId: "RUR",
+            },
+          })),
+        };
+      } else {
+        payload = {
+          prices: withPrice.map((r) => {
+            const priceNum = Number(String(r.price).replace(",", "."));
+            const minPrice =
+              protect && Number.isFinite(priceNum)
+                ? String(Math.max(1, Math.round(priceNum * (100 - floorPct)) / 100))
+                : "0";
+            const item = {
+              offer_id: r.offer_id,
+              product_id: r.product_id ? Number(r.product_id) : undefined,
+              price: String(r.price),
+              old_price: "0",
+              min_price: minPrice,
+              currency_code: "RUB",
             };
+            if (protect && disableAuto) item.auto_action_enabled = "DISABLED";
+            return item;
+          }),
+        };
+      }
       last = await mpCall("products.prices", payload);
       showLive(last);
     }
     if (withStock.length) {
-      const payload =
-        mp === "wildberries"
-          ? {
-              stocks: withStock.map((r) => ({
-                sku: r.barcode || r.offer_id || String(r.nm_id || ""),
-                amount: Number(r.stock || 0),
-              })),
-            }
-          : {
-              stocks: withStock.map((r) => ({
-                offer_id: r.offer_id,
-                product_id: r.product_id ? Number(r.product_id) : undefined,
-                stock: Number(r.stock || 0),
-                warehouse_id: Number(warehouseId || 0),
-              })),
-            };
-      const params = mp === "wildberries" ? { warehouseId: warehouseId || "0" } : {};
+      let payload;
+      let params = {};
+      if (mp === "wildberries") {
+        payload = {
+          stocks: withStock.map((r) => ({
+            sku: r.barcode || r.offer_id || String(r.nm_id || ""),
+            amount: Number(r.stock || 0),
+          })),
+        };
+        params = { warehouseId: warehouseId || "0" };
+      } else if (mp === "yandex") {
+        payload = {
+          skus: withStock.map((r) => ({
+            sku: r.offer_id || String(r.product_id || ""),
+            items: [{ count: Number(r.stock || 0) }],
+          })),
+        };
+      } else {
+        payload = {
+          stocks: withStock.map((r) => ({
+            offer_id: r.offer_id,
+            product_id: r.product_id ? Number(r.product_id) : undefined,
+            stock: Number(r.stock || 0),
+            warehouse_id: Number(warehouseId || 0),
+          })),
+        };
+      }
       last = await mpCall("products.stocks", payload, params);
       showLive(last);
     }
@@ -2197,6 +2225,9 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       return;
     }
     await withBusy(ungroup ? "ungroup" : "merge", async () => {
+      if (mp === "yandex") {
+        throw new Error("Объединение вариантов для Яндекс Маркета пока не поддерживается.");
+      }
       const body = {
         marketplace: mp === "wildberries" ? "wildberries" : "ozon",
         action: ungroup ? "ungroup" : "merge",
@@ -2441,7 +2472,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       setProduct({ ...emptyProduct(), ...data.product });
       setEditingHistoryId(null);
       setTab("create");
-      setStatus(`Загружено с ${mp === "wildberries" ? "Wildberries" : "Ozon"}: ${offerId}`);
+      setStatus(`Загружено с ${mp === "wildberries" ? "Wildberries" : mp === "yandex" ? "Яндекс Маркет" : "Ozon"}: ${offerId}`);
       if (data.product?.category) {
         loadAttributesForCategory(String(data.product.category), String(data.product.type || "")).catch(() => {});
       }
@@ -2465,7 +2496,9 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       const payload =
         mp === "wildberries"
           ? { settings: { cursor: { limit: 100 }, filter: { withPhoto: -1 } } }
-          : { filter: { visibility: "ALL" }, last_id: "", limit: 100 };
+          : mp === "yandex"
+            ? { limit: 100 }
+            : { filter: { visibility: "ALL" }, last_id: "", limit: 100 };
       const data = await mpCall("products.list", payload);
       if (data?.sandbox) {
         setLive(null);
@@ -2545,7 +2578,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
           : mp === "yandex"
             ? {
                 status: orderStatusFilter || "PROCESSING",
-                pageSize: 50,
+                limit: 50,
               }
             : {
                 dir: "DESC",
@@ -2579,7 +2612,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
         body: JSON.stringify({
           marketplace: mp,
           order_id: row.number || row.id,
-          text: `Заказ ${mp === "wildberries" ? "WB" : "Ozon"} ${row.number || row.id}${row.sku ? ` · ${row.sku}` : ""}`,
+          text: `Заказ ${mp === "wildberries" ? "WB" : mp === "yandex" ? "Яндекс" : "Ozon"} ${row.number || row.id}${row.sku ? ` · ${row.sku}` : ""}`,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -2607,6 +2640,14 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     await withBusy("order-cancel", async () => {
       if (mp === "wildberries") {
         showLive(await mpCall("orders.cancel", {}, { id: row.id }));
+      } else if (mp === "yandex") {
+        showLive(
+          await mpCall(
+            "orders.status",
+            { order: { status: "CANCELLED" } },
+            { orderId: row.id || row.number },
+          ),
+        );
       } else {
         showLive(
           await mpCall("orders.cancel", {
@@ -2836,7 +2877,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
   async function exportHistoryServer(format = "csv") {
     await withBusy("export", async () => {
       const res = await authFetch(
-        `${base}/export/?export=${encodeURIComponent(format)}&marketplace=${mp === "wildberries" ? "wildberries" : "ozon"}`,
+        `${base}/export/?export=${encodeURIComponent(format)}&marketplace=${mp === "wildberries" ? "wildberries" : mp === "yandex" ? "yandex" : "ozon"}`,
       );
       if (!res.ok) throw new Error(await readError(res));
       const blob = await res.blob();
@@ -2884,7 +2925,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
 
   async function loadApiLogs() {
     await withBusy("logs", async () => {
-      const res = await authFetch(`${base}/logs/?limit=100&marketplace=${mp === "wildberries" ? "wb" : "ozon"}`);
+      const res = await authFetch(`${base}/logs/?limit=100&marketplace=${mp === "wildberries" ? "wb" : mp === "yandex" ? "yandex" : "ozon"}`);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Не удалось загрузить логи.");
       setLogRows(data.results || []);
@@ -3221,7 +3262,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
         method: "POST",
         body: JSON.stringify({
           ...replyTemplateForm,
-          marketplace: mp === "wildberries" ? "wildberries" : "ozon",
+          marketplace: mp === "wildberries" ? "wildberries" : mp === "yandex" ? "yandex" : "ozon",
         }),
       });
       if (!res.ok) throw new Error(await readError(res));
@@ -3813,8 +3854,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             <div className="cafe-form-panel">
               <h3>Яндекс Маркет</h3>
               <p className="muted">
-                Сейчас доступны ключи, проверка API, заказы и печать ярлыков. Выгрузка карточек и полный каталог появятся
-                позже. Этикетки на товары из истории уже печатаются кнопкой «Этикетка».
+                Доступны ключи, проверка API, подтягивание каталога, заказы, цены/остатки и ярлыки. Выгрузка новых
+                карточек на Маркет появится позже. Этикетки на товары из истории печатаются кнопкой «Этикетка».
               </p>
             </div>
           ) : null}
