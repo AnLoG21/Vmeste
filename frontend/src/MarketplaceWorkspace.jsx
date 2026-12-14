@@ -1208,6 +1208,12 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
   }, [canManageCatalog, API_URL, authFetch]);
 
   useEffect(() => {
+    if (tab !== "logs") return;
+    loadApiLogs().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, mp]);
+
+  useEffect(() => {
     const disk = new URLSearchParams(window.location.search).get("disk");
     if (!disk) return;
     if (disk === "ok") setStatus("Яндекс Диск подключён.");
@@ -2971,7 +2977,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
 
   async function loadApiLogs() {
     await withBusy("logs", async () => {
-      const res = await authFetch(`${base}/logs/?limit=100&marketplace=${mp === "wildberries" ? "wb" : mp === "yandex" ? "yandex" : "ozon"}`);
+      const mpKey = mp === "wildberries" ? "wildberries" : mp === "yandex" ? "yandex" : "ozon";
+      const res = await authFetch(`${base}/logs/?limit=100&marketplace=${mpKey}`);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Не удалось загрузить логи.");
       setLogRows(data.results || []);
@@ -3523,32 +3530,6 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
           <p className="mp-topbar-sub">{mpLabel}</p>
         </div>
 
-        <div
-          className={`mp-env-switch ${isSandbox ? "is-sandbox" : "is-live"}`}
-          role="group"
-          aria-label="Режим работы с площадками"
-        >
-          <span className="mp-env-switch-label">Режим</span>
-          <button
-            type="button"
-            className={isSandbox ? "is-active" : ""}
-            disabled={busy === "env" || !canViewKeys}
-            onClick={() => switchEnvironment("sandbox")}
-            title="Тестовый: запросы на площадки не уходят"
-          >
-            Тестовый
-          </button>
-          <button
-            type="button"
-            className={!isSandbox ? "is-active is-live" : ""}
-            disabled={busy === "env" || !canViewKeys}
-            onClick={() => switchEnvironment("prod")}
-            title="Боевой: реальные выгрузки, заказы и цены"
-          >
-            {busy === "env" ? "…" : "Боевой"}
-          </button>
-        </div>
-
         <div className="mp-toggle" role="group" aria-label="Площадка">
           <button type="button" className={mp === "ozon" ? "is-active" : ""} onClick={() => setMp("ozon")}>
             Ozon
@@ -3645,25 +3626,75 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       </header>
 
       <div className="mp-shell">
-        <nav className="mp-nav" aria-label="Разделы маркетплейсов">
-          {visibleTabs.map(([id, shortLabel, fullLabel]) => {
-            const n = notifByTab[id] || 0;
-            return (
-              <button
-                key={id}
-                type="button"
-                className={`mp-nav-item${tab === id ? " is-active" : ""}`}
-                onClick={() => goTab(id)}
-                title={fullLabel || shortLabel}
-              >
-                <span className="mp-nav-item-label">{shortLabel}</span>
-                {n > 0 ? <span className="mp-badge mp-badge-inline">{n}</span> : null}
-              </button>
-            );
-          })}
-        </nav>
+        <aside className="mp-side">
+          <div
+            className={`mp-env-switch mp-env-switch-side ${isSandbox ? "is-sandbox" : "is-live"}`}
+            role="group"
+            aria-label="Режим работы с площадками"
+          >
+            <span className="mp-env-switch-label">Режим</span>
+            <button
+              type="button"
+              className={isSandbox ? "is-active" : ""}
+              disabled={busy === "env" || !canViewKeys}
+              onClick={() => switchEnvironment("sandbox")}
+              title="Тестовый: запросы на площадки не уходят"
+            >
+              Тестовый
+            </button>
+            <button
+              type="button"
+              className={!isSandbox ? "is-active is-live" : ""}
+              disabled={busy === "env" || !canViewKeys}
+              onClick={() => switchEnvironment("prod")}
+              title="Боевой: реальные выгрузки, заказы и цены"
+            >
+              {busy === "env" ? "…" : "Боевой"}
+            </button>
+          </div>
+          <nav className="mp-nav" aria-label="Разделы маркетплейсов">
+            {visibleTabs.map(([id, shortLabel, fullLabel]) => {
+              const n = notifByTab[id] || 0;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`mp-nav-item${tab === id ? " is-active" : ""}`}
+                  onClick={() => goTab(id)}
+                  title={fullLabel || shortLabel}
+                >
+                  <span className="mp-nav-item-label">{shortLabel}</span>
+                  {n > 0 ? <span className="mp-badge mp-badge-inline">{n}</span> : null}
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
 
         <div className="mp-nav-mobile" role="navigation" aria-label="Разделы">
+          <div
+            className={`mp-env-switch mp-env-switch-mobile ${isSandbox ? "is-sandbox" : "is-live"}`}
+            role="group"
+            aria-label="Режим работы с площадками"
+          >
+            <span className="mp-env-switch-label">Режим</span>
+            <button
+              type="button"
+              className={isSandbox ? "is-active" : ""}
+              disabled={busy === "env" || !canViewKeys}
+              onClick={() => switchEnvironment("sandbox")}
+            >
+              Тестовый
+            </button>
+            <button
+              type="button"
+              className={!isSandbox ? "is-active is-live" : ""}
+              disabled={busy === "env" || !canViewKeys}
+              onClick={() => switchEnvironment("prod")}
+            >
+              {busy === "env" ? "…" : "Боевой"}
+            </button>
+          </div>
           {visibleTabs.map(([id, shortLabel]) => {
             const n = notifByTab[id] || 0;
             return (

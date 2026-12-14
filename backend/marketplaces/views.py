@@ -172,9 +172,12 @@ def _active_api_log_errors(provider, *, marketplace: str = "", limit: int = 20) 
     from django.db.models import Max
 
     qs = MarketplaceApiLog.objects.filter(provider=provider)
-    mp = (marketplace or "").strip()
-    if mp in ("ozon", "wildberries"):
-        qs = qs.filter(marketplace__in=[mp, "wb" if mp == "wildberries" else mp, ""])
+    mp = (marketplace or "").strip().lower()
+    # Do not include blank marketplace — that mixed WB/Ozon noise into every tab's alerts.
+    if mp in ("ozon", "yandex"):
+        qs = qs.filter(marketplace=mp)
+    elif mp in ("wildberries", "wb"):
+        qs = qs.filter(marketplace__in=["wildberries", "wb"])
 
     latest_rows = (
         qs.values("marketplace", "endpoint")
@@ -871,10 +874,13 @@ class MarketplaceAlertsView(APIView):
         if err:
             return err
         s = _settings(provider)
-        mp = (request.query_params.get("marketplace") or "").strip()
+        mp = (request.query_params.get("marketplace") or "").strip().lower()
         hist = MarketplaceProductHistory.objects.filter(provider=provider)
-        if mp in ("ozon", "wildberries"):
+        if mp in ("ozon", "yandex"):
             hist = hist.filter(marketplace=mp)
+        elif mp in ("wildberries", "wb"):
+            hist = hist.filter(marketplace__in=["wildberries", "wb"])
+            mp = "wildberries"
 
         low_stock = []
         failed_imports = []
@@ -2078,10 +2084,15 @@ class MarketplaceLogsView(APIView):
         if err:
             return err
         qs = MarketplaceApiLog.objects.filter(provider=provider)
-        mp = (request.query_params.get("marketplace") or "").strip()
-        if mp:
-            qs = qs.filter(marketplace__icontains=mp)
+        mp = (request.query_params.get("marketplace") or "").strip().lower()
+        if mp in ("ozon", "yandex"):
+            qs = qs.filter(marketplace=mp)
+        elif mp in ("wb", "wildberries"):
+            qs = qs.filter(marketplace__in=["wb", "wildberries"])
+        elif mp:
+            qs = qs.filter(marketplace=mp)
         limit = min(int(request.query_params.get("limit") or 100), 300)
+        qs = qs.order_by("-id")
         rows = [
             {
                 "id": row.id,

@@ -6,25 +6,28 @@
 }
 
 .mp-workspace.mp-ozon {
-  --mp-accent: #3d7eb5;
-  --mp-soft: #e7f3fb;
+  --mp-accent: #2f6fed;
+  --mp-accent-ink: #0b3d91;
+  --mp-soft: #e7f1ff;
   background:
-    radial-gradient(120% 80% at 12% 0%, rgba(180, 220, 245, 0.55), transparent 55%),
-    linear-gradient(165deg, #f4f9fd 0%, #e4f1fa 42%, #d5e8f6 100%);
-  border-color: #b7d3e8;
+    radial-gradient(120% 80% at 12% 0%, rgba(160, 200, 255, 0.55), transparent 55%),
+    linear-gradient(165deg, #f3f8ff 0%, #e4effc 42%, #d4e6fa 100%);
+  border-color: #a8c4ef;
 }
 
 .mp-workspace.mp-wb {
-  --mp-accent: #7a5ea8;
-  --mp-soft: #f2ecf8;
+  --mp-accent: #cb1d7a;
+  --mp-accent-ink: #7a104a;
+  --mp-soft: #fce8f2;
   background:
-    radial-gradient(120% 80% at 88% 0%, rgba(214, 198, 236, 0.55), transparent 55%),
-    linear-gradient(165deg, #f8f5fb 0%, #efe7f6 42%, #e5daf0 100%);
-  border-color: #d2c2e4;
+    radial-gradient(120% 80% at 88% 0%, rgba(245, 170, 210, 0.5), transparent 55%),
+    linear-gradient(165deg, #fff5fa 0%, #fce8f2 42%, #f6d5e6 100%);
+  border-color: #e8a8c8;
 }
 
 .mp-workspace.mp-ym {
-  --mp-accent: #b89612;
+  --mp-accent: #e0b412;
+  --mp-accent-ink: #5c4a08;
   --mp-soft: #fbf6e3;
   background:
     radial-gradient(120% 80% at 50% 0%, rgba(250, 230, 150, 0.45), transparent 55%),
@@ -616,10 +619,25 @@
   cursor: wait;
 }
 
+.mp-ozon .mp-toggle .is-active {
+  background: #2f6fed;
+  color: #fff;
+  border-color: #1f5bd6;
+  box-shadow: 0 4px 12px rgba(47, 111, 237, 0.28);
+}
+
+.mp-wb .mp-toggle .is-active {
+  background: #cb1d7a;
+  color: #fff;
+  border-color: #a51662;
+  box-shadow: 0 4px 12px rgba(203, 29, 122, 0.28);
+}
+
 .mp-ym .mp-toggle .is-active {
   background: #f5e08a;
   color: #3a3208;
   border-color: #e0c95a;
+  box-shadow: 0 4px 12px rgba(224, 180, 18, 0.28);
 }
 
 .mp-head-actions {
@@ -2142,10 +2160,8 @@ body.theme-dark .mp-lightbox-close {
 
 .mp-topbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "brand env"
-    "mp tools";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "brand mp tools";
   gap: 10px 14px;
   align-items: center;
   position: relative;
@@ -2178,22 +2194,33 @@ body.theme-dark .mp-lightbox-close {
 }
 
 .mp-env-switch {
-  grid-area: env;
-  display: inline-grid;
-  grid-template-columns: auto 1fr 1fr;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 4px;
-  align-items: center;
-  padding: 4px;
+  align-items: stretch;
+  padding: 6px;
   border-radius: 14px;
   border: 1px solid rgba(20, 40, 70, 0.14);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 4px 16px rgba(20, 40, 70, 0.08);
-  min-width: min(280px, 100%);
-  justify-self: end;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mp-env-switch-side {
+  margin: 0 0 10px;
+}
+
+.mp-env-switch-mobile {
+  display: none;
+  flex: 1 0 100%;
+  width: 100%;
+  grid-template-columns: auto 1fr 1fr;
+  margin: 0 0 6px;
 }
 
 .mp-env-switch-label {
-  padding: 0 6px 0 10px;
+  padding: 2px 8px 4px;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -2208,11 +2235,12 @@ body.theme-dark .mp-lightbox-close {
   background: transparent;
   color: #64748b;
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 750;
-  padding: 10px 14px;
+  padding: 9px 12px;
   border-radius: 10px;
   cursor: pointer;
+  text-align: left;
   transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
 }
 
@@ -2247,7 +2275,7 @@ body.theme-dark .mp-lightbox-close {
 .mp-topbar .mp-toggle {
   grid-area: mp;
   width: min(320px, 100%);
-  justify-self: start;
+  justify-self: center;
 }
 
 .mp-topbar-tools {
@@ -2269,7 +2297,7 @@ body.theme-dark .mp-lightbox-close {
 
 .mp-shell {
   display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
+  grid-template-columns: 176px minmax(0, 1fr);
   gap: 0 12px;
   align-items: start;
   min-width: 0;
@@ -2279,15 +2307,24 @@ body.theme-dark .mp-lightbox-close {
   overflow: visible;
 }
 
-.mp-nav {
+.mp-side {
   position: relative;
   z-index: var(--mp-z-nav);
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 14px 10px 24px 0;
+  gap: 0;
+  padding: 12px 10px 24px 0;
   border-right: 1px solid rgba(20, 40, 70, 0.1);
   align-self: start;
+  min-width: 0;
+}
+
+.mp-nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-self: stretch;
 }
 
 .mp-nav-item {
@@ -2575,15 +2612,8 @@ body.theme-dark .mp-lightbox-close {
     grid-template-columns: 1fr auto;
     grid-template-areas:
       "brand tools"
-      "env env"
       "mp mp";
     gap: 8px;
-  }
-
-  .mp-env-switch {
-    justify-self: stretch;
-    width: 100%;
-    min-width: 0;
   }
 
   .mp-topbar .mp-toggle {
@@ -2604,15 +2634,21 @@ body.theme-dark .mp-lightbox-close {
     gap: 0;
   }
 
-  .mp-nav {
+  .mp-side {
     display: none;
   }
 
   .mp-nav-mobile {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     position: relative;
     z-index: var(--mp-z-nav);
     grid-column: auto;
+  }
+
+  .mp-env-switch-mobile {
+    display: grid;
   }
 
   .mp-main {
@@ -2644,7 +2680,7 @@ body.theme-dark .mp-lightbox-close {
 
 @media (min-width: 1100px) {
   .mp-topbar {
-    grid-template-columns: minmax(140px, 1fr) auto minmax(240px, 320px) auto;
-    grid-template-areas: "brand env mp tools";
+    grid-template-columns: minmax(140px, 1fr) minmax(240px, 320px) auto;
+    grid-template-areas: "brand mp tools";
   }
 }

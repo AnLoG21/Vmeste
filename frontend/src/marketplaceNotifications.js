@@ -45,15 +45,28 @@ export function buildMarketplaceNotifications({
     });
   }
 
+  // Collapse identical API failures (same hint across endpoints) into one card.
+  const logGroups = new Map();
   for (const row of alerts?.log_errors || []) {
-    const hint = String(row.hint || row.error || "Ошибка API").trim();
+    const hint = String(row.hint || row.error || "Ошибка API").trim() || "Ошибка API";
+    const key = hint.toLowerCase().replace(/\s+/g, " ").slice(0, 180);
+    const prev = logGroups.get(key);
+    if (prev) {
+      prev.count += 1;
+      prev.ids.push(row.id);
+      continue;
+    }
+    logGroups.set(key, { hint, count: 1, ids: [row.id], status: row.status_code });
+  }
+  for (const group of logGroups.values()) {
+    const bodyBase = group.hint.length > 220 ? `${group.hint.slice(0, 220)}…` : group.hint;
     items.push({
-      id: `log-${row.id}`,
+      id: `log-${group.ids[0]}`,
       tab: "logs",
       group: "logs",
       severity: "warn",
-      title: "Сбой запроса к площадке",
-      body: hint.length > 220 ? `${hint.slice(0, 220)}…` : hint,
+      title: group.count > 1 ? `Сбои запросов к площадке ×${group.count}` : "Сбой запроса к площадке",
+      body: bodyBase,
       cta: "К логам",
     });
   }
