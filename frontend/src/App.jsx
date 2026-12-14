@@ -3214,7 +3214,7 @@ export default function App() {
             onQuickStart={runProviderQuickStartInline}
             onOpen={(view) => {
               if (view === "marketplaces") {
-                setMarketplaceInitialTab("settings");
+                setMarketplaceInitialTab("manage");
               }
               setCurrentView(view);
             }}
@@ -4013,7 +4013,7 @@ export default function App() {
           API_URL={API_URL}
           me={me}
           onOpenView={(view) => {
-            if (view === "marketplaces") setMarketplaceInitialTab("settings");
+            if (view === "marketplaces") setMarketplaceInitialTab("manage");
             setCurrentView(view);
           }}
           onDone={async () => {

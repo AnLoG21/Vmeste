@@ -2108,32 +2108,385 @@ body.theme-dark .mp-lightbox-close {
   }
 }
 
+/* ——— Redesigned chrome: topbar, env switch, side nav ——— */
+.mp-workspace {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  padding: 12px 14px 20px;
+}
+
+.mp-topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand env"
+    "mp tools";
+  gap: 10px 14px;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  margin: -4px -6px 0;
+  padding: 10px 6px 12px;
+  background: color-mix(in srgb, #fff 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(20, 40, 70, 0.1);
+}
+
+.mp-topbar-brand {
+  grid-area: brand;
+  min-width: 0;
+}
+
+.mp-topbar-brand h2 {
+  margin: 0;
+  font-size: 1.22rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  color: #122033;
+}
+
+.mp-topbar-sub {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: rgba(18, 32, 51, 0.62);
+}
+
+.mp-env-switch {
+  grid-area: env;
+  display: inline-grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 4px;
+  align-items: center;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(20, 40, 70, 0.14);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 16px rgba(20, 40, 70, 0.08);
+  min-width: min(280px, 100%);
+  justify-self: end;
+}
+
+.mp-env-switch-label {
+  padding: 0 6px 0 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.mp-env-switch > button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 750;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.mp-env-switch > button:hover:not(:disabled) {
+  color: #122033;
+}
+
+.mp-env-switch > button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.mp-env-switch > button.is-active {
+  background: #fff;
+  color: #122033;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+.mp-env-switch.is-sandbox > button.is-active {
+  background: #e8f1ff;
+  color: #1e40af;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.28);
+}
+
+.mp-env-switch.is-live > button.is-active,
+.mp-env-switch > button.is-active.is-live {
+  background: #fdeceb;
+  color: #991b1b;
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.35);
+}
+
+.mp-topbar .mp-toggle {
+  grid-area: mp;
+  width: min(320px, 100%);
+  justify-self: start;
+}
+
+.mp-topbar-tools {
+  grid-area: tools;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mp-topbar .mp-ui-mode {
+  order: unset;
+}
+
+.mp-menu-mobile {
+  display: none;
+}
+
+.mp-shell {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+  min-width: 0;
+  margin-top: 4px;
+}
+
+.mp-nav {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 10px 24px 0;
+  border-right: 1px solid rgba(20, 40, 70, 0.1);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+
+.mp-nav-item {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: #536274;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.mp-nav-item:hover {
+  background: rgba(255, 255, 255, 0.72);
+  color: #122033;
+}
+
+.mp-nav-item.is-active {
+  background: #fff;
+  color: var(--mp-accent, #1d4ed8);
+  font-weight: 780;
+  box-shadow: 0 2px 10px rgba(20, 40, 70, 0.08);
+}
+
+.mp-nav-item-label {
+  min-width: 0;
+}
+
+.mp-nav-mobile {
+  display: none;
+  grid-column: 1 / -1;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 0 6px;
+  margin: 0 -4px;
+  padding-left: 4px;
+  padding-right: 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.mp-nav-pill {
+  appearance: none;
+  border: 1px solid rgba(20, 40, 70, 0.12);
+  background: rgba(255, 255, 255, 0.9);
+  color: #536274;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 720;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mp-nav-pill.is-active {
+  border-color: color-mix(in srgb, var(--mp-accent, #2563eb) 45%, #d5dee8);
+  background: #fff;
+  color: #122033;
+  box-shadow: 0 2px 8px rgba(20, 40, 70, 0.1);
+}
+
+.mp-main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0 8px 16px;
+}
+
+.mp-page-head {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 4px;
+}
+
+.mp-page-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: #122033;
+}
+
+.mp-page-sub {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.mp-mode-banner-live {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #14532d;
+}
+
+.mp-env-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.mp-env-card {
+  border: 1px solid #d5dee8;
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: #fff;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.mp-env-card:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--mp-accent, #2563eb) 40%, #d5dee8);
+}
+
+.mp-env-card:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.mp-env-card.is-active.is-sandbox {
+  border-color: rgba(37, 99, 235, 0.45);
+  background: #f0f6ff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+}
+
+.mp-env-card.is-active.is-live {
+  border-color: rgba(220, 38, 38, 0.45);
+  background: #fff5f5;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16);
+}
+
+.mp-env-card-title {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #122033;
+}
+
+.mp-env-card-text {
+  font-size: 0.84rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.mp-env-card-badge {
+  display: inline-flex;
+  align-self: start;
+  margin-top: 2px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: rgba(37, 99, 235, 0.12);
+  color: #1e40af;
+}
+
+.mp-env-card.is-live .mp-env-card-badge {
+  background: rgba(220, 38, 38, 0.12);
+  color: #991b1b;
+}
+
+.mp-workspace.mp-is-live {
+  box-shadow: inset 0 3px 0 #dc2626;
+}
+
+.mp-workspace.mp-is-sandbox {
+  box-shadow: inset 0 3px 0 #2563eb;
+}
+
 @media (max-width: 900px) {
   .mp-workspace {
     overflow-x: hidden;
     max-width: 100%;
+    padding: 10px 10px 18px;
   }
 
-  .mp-workspace .mp-head {
+  .mp-topbar {
     grid-template-columns: 1fr auto;
-    align-items: center;
+    grid-template-areas:
+      "brand tools"
+      "env env"
+      "mp mp";
     gap: 8px;
   }
 
-  .mp-toggle {
-    grid-column: 1 / -1;
+  .mp-env-switch {
     justify-self: stretch;
     width: 100%;
+    min-width: 0;
+  }
+
+  .mp-topbar .mp-toggle {
+    width: 100%;
+    justify-self: stretch;
   }
 
   .mp-ui-mode {
-    order: unset;
-    justify-self: start;
+    display: none;
   }
 
-  .mp-menu {
-    margin-left: 0;
-    justify-self: end;
+  .mp-menu-mobile {
+    display: block;
   }
 
   .mp-menu-drop {
@@ -2147,6 +2500,26 @@ body.theme-dark .mp-lightbox-close {
     z-index: 10060;
   }
 
+  .mp-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .mp-nav {
+    display: none;
+  }
+
+  .mp-nav-mobile {
+    display: flex;
+  }
+
+  .mp-main {
+    padding: 8px 0 12px;
+  }
+
+  .mp-env-pick {
+    grid-template-columns: 1fr;
+  }
+
   .mp-workspace .cafe-form-grid,
   .mp-batch-row {
     grid-template-columns: 1fr;
@@ -2156,5 +2529,12 @@ body.theme-dark .mp-lightbox-close {
   .mp-workspace .cafe-form-panel {
     max-width: 100%;
     overflow-x: auto;
+  }
+}
+
+@media (min-width: 1100px) {
+  .mp-topbar {
+    grid-template-columns: minmax(140px, 1fr) auto minmax(240px, 320px) auto;
+    grid-template-areas: "brand env mp tools";
   }
 }

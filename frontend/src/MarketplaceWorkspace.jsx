@@ -34,17 +34,23 @@ import {
 } from "./marketplaceNotifications.js";
 
 const TABS = [
-  ["today", "Сегодня"],
-  ["create", "Создать товар"],
-  ["products", "Товары"],
-  ["manage", "Настройки"],
-  ["orders", "Заказы"],
-  ["supplies", "Поставки"],
-  ["analytics", "Аналитика"],
-  ["finance", "Финансы"],
-  ["reviews", "Отзывы и вопросы"],
-  ["logs", "Логи"],
+  ["today", "Сегодня", "Сегодня"],
+  ["create", "Создать", "Создать товар"],
+  ["products", "Товары", "Товары"],
+  ["manage", "Ключи", "Ключи и режим"],
+  ["orders", "Заказы", "Заказы"],
+  ["supplies", "Поставки", "Поставки"],
+  ["analytics", "Аналитика", "Аналитика"],
+  ["finance", "Финансы", "Финансы"],
+  ["reviews", "Отзывы", "Отзывы и вопросы"],
+  ["logs", "Логи", "Логи API"],
 ];
+
+const TAB_ALIASES = {
+  settings: "manage",
+  keys: "manage",
+  управление: "manage",
+};
 
 const BEGINNER_TAB_IDS = new Set(["today", "create", "products", "manage"]);
 const MP_UI_MODE_KEY = "vmeste_mp_ui_mode";
@@ -432,7 +438,7 @@ function humanizeMarketplaceError(raw, status) {
   }
   if (low.includes("раздел недоступен") || low.includes("слишком частые")) return text;
   if (code === 401 || low.includes("unauthorized") || low.includes("invalid api")) {
-    return "Ключ API отклонён. Проверьте ключи в Управлении и боевой режим.";
+    return "Ключ API отклонён. Проверьте ключи во вкладке «Ключи» и боевой режим в шапке.";
   }
   if (code === 403 || low.includes("forbidden")) {
     return "Нет доступа к методу API. Проверьте права ключа и тариф площадки.";
@@ -910,7 +916,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
 
   useEffect(() => {
     if (!initialTab) return;
-    setTab(initialTab);
+    const mapped = TAB_ALIASES[String(initialTab)] || initialTab;
+    setTab(mapped);
     onInitialTabConsumed?.();
   }, [initialTab, onInitialTabConsumed]);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -1220,7 +1227,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     if (!data || data.sandbox) {
       setLive(null);
       if (data?.sandbox) {
-        setStatus(data.message || "Тестовый режим: запросы на площадку не уходят. Включите «Боевой» в Управлении.");
+        setStatus(data.message || "Тестовый режим: запросы на площадку не уходят. Включите «Боевой» в шапке.");
       }
       return;
     }
@@ -1239,12 +1246,41 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     }
   }
 
+  async function switchEnvironment(nextEnv) {
+    const next = nextEnv === "prod" ? "prod" : "sandbox";
+    if (!canViewKeys) {
+      setStatus("Переключить режим могут только сотрудники с доступом к ключам.");
+      return;
+    }
+    if ((settings?.environment || "sandbox") === next) return;
+    if (next === "prod") {
+      const ok = await confirmDialog({
+        title: "Включить боевой режим?",
+        message:
+          "Запросы пойдут на реальные Ozon, Wildberries и Яндекс Маркет: выгрузки, цены и заказы станут боевыми.",
+        confirmLabel: "Включить боевой",
+        cancelLabel: "Оставить тестовый",
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    await withBusy("env", async () => {
+      const res = await authFetch(`${base}/settings/`, {
+        method: "PATCH",
+        body: JSON.stringify({ environment: next }),
+      });
+      if (!res.ok) throw new Error(await readError(res));
+      await loadSettings({ syncForm: true });
+      setStatus(next === "prod" ? "Боевой режим включён." : "Включён тестовый режим — запросы на площадки не уходят.");
+    });
+  }
+
   async function saveKeys(e, { verify = false } = {}) {
     e?.preventDefault();
     let ok = false;
     await withBusy("keys", async () => {
       const body = {
-        environment: keysForm.environment,
+        environment: settings?.environment || keysForm.environment || "sandbox",
         ozon_client_id: keysForm.ozon_client_id,
         low_stock_threshold: Number(keysForm.low_stock_threshold ?? 5),
         price_protect_enabled: Boolean(keysForm.price_protect_enabled),
@@ -1425,7 +1461,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
         throw new Error("Выгрузка карточек на Яндекс Маркет пока не поддерживается. Можно подтянуть каталог, заказы и ярлыки.");
       }
       if (settings?.environment !== "prod") {
-        throw new Error("Для выгрузки включите «Боевой» режим в шаге «Ключи» / Управление.");
+        throw new Error("Для выгрузки включите «Боевой» режим переключателем в шапке.");
       }
       const validationErrors = validateProductForImport(product, mp, attributeFields);
       if (validationErrors.length) {
@@ -3324,7 +3360,6 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     setStatus(`Подставлен шаблон «${t.name}».`);
   }
 
-  const envLabel = settings?.environment === "prod" ? "Боевой режим" : "Тестовый режим";
   const isSandbox = settings?.environment !== "prod";
   const filteredHistory = useMemo(
     () =>
@@ -3373,7 +3408,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     setPriceHoldDraft({});
     setRepricePlans([]);
   }, [mp]);
-  const tabLabel = TABS.find(([id]) => id === tab)?.[1] || "";
+  const tabMeta = TABS.find(([id]) => id === tab) || [];
+  const tabLabel = tabMeta[2] || tabMeta[1] || "";
   const hasMpKeys = Boolean(settings?.has_ozon_api_key || settings?.has_wb_api_key || settings?.has_yandex_market);
   const mpLabel = mp === "wildberries" ? "Wildberries" : mp === "yandex" ? "Яндекс Маркет" : "Ozon";
   const hasSuccessfulImport = historyHasSuccessfulImport(history);
@@ -3395,6 +3431,12 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       }),
     [canManageCatalog, canManageOrders, canViewKeys, isBeginner],
   );
+
+  function goTab(id) {
+    setTab(id);
+    setMenuOpen(false);
+    setNotifOpen(false);
+  }
 
   useEffect(() => {
     if (!visibleTabs.some(([id]) => id === tab) && visibleTabs.length) {
@@ -3462,13 +3504,40 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
 
   return (
     <section
-      className={`card full-width cafe-provider mp-workspace ${mp === "wildberries" ? "mp-wb" : mp === "yandex" ? "mp-ym" : "mp-ozon"} ${isBeginner ? "mp-ui-beginner" : "mp-ui-advanced"}`}
+      className={`card full-width cafe-provider mp-workspace ${mp === "wildberries" ? "mp-wb" : mp === "yandex" ? "mp-ym" : "mp-ozon"} ${isBeginner ? "mp-ui-beginner" : "mp-ui-advanced"} ${isSandbox ? "mp-is-sandbox" : "mp-is-live"}`}
     >
-      <div className="mp-head">
-        <div className="mp-head-title">
+      <header className="mp-topbar">
+        <div className="mp-topbar-brand">
           <h2>Маркетплейсы</h2>
-          <p className="muted">{envLabel} · {mpLabel}</p>
+          <p className="mp-topbar-sub">{mpLabel}</p>
         </div>
+
+        <div
+          className={`mp-env-switch ${isSandbox ? "is-sandbox" : "is-live"}`}
+          role="group"
+          aria-label="Режим работы с площадками"
+        >
+          <span className="mp-env-switch-label">Режим</span>
+          <button
+            type="button"
+            className={isSandbox ? "is-active" : ""}
+            disabled={busy === "env" || !canViewKeys}
+            onClick={() => switchEnvironment("sandbox")}
+            title="Тестовый: запросы на площадки не уходят"
+          >
+            Тестовый
+          </button>
+          <button
+            type="button"
+            className={!isSandbox ? "is-active is-live" : ""}
+            disabled={busy === "env" || !canViewKeys}
+            onClick={() => switchEnvironment("prod")}
+            title="Боевой: реальные выгрузки, заказы и цены"
+          >
+            {busy === "env" ? "…" : "Боевой"}
+          </button>
+        </div>
+
         <div className="mp-toggle" role="group" aria-label="Площадка">
           <button type="button" className={mp === "ozon" ? "is-active" : ""} onClick={() => setMp("ozon")}>
             Ozon
@@ -3480,15 +3549,16 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             Яндекс
           </button>
         </div>
-        <div className="mp-ui-mode" role="group" aria-label="Режим интерфейса">
-          <button type="button" className={isBeginner ? "is-active" : ""} onClick={() => switchUiMode("beginner")}>
-            Простой
-          </button>
-          <button type="button" className={!isBeginner ? "is-active" : ""} onClick={() => switchUiMode("advanced")}>
-            Все функции
-          </button>
-        </div>
-        <div className="mp-head-actions">
+
+        <div className="mp-topbar-tools">
+          <div className="mp-ui-mode" role="group" aria-label="Режим интерфейса">
+            <button type="button" className={isBeginner ? "is-active" : ""} onClick={() => switchUiMode("beginner")}>
+              Простой
+            </button>
+            <button type="button" className={!isBeginner ? "is-active" : ""} onClick={() => switchUiMode("advanced")}>
+              Все функции
+            </button>
+          </div>
           <button
             type="button"
             className={`mp-inbox-btn${notifOpen ? " is-open" : ""}`}
@@ -3506,7 +3576,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             </svg>
             {alertCount > 0 ? <span className="mp-badge">{alertCount > 99 ? "99+" : alertCount}</span> : null}
           </button>
-          <div className="mp-menu">
+          <div className="mp-menu mp-menu-mobile">
             <button
               type="button"
               className="mp-menu-btn"
@@ -3515,31 +3585,16 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                 setNotifOpen(false);
               }}
               aria-expanded={menuOpen}
-              aria-label={alertCount ? `Меню разделов, ${alertCount} уведомлений` : "Меню разделов"}
-              title="Меню"
+              aria-label="Меню разделов"
+              title="Разделы"
             >
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden fill="currentColor">
                 <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
               </svg>
-              {alertCount > 0 ? <span className="mp-badge">{alertCount > 99 ? "99+" : alertCount}</span> : null}
             </button>
             {menuOpen ? (
               <div className="mp-menu-drop" role="menu">
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="mp-menu-inbox-item"
-                  onClick={() => {
-                    setNotifOpen(true);
-                    setMenuOpen(false);
-                    setAlertsOpen(true);
-                  }}
-                >
-                  <span>Все уведомления</span>
-                  {alertCount > 0 ? <span className="mp-badge mp-badge-inline">{alertCount}</span> : null}
-                </button>
-                <div className="mp-menu-sep" />
-                {visibleTabs.map(([id, label]) => {
+                {visibleTabs.map(([id, shortLabel, fullLabel]) => {
                   const n = notifByTab[id] || 0;
                   return (
                     <button
@@ -3547,13 +3602,9 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                       type="button"
                       role="menuitem"
                       className={tab === id ? "is-active" : ""}
-                      onClick={() => {
-                        setTab(id);
-                        setMenuOpen(false);
-                        setNotifOpen(false);
-                      }}
+                      onClick={() => goTab(id)}
                     >
-                      <span>{label}</span>
+                      <span>{fullLabel || shortLabel}</span>
                       {n > 0 ? <span className="mp-badge mp-badge-inline">{n}</span> : null}
                     </button>
                   );
@@ -3562,7 +3613,45 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             ) : null}
           </div>
         </div>
-      </div>
+      </header>
+
+      <div className="mp-shell">
+        <nav className="mp-nav" aria-label="Разделы маркетплейсов">
+          {visibleTabs.map(([id, shortLabel, fullLabel]) => {
+            const n = notifByTab[id] || 0;
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`mp-nav-item${tab === id ? " is-active" : ""}`}
+                onClick={() => goTab(id)}
+                title={fullLabel || shortLabel}
+              >
+                <span className="mp-nav-item-label">{shortLabel}</span>
+                {n > 0 ? <span className="mp-badge mp-badge-inline">{n}</span> : null}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="mp-nav-mobile" role="navigation" aria-label="Разделы">
+          {visibleTabs.map(([id, shortLabel]) => {
+            const n = notifByTab[id] || 0;
+            return (
+              <button
+                key={`m-${id}`}
+                type="button"
+                className={`mp-nav-pill${tab === id ? " is-active" : ""}`}
+                onClick={() => goTab(id)}
+              >
+                {shortLabel}
+                {n > 0 ? <span className="mp-badge mp-badge-inline">{n}</span> : null}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mp-main">
 
       {notifOpen ? (
         <div className="mp-inbox" role="region" aria-label="Уведомления">
@@ -3649,17 +3738,32 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             >
               <h3>1. Ключи площадки</h3>
               <p className="muted small">
-                Вставьте ключ Ozon, WB и/или Яндекс Маркета. Перед продолжением ключи проверяются на площадке. Для
-                выгрузки выберите «Боевой».
+                Вставьте ключ Ozon, WB и/или Яндекс Маркета. Перед продолжением ключи проверяются на площадке. Режим
+                «Тестовый / Боевой» всегда в шапке сверху.
               </p>
+              <div className="mp-env-pick" role="group" aria-label="Режим">
+                <button
+                  type="button"
+                  className={`mp-env-card${isSandbox ? " is-active is-sandbox" : ""}`}
+                  disabled={busy === "env"}
+                  onClick={() => switchEnvironment("sandbox")}
+                >
+                  <span className="mp-env-card-title">Тестовый</span>
+                  <span className="mp-env-card-text">Безопасно: запросы на площадки не уходят</span>
+                  {isSandbox ? <span className="mp-env-card-badge">Сейчас</span> : null}
+                </button>
+                <button
+                  type="button"
+                  className={`mp-env-card${!isSandbox ? " is-active is-live" : ""}`}
+                  disabled={busy === "env"}
+                  onClick={() => switchEnvironment("prod")}
+                >
+                  <span className="mp-env-card-title">Боевой</span>
+                  <span className="mp-env-card-text">Реальные выгрузки, цены и заказы</span>
+                  {!isSandbox ? <span className="mp-env-card-badge">Сейчас</span> : null}
+                </button>
+              </div>
               <div className="cafe-form-grid">
-                <label>
-                  Режим
-                  <select value={keysForm.environment} onChange={(e) => updateKeysForm({ environment: e.target.value })}>
-                    <option value="sandbox">Тестовый</option>
-                    <option value="prod">Боевой</option>
-                  </select>
-                </label>
                 <label>
                   Ozon Client ID
                   <input value={keysForm.ozon_client_id} onChange={(e) => updateKeysForm({ ozon_client_id: e.target.value })} />
@@ -3789,21 +3893,39 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       {isSandbox ? (
         <div className="mp-mode-banner" role="status">
           <div>
-            <strong>Тестовый режим</strong>
-            <p>Запросы на Ozon/WB не уходят. Чтобы выгружать товары и заказы, откройте Настройки и выберите «Боевой».</p>
+            <strong>Сейчас тестовый режим</strong>
+            <p>
+              Запросы на Ozon / WB / Яндекс не уходят. Боевой режим — переключатель «Режим» в шапке
+              {canViewKeys ? "" : " (нужен доступ к ключам)"}.
+            </p>
           </div>
-          <button
-            type="button"
-            className="mp-btn"
-            onClick={() => {
-              setTab("manage");
-              setMenuOpen(false);
-            }}
-          >
-            К управлению
-          </button>
+          {canViewKeys ? (
+            <button type="button" className="mp-btn mp-btn-primary" disabled={busy === "env"} onClick={() => switchEnvironment("prod")}>
+              Включить боевой
+            </button>
+          ) : (
+            <button type="button" className="mp-btn" onClick={() => goTab("manage")}>
+              Открыть ключи
+            </button>
+          )}
         </div>
-      ) : null}
+      ) : (
+        <div className="mp-mode-banner mp-mode-banner-live" role="status">
+          <div>
+            <strong>Боевой режим</strong>
+            <p>Реальные выгрузки, цены и заказы на {mpLabel}.</p>
+          </div>
+        </div>
+      )}
+
+      <div className="mp-page-head">
+        <h3 className="mp-page-title">{tabLabel}</h3>
+        {tab === "manage" ? (
+          <p className="mp-page-sub">Ключи API и переключение тестового / боевого режима</p>
+        ) : tab === "today" ? (
+          <p className="mp-page-sub">Дневной путь: что сделать прямо сейчас на {mpLabel}</p>
+        ) : null}
+      </div>
 
       {status ? <p className="status mp-status-line">{status}</p> : null}
       {alertCount > 0 ? (
@@ -3846,7 +3968,6 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
           ) : null}
         </div>
       ) : null}
-      <p className="mp-section-title">{tabLabel}</p>
 
       {tab === "create" && (
         <div className="mp-stack">
@@ -4756,15 +4877,32 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
           {canViewKeys ? (
           <form className="cafe-form-panel" onSubmit={saveKeys}>
             <h3>Ключи площадок</h3>
-            <p className="muted small">Не хранятся в платформенном .env. Только у этой организации.</p>
+            <p className="muted small">
+              Режим (тестовый / боевой) переключается в шапке. Здесь — ключи API организации.
+            </p>
+            <div className="mp-env-pick" role="group" aria-label="Режим работы">
+              <button
+                type="button"
+                className={`mp-env-card${isSandbox ? " is-active is-sandbox" : ""}`}
+                disabled={busy === "env"}
+                onClick={() => switchEnvironment("sandbox")}
+              >
+                <span className="mp-env-card-title">Тестовый режим</span>
+                <span className="mp-env-card-text">Запросы на площадки не уходят — безопасно настраивать ключи и формы.</span>
+                {isSandbox ? <span className="mp-env-card-badge">Сейчас</span> : null}
+              </button>
+              <button
+                type="button"
+                className={`mp-env-card${!isSandbox ? " is-active is-live" : ""}`}
+                disabled={busy === "env"}
+                onClick={() => switchEnvironment("prod")}
+              >
+                <span className="mp-env-card-title">Боевой режим</span>
+                <span className="mp-env-card-text">Реальные выгрузки, цены и заказы. Включайте только осознанно.</span>
+                {!isSandbox ? <span className="mp-env-card-badge">Сейчас</span> : null}
+              </button>
+            </div>
             <div className="cafe-form-grid">
-              <label>
-                Режим работы
-                <select value={keysForm.environment} onChange={(e) => updateKeysForm({ environment: e.target.value })}>
-                  <option value="sandbox">Тестовый. Запросы на площадку не уходят</option>
-                  <option value="prod">Боевой. Реальные выгрузки, заказы, цены</option>
-                </select>
-              </label>
               <label>
                 Ozon Client ID
                 <input value={keysForm.ozon_client_id} onChange={(e) => updateKeysForm({ ozon_client_id: e.target.value })} />
@@ -4937,7 +5075,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                     {(alerts.counts?.log_errors || 0) > 0 ? (
                       <p className="muted small">
                         Только актуальные сбои: если запрос уже прошёл успешно, алерт пропадёт после «Обновить».
-                        История остаётся во вкладке «Логи». При 401/403 проверьте ключи в Управлении.
+                        История остаётся во вкладке «Логи». При 401/403 проверьте ключи во вкладке «Ключи».
                       </p>
                     ) : null}
                   </li>
@@ -5471,7 +5609,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             {mp === "ozon"
               ? "FBS: «Собрать» → через ~1 мин «Этикетка». Склад фильтрует список отправлений."
               : mp === "yandex"
-                ? "Яндекс Маркет: загрузите заказы и печатайте ярлыки. Нужны Api-Key и Campaign ID в Управлении."
+                ? "Яндекс Маркет: загрузите заказы и печатайте ярлыки. Нужны Api-Key и Campaign ID во вкладке «Ключи»."
                 : "WB FBS: «Этикетка» для сборочных заданий confirm/complete. Поставки во вкладке «Поставки»."}
           </p>
           <div className="mp-table-wrap">
@@ -5566,7 +5704,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
           {mp !== "wildberries" ? (
             <p className="muted">
               Поставки FBS, создание и закрытие, только для Wildberries. На Ozon используйте сборку и этикетки во вкладке «Заказы».
-              Склады Ozon нужны для обновления остатков в «Управлении».
+              Склады Ozon нужны для обновления остатков. Настройте ключи во вкладке «Ключи».
             </p>
           ) : (
             <>
@@ -5978,6 +6116,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
           </div>
         </div>
       ) : null}
+        </div>
+      </div>
     </section>
   );
 }
