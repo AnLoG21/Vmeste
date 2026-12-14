@@ -32,11 +32,21 @@ class MarketplaceError(Exception):
         self.status_code = status_code
 
 
-def humanize_api_error(detail: str, status_code: int | None = None) -> str:
-    """Translate raw Ozon/WB API errors into short Russian hints."""
+def humanize_api_error(
+    detail: str,
+    status_code: int | None = None,
+    *,
+    marketplace: str | None = None,
+) -> str:
+    """Translate raw marketplace API errors into short Russian hints.
+
+    Marketplace-specific rewrites must not leak across Ozon / WB / Yandex.
+    """
     text = str(detail or "").strip()
     low = text.lower()
     code = int(status_code or 0)
+    mp = str(marketplace or "").strip().lower()
+    is_wb = mp in ("wb", "wildberries")
     if "obsolete method" in low or "method is deprecated" in low:
         return "Метод API устарел. Обновите кабинет. Используется актуальный endpoint."
     if code == 404 or "page not found" in low:
@@ -61,27 +71,20 @@ def humanize_api_error(detail: str, status_code: int | None = None) -> str:
         return "Ключ API отклонён. Проверьте Client ID / API Key в Управлении и боевой режим."
     if code == 403 or "forbidden" in low:
         return "Нет доступа к методу API. Проверьте права ключа и тариф площадки."
-    # Only rewrite WB *stocks* barcode mistakes — "sku"/"barcode" alone are common in Ozon/YM payloads.
-    wb_stock_hint = (
-        ("sku" in low or "barcode" in low or "штрихкод" in low)
-        and (
-            "stock" in low
-            or "остат" in low
-            or "goods" in low
-            or "warehouse" in low
-            or "marketplace-api.wildberries" in low
-            or "stocks" in low
-        )
-    )
-    if wb_stock_hint:
+    # WB stocks only — never for Ozon/Yandex (their payloads often mention sku/barcode/goods).
+    if is_wb and ("sku" in low or "barcode" in low or "штрихкод" in low) and (
+        "stock" in low or "остат" in low or "goods" in low or "warehouse" in low or "stocks" in low
+    ):
         return (
             "Остатки WB принимают sku = штрихкод карточки, не артикул. "
             "Укажите barcode в карточке или в таблице остатков."
         )
-    if "warehouse" in low or "склад" in low:
+    if is_wb and ("warehouse" in low or "склад" in low):
         return "Неверный склад. Проверьте ID склада в Управлении и повторите."
-    if "nmid" in low or "nm_id" in low or "nm id" in low:
+    if is_wb and ("nmid" in low or "nm_id" in low or "nm id" in low):
         return "Неверный nmID Wildberries. Подставьте nmID из истории карточек."
+    if ("warehouse" in low or "склад" in low) and not is_wb:
+        return "Неверный склад. Проверьте ID склада в настройках и повторите."
     if code >= 500:
         return f"Площадка временно недоступна ({code}). Повторите позже."
     # Prefer the useful tail of protobuf-style messages
@@ -185,7 +188,10 @@ def request_json(
         data = {"raw": text}
     if not resp.ok:
         detail = data.get("message") or data.get("detail") or data.get("error") or text or resp.reason
-        raise MarketplaceError(humanize_api_error(str(detail), resp.status_code), resp.status_code)
+        raise MarketplaceError(
+            humanize_api_error(str(detail), resp.status_code, marketplace=marketplace),
+            resp.status_code,
+        )
     if not isinstance(data, dict):
         return {"result": data}
     return data
@@ -225,7 +231,10 @@ def request_bytes(
         detail = data.get("message") or data.get("detail") or data.get("error") or text or resp.reason
         if isinstance(detail, dict):
             detail = detail.get("message") or detail.get("code") or str(detail)
-        raise MarketplaceError(humanize_api_error(str(detail), resp.status_code), resp.status_code)
+        raise MarketplaceError(
+            humanize_api_error(str(detail), resp.status_code, marketplace=marketplace),
+            resp.status_code,
+        )
     _log(provider, marketplace, method, url, resp.status_code, "")
     return resp.content or b"", ctype
 

@@ -150,8 +150,8 @@ def _settings(provider) -> MarketplaceSettings:
     return obj
 
 
-def _log_error_hint(error: str, status_code: int | None) -> str:
-    msg = humanize_api_error(error, status_code)
+def _log_error_hint(error: str, status_code: int | None, marketplace: str | None = None) -> str:
+    msg = humanize_api_error(error, status_code, marketplace=marketplace)
     low = (error or "").lower()
     if "rate limit" in low or (status_code == 429):
         return f"{msg} → подождите 2–5 сек и повторите; не гоняйте массовые запросы подряд."
@@ -203,7 +203,7 @@ def _active_api_log_errors(provider, *, marketplace: str = "", limit: int = 20) 
                 "endpoint": log.endpoint,
                 "status_code": log.status_code,
                 "error": (log.error_message or "")[:300],
-                "hint": _log_error_hint(log.error_message or "", log.status_code),
+                "hint": _log_error_hint(log.error_message or "", log.status_code, log.marketplace),
                 "created_at": log.created_at.isoformat() if log.created_at else None,
                 "marketplace": log.marketplace,
             }
@@ -985,7 +985,7 @@ class MarketplaceOpsSummaryView(APIView):
                         "endpoint": log.endpoint,
                         "status_code": log.status_code,
                         "error": (log.error_message or "")[:300],
-                        "hint": _log_error_hint(log.error_message or "", log.status_code),
+                        "hint": _log_error_hint(log.error_message or "", log.status_code, log.marketplace),
                         "created_at": log.created_at.isoformat() if log.created_at else None,
                     }
                     for log in logs
