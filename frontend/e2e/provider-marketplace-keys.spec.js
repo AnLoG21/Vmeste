@@ -29,7 +29,6 @@ test.describe("Provider marketplace keys", () => {
     });
 
     await enableLiveMode(page);
-    await page.getByRole("button", { name: "Сохранить ключи" }).click();
 
     await expect
       .poll(() => patches.some((p) => p.environment === "prod"), { timeout: 15_000 })
@@ -37,5 +36,10 @@ test.describe("Provider marketplace keys", () => {
     await expect(page.locator(".mp-env-switch.is-live, .mp-env-card.is-live.is-active").first()).toBeVisible({
       timeout: 10_000,
     });
+
+    await page.getByRole("button", { name: "Сохранить ключи" }).click();
+    await expect
+      .poll(() => patches.length >= 2, { timeout: 15_000 })
+      .toBe(true);
   });
 });

@@ -29,13 +29,20 @@ export async function openMarketplaceTab(page, tabName) {
 }
 
 export async function enableLiveMode(page) {
+  const alreadyLive = page.locator(".mp-env-switch.is-live, .mp-env-card.is-live.is-active").first();
+  if (await alreadyLive.isVisible().catch(() => false)) return;
+
   const liveBtn = page
     .locator(".mp-env-switch, .mp-env-pick")
     .getByRole("button", { name: /^Боевой/ })
     .first();
   await liveBtn.click();
-  const confirm = page.getByRole("button", { name: "Включить боевой" });
-  if (await confirm.isVisible({ timeout: 2_000 }).catch(() => false)) {
-    await confirm.click();
-  }
+
+  // Prefer the confirm dialog — banner also has "Включить боевой" and sits under the modal.
+  const dialog = page.locator(".vmeste-confirm-backdrop, [role='dialog']").filter({
+    hasText: /боевой/i,
+  });
+  await dialog.waitFor({ state: "visible", timeout: 5_000 });
+  await dialog.locator("button.vmeste-confirm-ok, button").filter({ hasText: /Включить боевой/i }).click();
+  await dialog.waitFor({ state: "hidden", timeout: 10_000 });
 }
