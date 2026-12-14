@@ -1,7 +1,7 @@
 ---
 generated: false
-discovered_at: 2026-12-11T12:04:25.992Z
-row_count: 82
+discovered_at: 2026-12-14T13:41:12.651Z
+row_count: 85
 ---
 
 # Pages discovered in the codebase
@@ -97,3 +97,6 @@ filled by `seoagent refresh --crawl` (a live fetch of each page).
 | https://vsevmeste.space/privacy | yes | — | 200 | yes | 206 | static html, sitemap.xml |
 | https://vsevmeste.space/salon | yes | — | 200 | yes | 1222 | static html, sitemap.xml |
 | https://vsevmeste.space/yandex_84ec889f078f5b2d | no | — | — | — | — | static html |
+| https://vsevmeste.space/avtoinstruktor | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/o/demo-avtoinstruktor | yes | — | — | — | — | sitemap.xml |
+| https://vsevmeste.space/w/demo-avtoinstruktor | yes | — | — | — | — | sitemap.xml |

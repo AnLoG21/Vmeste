@@ -44,7 +44,7 @@
 
 [data-theme="dark"],
 body.theme-dark {
-  --vm-chrome: #121316;
+  --vm-chrome: #1a1410;
   --vm-pad: #231a13;
   --vm-ink: #ececec;
   --vm-mute: #b89a80;
@@ -52,11 +52,11 @@ body.theme-dark {
   --vm-hairline: #33291f;
   --vm-past: #2e2620;
   --vm-bg: var(--vm-chrome);
-  --vm-surface: #1a1b1e;
-  --vm-surface-2: #25262c;
+  --vm-surface: #231c16;
+  --vm-surface-2: #2c241c;
   --vm-text: #ececec;
-  --vm-text-muted: #9a9aa3;
-  --vm-border: #2e3038;
+  --vm-text-muted: #b89a80;
+  --vm-border: #3a3026;
   --vm-accent: #ff8c33;
   --vm-accent-hover: #ff9f55;
   --vm-accent-soft: rgba(255, 140, 51, 0.16);
@@ -169,4 +169,14 @@ body.theme-dark {
 
 .vm-muted {
   color: var(--vm-text-muted);
+}
+
+/* Portals inherit brand type even outside .page-logged */
+.modal,
+.modal-card,
+.confirm-dialog,
+[role="dialog"],
+.toast,
+.snackbar {
+  font-family: var(--vm-font);
 }

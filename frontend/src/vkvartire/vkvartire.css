@@ -1,10 +1,10 @@
 .vkvartire-app {
   --vk-ink: #1a1208;
-  --vk-mute: #6b5340;
+  --vk-mute: var(--vm-mute, #8d5a2b);
   --vk-line: #ffe0c7;
   --vk-chrome: #fff8f2;
   --vk-surface: #ffffff;
-  --vk-accent: #ff7a00;
+  --vk-accent: var(--vm-accent, #ff7a00);
   --vk-accent-deep: #e56a00;
   --vk-blue: #1f6ea5;
   --vk-feed-bg: #f7f1ea;
@@ -117,7 +117,7 @@
   position: relative;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 12px;
+  border-radius: var(--vm-radius, 10px);
   border: 1px solid var(--vk-line);
   background: var(--vk-surface);
   color: var(--vk-ink);
@@ -327,7 +327,7 @@
 .vkvartire-segment {
   display: inline-flex;
   border: 1px solid var(--vk-line);
-  border-radius: 12px;
+  border-radius: var(--vm-radius, 10px);
   overflow: hidden;
   background: #fffaf5;
   width: 100%;
@@ -458,7 +458,7 @@
   list-style: none;
   background: #fff;
   border: 1px solid var(--vk-line);
-  border-radius: 12px;
+  border-radius: var(--vm-radius, 10px);
   box-shadow: 0 10px 24px rgba(26, 18, 8, 0.12);
   max-height: 220px;
   overflow: auto;
@@ -558,7 +558,7 @@
 .vkvartire-more-actions button {
   flex: 1;
   min-width: 5.5rem;
-  border-radius: 12px;
+  border-radius: var(--vm-radius, 10px);
   border: 0;
   padding: 0.7rem 0.6rem;
   font: inherit;
@@ -587,7 +587,7 @@
   text-align: left;
   border: 0;
   background: transparent;
-  border-radius: 12px;
+  border-radius: var(--vm-radius, 10px);
   padding: 0.85rem 0.9rem;
   font: inherit;
   font-size: 0.95rem;

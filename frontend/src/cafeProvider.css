@@ -8,7 +8,7 @@
 
 .cafe-provider .cafe-toolbar button.is-active,
 .cafe-provider .cafe-toolbar .ghost-btn.is-active {
-  border-color: #c45c00;
+  border-color: var(--vm-accent, #ff7a00);
   background: #fff3e8;
 }
 
@@ -34,7 +34,7 @@
   box-sizing: border-box;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid #e0c2a8;
+  border: 1px solid var(--vm-gold, #ffbf8a);
   font: inherit;
   background: #fff;
 }
@@ -53,7 +53,7 @@
 
 .cafe-floor-canvas {
   position: relative;
-  border: 1px dashed #e0c2a8;
+  border: 1px dashed var(--vm-gold, #ffbf8a);
   border-radius: 12px;
   background:
     linear-gradient(90deg, rgba(196, 92, 0, 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
@@ -94,7 +94,7 @@
   padding: 0;
   border: 2px solid #fff;
   border-radius: 50%;
-  background: #c45c00;
+  background: var(--vm-accent, #ff7a00);
   box-shadow: 0 0 0 1px #5a3a22;
   cursor: grab;
 }
@@ -111,7 +111,7 @@
 }
 
 .cafe-wall-anchor.is-selected {
-  fill: #c45c00;
+  fill: var(--vm-accent, #ff7a00);
   stroke: #fff;
 }
 
@@ -163,7 +163,7 @@
   width: 26px;
   height: 26px;
   padding: 0;
-  border: 1px solid #c45c00;
+  border: 1px solid var(--vm-accent, #ff7a00);
   border-radius: 8px;
   background: #fff8f1;
   color: #8d3e00;
@@ -297,7 +297,7 @@
   padding: 0;
   border: 2px solid #fff;
   border-radius: 3px;
-  background: #c45c00;
+  background: var(--vm-accent, #ff7a00);
   box-shadow: 0 0 0 1px #5a3a22;
   cursor: nwse-resize;
   touch-action: none;
@@ -328,7 +328,7 @@
 }
 
 .cafe-floor-tab.is-active {
-  border-color: #c45c00;
+  border-color: var(--vm-accent, #ff7a00);
   background: #fff3e8;
 }
 
@@ -394,7 +394,7 @@
 .cafe-order-expand:hover,
 .cafe-order-expand:focus {
   background: transparent;
-  color: #c45c00;
+  color: var(--vm-accent, #ff7a00);
 }
 
 .cafe-order-expand-arrow {
@@ -500,7 +500,7 @@
 
 .cafe-preview-btn:hover {
   background: linear-gradient(180deg, #fff 0%, #ffd9b8 100%);
-  border-color: #c45c00;
+  border-color: var(--vm-accent, #ff7a00);
 }
 
 .cafe-zones-toolbar {
@@ -676,7 +676,7 @@
 }
 .cafe-seat-card.is-busy {
   background: #fff3e8;
-  border-color: #c45c00;
+  border-color: var(--vm-accent, #ff7a00);
 }
 .cafe-seat-card.is-selected {
   box-shadow: 0 0 0 2px rgba(196, 92, 0, 0.35);
@@ -712,7 +712,7 @@
   width: 30px;
   height: 30px;
   padding: 0;
-  border: 1px solid #e0c2a8;
+  border: 1px solid var(--vm-gold, #ffbf8a);
   border-radius: 8px;
   background: #fff8f1;
   color: #5a3a22;
@@ -790,10 +790,10 @@
   gap: 2px;
   width: 72px;
   height: 72px;
-  border: 1px dashed #c45c00;
+  border: 1px dashed var(--vm-accent, #ff7a00);
   border-radius: 10px;
   background: #fff8f1;
-  color: #c45c00;
+  color: var(--vm-accent, #ff7a00);
   cursor: pointer;
   font-size: 0.7rem;
   text-align: center;
@@ -848,7 +848,7 @@
 }
 
 .cafe-zones-list-item.is-active {
-  border-color: #c45c00;
+  border-color: var(--vm-accent, #ff7a00);
   background: #fff3e8;
 }
 
@@ -897,13 +897,13 @@
 
 .cafe-zones-icon-btn:hover {
   background: #fff3e8;
-  border-color: #c45c00;
+  border-color: var(--vm-accent, #ff7a00);
 }
 
 .cafe-zones-icon-btn.is-active {
   background: #ffe8d2;
-  border-color: #c45c00;
-  color: #c45c00;
+  border-color: var(--vm-accent, #ff7a00);
+  color: var(--vm-accent, #ff7a00);
 }
 
 .cafe-zones-icon-btn--danger {

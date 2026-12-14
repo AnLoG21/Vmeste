@@ -8,12 +8,12 @@ adaptive
 
 ## Users
 
-Primary users of the **business cabinet** (this redesign scope):
+Primary users of the **business cabinet** (Operate — [`DESIGN.md`](DESIGN.md)):
 
 - **Organization owner / provider** — runs a service business on the platform (hair salon, beauty studio, auto service, cafe/restaurant, marketplace seller, or shop). Starts the day in the booking calendar (or sphere home), configures organization settings, manages staff access.
 - **Staff member** — sees a permission-scoped subset of the same chrome (calendar, clients, chats, etc.); may lack organization and full staff-admin pages.
 
-Secondary audiences exist (clients on map/booking, public landing) but are **out of scope** for the current cabinet visual redesign.
+Secondary audiences (clients on map/booking, public landing, sphere apps, cafe/shop guest) are in scope for **brand parity** polish — shared `#FF7A00` + Manrope (Unbounded on marketing display). See [`DESIGN.public.md`](DESIGN.public.md). Cabinet north star stays Merchant Calendar Pad and is not expanded into marketing motion rules.
 
 ## Product Purpose
 
@@ -42,15 +42,15 @@ Confirmed (cabinet-relevant):
 
 Open / out of scope for this pass:
 
-- Landing, client map, Вменю, Вмагазине visual redesign.
+- Full marketing overdrive / motion rewrite of the landing.
 - Logo redesign (asset frozen unless separately approved).
 
 ## Brand Commitments
 
 - Product name: **Вместе**.
-- Brand accent pinned: **`#FF7A00`** (logo pin, `theme-color`, CSS `--accent`).
+- Brand accent pinned: **`#FF7A00`** (logo pin, `theme-color`, CSS `--accent` / `--vm-accent`).
 - Logo wordmark uses Manrope-weight letterforms + orange map-pin (`frontend/brand-proposals/selected-logo.svg`, `frontend/src/assets/logo-main.png`) — **do not change without an explicit brand decision**.
-- Marketing landing already loads Manrope + Source Serif 4; cabinet currently declares Inter — unification is a design-system decision, not a product rename.
+- Type: Manrope for UI everywhere; Unbounded for marketing display. No Inter / Source Serif on refreshed surfaces.
 
 ## Evidence on Hand
 

@@ -2445,7 +2445,7 @@ body.theme-dark .booking-history-link {
 
 body {
   margin: 0;
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family: var(--vm-font, Manrope, Segoe UI, system-ui, sans-serif);
   background: var(--bg-page);
   color: var(--text);
 }

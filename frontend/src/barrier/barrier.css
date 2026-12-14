@@ -30,7 +30,7 @@
 }
 
 .barrier-card--active {
-  border-color: color-mix(in srgb, #1b4d3e 55%, transparent);
+  border-color: color-mix(in srgb, var(--vm-accent, #ff7a00) 55%, transparent);
 }
 
 .barrier-card h3 {

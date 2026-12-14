@@ -295,7 +295,7 @@
 }
 
 .vmenu-app .primary-btn {
-  background: #0f6e56;
+  background: var(--vm-accent, #ff7a00);
   font-weight: 600;
 }
 
@@ -305,7 +305,7 @@
 
 .vmenu-comments-block .vmenu-send-btn,
 .vmenu-app .vmenu-comments-block .vmenu-send-btn {
-  background: #0f6e56 !important;
+  background: var(--vm-accent, #ff7a00) !important;
   color: #fff !important;
   border: none !important;
 }
@@ -316,9 +316,9 @@
 }
 
 .vmenu-app .vmenu-search-icon-btn {
-  background: #0f6e56 !important;
+  background: var(--vm-accent, #ff7a00) !important;
   color: #fff !important;
-  border: 1px solid #0f6e56 !important;
+  border: 1px solid var(--vm-accent, #ff7a00) !important;
 }
 
 .vmenu-app .vmenu-search-icon-btn:hover {
@@ -372,7 +372,7 @@
 }
 
 .vmenu-bottom-nav button.active {
-  color: #0f6e56;
+  color: var(--vm-accent, #ff7a00);
   font-weight: 600;
 }
 
@@ -436,7 +436,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #0f6e56;
+  background: var(--vm-accent, #ff7a00);
   color: #fff;
   font-size: 0.8rem;
 }
@@ -457,15 +457,15 @@
 }
 
 .vmenu-card-actions button.active {
-  border-color: #0f6e56;
-  color: #0f6e56;
+  border-color: var(--vm-accent, #ff7a00);
+  color: var(--vm-accent, #ff7a00);
 }
 
 .vmenu-chip {
   display: inline-block;
   font-size: 0.75rem;
   background: #eef5f1;
-  color: #0f6e56;
+  color: var(--vm-accent, #ff7a00);
   padding: 2px 8px;
   border-radius: 999px;
 }
@@ -594,7 +594,7 @@
 
 .vmenu-tabs-inline button.active {
   font-weight: 600;
-  color: #0f6e56;
+  color: var(--vm-accent, #ff7a00);
 }
 
 .vmenu-follower-row {
@@ -640,7 +640,7 @@
 }
 
 .services-hub-card:hover {
-  border-color: #0f6e56;
+  border-color: var(--vm-accent, #ff7a00);
 }
 
 [data-theme="dark"] .vmenu-bottom-nav {
@@ -732,7 +732,7 @@
 .vmenu-portions-value {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  color: #0f6e56;
+  color: var(--vm-accent, #ff7a00);
 }
 
 .vmenu-portions-controls {
@@ -752,7 +752,7 @@
   border: 1px solid #e2ddd4;
   border-radius: 10px;
   background: #fff;
-  color: #0f6e56;
+  color: var(--vm-accent, #ff7a00);
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
@@ -769,7 +769,7 @@
   margin: 0;
   height: 28px;
   touch-action: pan-y;
-  accent-color: #0f6e56;
+  accent-color: var(--vm-accent, #ff7a00);
   cursor: pointer;
 }
 
@@ -836,7 +836,7 @@
 }
 
 .vmenu-chip.on {
-  background: #0f6e56;
+  background: var(--vm-accent, #ff7a00);
   color: #fff;
 }
 
@@ -854,7 +854,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #0f6e56;
+  color: var(--vm-accent, #ff7a00);
   font-size: 1.05rem;
 }
 
@@ -862,7 +862,7 @@
 .vmenu-close-btn {
   border: none;
   background: transparent;
-  color: #0f6e56;
+  color: var(--vm-accent, #ff7a00);
   padding: 4px;
   cursor: pointer;
   font-size: 1.6rem;
@@ -996,8 +996,8 @@
 }
 
 .vmenu-follow-toggle.on {
-  color: #0f6e56;
-  border-color: #0f6e56;
+  color: var(--vm-accent, #ff7a00);
+  border-color: var(--vm-accent, #ff7a00);
 }
 
 .vmenu-show-all-btn {
@@ -1240,7 +1240,7 @@
   justify-content: center;
   border: 1px solid #e2ddd4;
   border-radius: 10px;
-  background: #0f6e56;
+  background: var(--vm-accent, #ff7a00);
   color: #fff;
   cursor: pointer;
   padding: 0;
@@ -1284,10 +1284,10 @@
   gap: 2px;
   width: 72px;
   height: 72px;
-  border: 1px dashed #0f6e56;
+  border: 1px dashed var(--vm-accent, #ff7a00);
   border-radius: 10px;
   background: #f3faf7;
-  color: #0f6e56;
+  color: var(--vm-accent, #ff7a00);
   cursor: pointer;
   font-size: 0.7rem;
 }
@@ -1421,7 +1421,7 @@
   align-items: center;
   justify-content: center;
   font-size: 0.62rem;
-  color: #0f6e56;
+  color: var(--vm-accent, #ff7a00);
 }
 
 .vmenu-stat-avatar:first-child {
@@ -1840,7 +1840,7 @@
   height: 42px;
   border-radius: 50%;
   border: none;
-  background: #0f6e56;
+  background: var(--vm-accent, #ff7a00);
   color: #fff;
   font-size: 1rem;
   cursor: pointer;
@@ -1983,7 +1983,7 @@
 }
 
 .page-logged .vmenu-bottom-nav button {
-  color: var(--vm-mute, #6b5344);
+  color: var(--vm-mute, #8d5a2b);
   font-family: var(--vm-font, Manrope, Segoe UI, system-ui, sans-serif);
   font-weight: 650;
   border-radius: var(--vm-radius-sm, 6px);

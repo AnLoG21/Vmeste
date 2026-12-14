@@ -55,7 +55,7 @@
   z-index: 40;
   margin-top: auto;
   background: rgba(255, 255, 255, 0.98);
-  border-top: 1px solid #ebe4f4;
+  border-top: 1px solid var(--vm-pad, #fff3e8);
   box-shadow: 0 -6px 18px rgba(40, 24, 60, 0.06);
   padding-top: 6px;
   padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
@@ -112,11 +112,11 @@ body:has(.page-logged:has(.vmenu-app)) {
 }
 
 .vmagazine-header-title {
-  color: #5b3d82;
+  color: var(--vm-accent, #ff7a00);
 }
 
 .vmenu-header-title {
-  color: #0f6e56;
+  color: var(--vm-accent, #ff7a00);
 }
 
 .vmenu-app-header-brand:has(.vmagazine-header-title),
@@ -150,7 +150,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: 14px;
-  background: #f3f0f8;
+  background: var(--vm-chrome, #fff8f2);
 }
 
 .vmag-product-sheet-cover.is-empty {
@@ -163,7 +163,7 @@ body:has(.page-logged:has(.vmenu-app)) {
 }
 
 .vmagazine-bottom-nav button.active {
-  color: #6a4c93;
+  color: var(--vm-accent, #ff7a00);
   font-weight: 600;
 }
 
@@ -442,7 +442,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   border-radius: 12px;
   border: 1px dashed #c4b6d8;
   background: #f8f5fc;
-  color: #5b3d82;
+  color: var(--vm-accent, #ff7a00);
   font-weight: 600;
   cursor: pointer;
 }
@@ -461,7 +461,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   align-items: flex-start;
   gap: 0.1rem;
   text-align: left;
-  border: 1px solid #e6e1f0;
+  border: 1px solid var(--vm-hairline, #ffe0c7);
   background: #fff;
   border-radius: 12px;
   padding: 0.55rem 0.75rem;
@@ -502,12 +502,12 @@ body:has(.page-logged:has(.vmenu-app)) {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 12px;
-  border: 1px solid #e6e1f0;
+  border: 1px solid var(--vm-hairline, #ffe0c7);
   background: #fff;
   font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
-  color: #5b3d82;
+  color: var(--vm-accent, #ff7a00);
   flex-shrink: 0;
 }
 
@@ -521,7 +521,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   padding: 0.35rem;
   list-style: none;
   background: #fff;
-  border: 1px solid #e6e1f0;
+  border: 1px solid var(--vm-hairline, #ffe0c7);
   border-radius: 12px;
   box-shadow: 0 10px 28px rgba(40, 24, 60, 0.12);
   max-height: 240px;
@@ -582,7 +582,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   padding: 0.35rem;
   list-style: none;
   background: #fff;
-  border: 1px solid #e6e1f0;
+  border: 1px solid var(--vm-hairline, #ffe0c7);
   border-radius: 12px;
   box-shadow: 0 12px 28px rgba(40, 24, 60, 0.14);
   max-height: 260px;
@@ -611,7 +611,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   border-radius: 12px;
   border: 1px solid #e0d8ec;
   background: #fff;
-  color: #5b3d82;
+  color: var(--vm-accent, #ff7a00);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -631,7 +631,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   flex-direction: column;
   gap: 0.65rem;
   padding: 0.85rem;
-  border: 1px solid #e6e1f0;
+  border: 1px solid var(--vm-hairline, #ffe0c7);
   border-radius: 14px;
   background: #fbfafd;
   min-height: 120px;
@@ -705,7 +705,7 @@ body:has(.page-logged:has(.vmenu-app)) {
 }
 
 .vmag-product-card {
-  border: 1px solid #e6e1f0;
+  border: 1px solid var(--vm-hairline, #ffe0c7);
   border-radius: 14px;
   overflow: hidden;
   background: #fff;
@@ -724,7 +724,7 @@ body:has(.page-logged:has(.vmenu-app)) {
 .vmag-product-cover {
   position: relative;
   aspect-ratio: 1;
-  background: #f3f0f8;
+  background: var(--vm-chrome, #fff8f2);
 }
 
 .vmag-product-cover img {
@@ -819,7 +819,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  border: 1px solid #e6e1f0;
+  border: 1px solid var(--vm-hairline, #ffe0c7);
   border-radius: 12px;
   background: #fff;
   padding: 0.4rem;
@@ -832,7 +832,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: 8px;
-  background: #f3f0f8;
+  background: var(--vm-chrome, #fff8f2);
 }
 
 .vmag-section-card span {
@@ -858,7 +858,7 @@ body:has(.page-logged:has(.vmenu-app)) {
 }
 
 .vmag-widget {
-  border: 1px solid #e6e1f0;
+  border: 1px solid var(--vm-hairline, #ffe0c7);
   border-radius: 16px;
   background: #fff;
   padding: 0.9rem 1rem;
@@ -947,7 +947,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   gap: 0.55rem;
   padding: 0.75rem;
   border-radius: 12px;
-  border: 1px solid #e6e1f0;
+  border: 1px solid var(--vm-hairline, #ffe0c7);
   background: #fbfafd;
 }
 
@@ -1105,7 +1105,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   grid-template-columns: 1fr;
   gap: 0.55rem;
   padding: 0.75rem;
-  border: 1px solid #ebe4f4;
+  border: 1px solid var(--vm-pad, #fff3e8);
   border-radius: 14px;
   background: #fff;
 }
@@ -1138,7 +1138,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   height: 72px;
   border-radius: 10px;
   object-fit: cover;
-  background: #f3f0f8;
+  background: var(--vm-chrome, #fff8f2);
 }
 
 .vmag-cart-item-body {
@@ -1223,7 +1223,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   border: none;
   border-radius: 12px;
   background: #f3eef9;
-  color: #5b3d82;
+  color: var(--vm-accent, #ff7a00);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -1255,7 +1255,7 @@ body:has(.page-logged:has(.vmenu-app)) {
 }
 
 .vmag-seg button.is-on {
-  border-color: #6a4c93;
+  border-color: var(--vm-accent, #ff7a00);
   background: #f3eef9;
   color: #3d2f57;
 }
@@ -1305,7 +1305,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   height: 18px;
   margin: 0.15rem 0 0;
   flex-shrink: 0;
-  accent-color: #6a4c93;
+  accent-color: var(--vm-accent, #ff7a00);
 }
 
 .vmag-check-row > span {
@@ -1331,7 +1331,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  border: 1px solid #ebe4f4;
+  border: 1px solid var(--vm-pad, #fff3e8);
   border-radius: 12px;
   background: #faf8fc;
   color: #3d2f57;
@@ -1428,13 +1428,13 @@ body:has(.page-logged:has(.vmenu-app)) {
 .vmag-cart-shop-title {
   margin: 0;
   font-size: 0.95rem;
-  color: #5b3d82;
+  color: var(--vm-accent, #ff7a00);
 }
 
 .vmag-checkout-map {
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid #ebe4f4;
+  border: 1px solid var(--vm-pad, #fff3e8);
 }
 
 .vmag-checkout-map .cafe-guest-delivery-map-host {
@@ -1474,8 +1474,8 @@ body:has(.page-logged:has(.vmenu-app)) {
 
 .vmag-status-step.is-done .vmag-status-dot,
 .vmag-status-step.is-current .vmag-status-dot {
-  background: #6a4c93;
-  border-color: #6a4c93;
+  background: var(--vm-accent, #ff7a00);
+  border-color: var(--vm-accent, #ff7a00);
 }
 
 .vmag-status-step.is-current .vmag-status-dot {
@@ -1531,7 +1531,7 @@ body:has(.page-logged:has(.vmenu-app)) {
 }
 
 .vmagazine-card.is-highlight {
-  border-color: #6a4c93;
+  border-color: var(--vm-accent, #ff7a00);
   box-shadow: 0 0 0 2px rgba(106, 76, 147, 0.18);
 }
 
@@ -1573,11 +1573,11 @@ body:has(.page-logged:has(.vmenu-app)) {
   grid-row: 1 / span 2;
   align-self: center;
   font-weight: 700;
-  color: #5b3d82;
+  color: var(--vm-accent, #ff7a00);
 }
 
 .shop-delivery-option.is-active {
-  border-color: #6a4c93;
+  border-color: var(--vm-accent, #ff7a00);
   background: #f5effb;
   box-shadow: 0 0 0 2px rgba(106, 76, 147, 0.16);
 }
@@ -1586,7 +1586,7 @@ body:has(.page-logged:has(.vmenu-app)) {
   margin: 0 0 0.35rem;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #5b3d82;
+  color: var(--vm-accent, #ff7a00);
 }
 
 .vmag-auth-note {
@@ -1603,7 +1603,7 @@ body:has(.page-logged:has(.vmenu-app)) {
 .vmag-bonus-hint {
   margin: 0.2rem 0 0;
   font-size: 0.82rem;
-  color: #5b3d82;
+  color: var(--vm-accent, #ff7a00);
   font-weight: 600;
 }
 
@@ -1638,7 +1638,7 @@ body:has(.page-logged:has(.vmenu-app)) {
 }
 
 .page-logged .vmagazine-bottom-nav button {
-  color: var(--vm-mute, #6b5344);
+  color: var(--vm-mute, #8d5a2b);
   font-family: var(--vm-font, Manrope, Segoe UI, system-ui, sans-serif);
   font-weight: 650;
   border-radius: var(--vm-radius-sm, 6px);

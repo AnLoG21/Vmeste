@@ -2,7 +2,7 @@
   max-width: 920px;
   margin: 0 auto;
   padding: 16px 14px 40px;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--vm-font, Manrope, Segoe UI, system-ui, sans-serif);
   background: linear-gradient(180deg, #fff8f1, #fff);
   min-height: 100vh;
   box-sizing: border-box;
@@ -106,7 +106,7 @@
   gap: 8px;
   border: 0;
   border-radius: 14px;
-  background: #c45c00;
+  background: var(--vm-accent, #ff7a00);
   color: #fff;
   padding: 10px 14px;
   cursor: pointer;
@@ -130,7 +130,7 @@
   padding: 0 6px;
   border-radius: 999px;
   background: #fff;
-  color: #c45c00;
+  color: var(--vm-accent, #ff7a00);
   font-size: 0.78rem;
   font-weight: 700;
   display: inline-flex;
@@ -278,7 +278,7 @@
   min-width: 220px;
   padding: 12px 18px;
   border-radius: 12px;
-  border: 1px solid #c45c00;
+  border: 1px solid var(--vm-accent, #ff7a00);
   background: #ff6a00;
   color: #fff;
   font: inherit;
@@ -306,7 +306,7 @@
   font: inherit;
 }
 .cafe-mode-btn.is-active {
-  border-color: #c45c00;
+  border-color: var(--vm-accent, #ff7a00);
   background: #fff3e8;
   box-shadow: 0 0 0 2px rgba(196, 92, 0, 0.2);
 }
@@ -333,7 +333,7 @@
   top: 8px;
   left: 8px;
   z-index: 1;
-  background: #c45c00;
+  background: var(--vm-accent, #ff7a00);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -480,10 +480,10 @@
   padding: 0;
 }
 .cafe-ingredient-add {
-  border: 1px dashed #c45c00;
+  border: 1px dashed var(--vm-accent, #ff7a00);
   border-radius: 999px;
   background: #fff8f1;
-  color: #c45c00;
+  color: var(--vm-accent, #ff7a00);
   padding: 4px 10px;
   font-size: 0.82rem;
   cursor: pointer;
@@ -690,7 +690,7 @@
   gap: 8px;
   border: 0;
   border-radius: 12px;
-  background: #c45c00;
+  background: var(--vm-accent, #ff7a00);
   color: #fff;
   padding: 8px 12px;
   cursor: pointer;
@@ -711,7 +711,7 @@
   height: 20px;
   border-radius: 999px;
   background: #fff;
-  color: #c45c00;
+  color: var(--vm-accent, #ff7a00);
   font-size: 0.75rem;
   font-style: normal;
   display: inline-flex;
@@ -782,10 +782,10 @@
   grid-row: 1 / span 2;
   align-self: center;
   font-weight: 700;
-  color: #c45c00;
+  color: var(--vm-accent, #ff7a00);
 }
 .shop-delivery-option.is-active {
-  border-color: #c45c00;
+  border-color: var(--vm-accent, #ff7a00);
   background: #fff3e8;
   box-shadow: 0 0 0 2px rgba(196, 92, 0, 0.18);
 }

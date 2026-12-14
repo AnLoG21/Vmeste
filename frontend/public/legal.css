@@ -5,15 +5,15 @@
   --ink: #1a1208;
   --ink-soft: #5c3d1e;
   --muted: #8d5a2b;
-  --accent: #c85a00;
-  --accent-deep: #a34700;
+  --accent: #ff7a00;
+  --accent-deep: #eb6f00;
   --accent-soft: #ffbc7a;
   --surface: rgba(255, 252, 247, 0.92);
-  --line: rgba(200, 90, 0, 0.18);
+  --line: rgba(255, 122, 0, 0.18);
   --radius: 18px;
   --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Unbounded", "Manrope", system-ui, sans-serif;
-  --font-serif: "Source Serif 4", "Times New Roman", serif;
+  --font-serif: "Unbounded", "Manrope", system-ui, sans-serif;
 }
 
 * {

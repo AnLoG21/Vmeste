@@ -952,7 +952,7 @@ body:has(.page-logged:has(.vsayte-app--editor)) {
   border-radius: var(--vm-radius-sm, 6px);
   border: 1px solid var(--vm-hairline, #ffe0c7);
   background: var(--vm-chrome, #fff8f2);
-  color: var(--vm-mute, #6b5344);
+  color: var(--vm-mute, #8d5a2b);
   font-family: var(--vm-font, Manrope, Segoe UI, system-ui, sans-serif);
   font-weight: 650;
 }

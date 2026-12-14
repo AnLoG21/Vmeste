@@ -2685,7 +2685,7 @@ html.native-app .landing-live-glow {
 }
 
 .subscriptions-plan-card.is-current {
-  box-shadow: inset 0 0 0 2px #2f6fed;
+  box-shadow: inset 0 0 0 2px var(--stamp, #ff7a00);
 }
 
 .subscriptions-plan-minutes {
