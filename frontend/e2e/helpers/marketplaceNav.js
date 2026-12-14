@@ -29,8 +29,9 @@ export async function openMarketplaceTab(page, tabName) {
 }
 
 export async function enableLiveMode(page) {
-  const alreadyLive = page.locator(".mp-env-switch.is-live, .mp-env-card.is-live.is-active").first();
-  if (await alreadyLive.isVisible().catch(() => false)) return;
+  // Side switch exists in DOM on mobile but is display:none — only count visible controls.
+  const alreadyLive = page.locator(".mp-env-switch.is-live:visible, .mp-env-card.is-live.is-active:visible").first();
+  if (await alreadyLive.count().then((n) => n > 0).catch(() => false)) return;
 
   const liveBtn = page
     .locator(".mp-env-switch, .mp-env-pick")

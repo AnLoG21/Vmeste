@@ -33,7 +33,7 @@ test.describe("Provider marketplace keys", () => {
     await expect
       .poll(() => patches.some((p) => p.environment === "prod"), { timeout: 15_000 })
       .toBe(true);
-    await expect(page.locator(".mp-env-switch.is-live, .mp-env-card.is-live.is-active").first()).toBeVisible({
+    await expect(page.locator(".mp-env-card.is-live.is-active, .mp-env-switch.is-live:visible").first()).toBeVisible({
       timeout: 10_000,
     });
 
