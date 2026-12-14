@@ -1456,7 +1456,8 @@ class MarketplaceProductFetchView(APIView):
                     method="POST",
                     url=OZON_ACTIONS["products.info"][1],
                     headers=ozon_headers(s),
-                    json_body={"offer_id": [offer_id], "product_id": [], "sku": []},
+                    # Ozon: only one identifier type per request (not empty siblings).
+                    json_body={"offer_id": [offer_id]},
                 )
                 items = resp.get("items") or (resp.get("result") or {}).get("items") or []
                 if not items:
@@ -1553,7 +1554,6 @@ class MarketplaceCatalogSyncView(APIView):
             else:
                 last_id = ""
                 offer_ids: list[str] = []
-                product_ids: list[int] = []
                 while len(offer_ids) < limit:
                     chunk = min(100, limit - len(offer_ids))
                     listing = request_json(
@@ -1572,29 +1572,22 @@ class MarketplaceCatalogSyncView(APIView):
                         if not isinstance(it, dict):
                             continue
                         oid = str(it.get("offer_id") or "").strip()
-                        pid = it.get("product_id")
                         if oid:
                             offer_ids.append(oid)
-                        if pid is not None:
-                            try:
-                                product_ids.append(int(pid))
-                            except (TypeError, ValueError):
-                                pass
                     last_id = str((result or {}).get("last_id") or "")
                     if not last_id or len(items) < chunk:
                         break
                     time.sleep(0.6)
-                # Enrich via info/list in batches
+                # Enrich via info/list in batches (one id type only — Ozon rejects mixed/empty siblings).
                 for i in range(0, len(offer_ids), 100):
                     batch_offers = offer_ids[i : i + 100]
-                    batch_pids = product_ids[i : i + 100]
                     info = request_json(
                         provider=provider,
                         marketplace="ozon",
                         method="POST",
                         url=OZON_ACTIONS["products.info"][1],
                         headers=ozon_headers(s),
-                        json_body={"offer_id": batch_offers, "product_id": batch_pids, "sku": []},
+                        json_body={"offer_id": batch_offers},
                     )
                     info_items = info.get("items") or (info.get("result") or {}).get("items") or []
                     for item in info_items:
