@@ -2748,3 +2748,28 @@ body.theme-dark .mp-lightbox-close {
 .mp-product-sheet--open .mp-beginner-hint {
   display: none;
 }
+
+.mp-products-hint {
+  margin: 0 0 10px;
+}
+
+.mp-cell-name {
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--vm-accent, #ff7a00) 35%, transparent);
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .mp-product-sheet--open {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    width: 100%;
+    max-height: 100%;
+    border-radius: 0;
+    padding: 12px 12px 20px;
+  }
+}

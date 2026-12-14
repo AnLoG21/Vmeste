@@ -4636,6 +4636,9 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
 
       {tab === "products" && (
         <div className="cafe-form-panel mp-panel mp-products-panel">
+          <p className="muted small mp-products-hint">
+            Клик по строке — полная карточка. По фото — просмотр. Колёсико мыши — горизонтальный скролл таблицы.
+          </p>
           <div className="mp-toolbar">
             <input
               className="mp-toolbar-search"
