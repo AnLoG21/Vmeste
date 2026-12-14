@@ -3617,6 +3617,31 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                         </button>
                       );
                     })}
+                    <div className="mp-menu-sep" role="separator" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={isBeginner ? "is-active" : ""}
+                      onClick={() => {
+                        switchUiMode("beginner");
+                        setMenuOpen(false);
+                        setMenuPos(null);
+                      }}
+                    >
+                      Простой интерфейс
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={!isBeginner ? "is-active" : ""}
+                      onClick={() => {
+                        switchUiMode("advanced");
+                        setMenuOpen(false);
+                        setMenuPos(null);
+                      }}
+                    >
+                      Все функции
+                    </button>
                   </div>,
                   document.body,
                 )

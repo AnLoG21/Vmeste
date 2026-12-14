@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { installProviderMocks } from "./helpers/mockProvider.js";
+import { openMarketplaceTab, prepareMarketplacePage } from "./helpers/marketplaceNav.js";
 
 test.describe("Provider marketplace settings", () => {
   test("/marketplaces → Настройки → save notify toggles", async ({ page }) => {
+    await prepareMarketplacePage(page, { advanced: true });
     await installProviderMocks(page, { providerSphere: "marketplaces" });
 
     const patches = [];
@@ -21,8 +23,7 @@ test.describe("Provider marketplace settings", () => {
       timeout: 20_000,
     });
 
-    await page.getByRole("button", { name: "Меню разделов" }).click();
-    await page.getByRole("menuitem", { name: "Настройки", exact: true }).click();
+    await openMarketplaceTab(page, "Настройки");
     await expect(page.getByRole("heading", { name: "Уведомления Telegram / push" })).toBeVisible({
       timeout: 10_000,
     });

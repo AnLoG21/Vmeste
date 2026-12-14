@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { installProviderMocks } from "./helpers/mockProvider.js";
+import { enableLiveMode, openMarketplaceTab, prepareMarketplacePage } from "./helpers/marketplaceNav.js";
 
 test.describe("Provider marketplace keys", () => {
   test("/marketplaces → Настройки → Боевой → Сохранить ключи", async ({ page }) => {
+    await prepareMarketplacePage(page, { advanced: true });
     await installProviderMocks(page, { providerSphere: "marketplaces" });
 
     const patches = [];
@@ -21,19 +23,19 @@ test.describe("Provider marketplace keys", () => {
       timeout: 20_000,
     });
 
-    await page.getByRole("button", { name: "Меню разделов" }).click();
-    await page.getByRole("menuitem", { name: "Настройки", exact: true }).click();
+    await openMarketplaceTab(page, "Настройки");
     await expect(page.getByRole("heading", { name: "Ключи площадок" })).toBeVisible({
       timeout: 10_000,
     });
 
-    await page.getByLabel("Режим работы").selectOption("prod");
+    await enableLiveMode(page);
     await page.getByRole("button", { name: "Сохранить ключи" }).click();
 
     await expect
       .poll(() => patches.some((p) => p.environment === "prod"), { timeout: 15_000 })
       .toBe(true);
-    await expect(page.getByLabel("Режим работы")).toHaveValue("prod");
-    await expect(page.getByText(/Боевой режим/)).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator(".mp-env-switch.is-live, .mp-env-card.is-live.is-active").first()).toBeVisible({
+      timeout: 10_000,
+    });
   });
 });
