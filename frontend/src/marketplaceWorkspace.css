@@ -268,8 +268,14 @@
 
 .mp-kebab-menu-fixed {
   position: fixed;
-  z-index: 10050;
+  z-index: 10080;
   min-width: 200px;
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #e1e8f0;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
 }
 
 .mp-help-cards {
@@ -377,6 +383,14 @@
 
 .mp-table-wrap--products.mp-hscroll {
   overflow: hidden;
+  isolation: isolate;
+  contain: inline-size;
+}
+
+.mp-table-wrap--products .mp-hscroll-body {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-width: 100%;
 }
 
 .mp-table-wrap--products .mp-table-products {
@@ -2110,10 +2124,20 @@ body.theme-dark .mp-lightbox-close {
 
 /* ——— Redesigned chrome: topbar, env switch, side nav ——— */
 .mp-workspace {
+  --mp-z-base: 1;
+  --mp-z-nav: 5;
+  --mp-z-topbar: 20;
+  --mp-z-dropdown: 10080;
+  --mp-z-modal: 100000;
   display: grid;
   gap: 0;
   min-width: 0;
+  max-width: 100%;
   padding: 12px 14px 20px;
+  overflow: visible;
+  isolation: auto;
+  position: relative;
+  z-index: var(--mp-z-base);
 }
 
 .mp-topbar {
@@ -2124,13 +2148,11 @@ body.theme-dark .mp-lightbox-close {
     "mp tools";
   gap: 10px 14px;
   align-items: center;
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  margin: -4px -6px 0;
-  padding: 10px 6px 12px;
-  background: color-mix(in srgb, #fff 88%, transparent);
-  backdrop-filter: blur(12px);
+  position: relative;
+  z-index: var(--mp-z-topbar);
+  margin: 0;
+  padding: 10px 0 12px;
+  background: #fff;
   border-bottom: 1px solid rgba(20, 40, 70, 0.1);
 }
 
@@ -2248,22 +2270,24 @@ body.theme-dark .mp-lightbox-close {
 .mp-shell {
   display: grid;
   grid-template-columns: 168px minmax(0, 1fr);
-  gap: 0;
+  gap: 0 12px;
   align-items: start;
   min-width: 0;
   margin-top: 4px;
+  position: relative;
+  z-index: var(--mp-z-base);
+  overflow: visible;
 }
 
 .mp-nav {
-  position: sticky;
-  top: 88px;
+  position: relative;
+  z-index: var(--mp-z-nav);
   display: flex;
   flex-direction: column;
   gap: 3px;
   padding: 14px 10px 24px 0;
   border-right: 1px solid rgba(20, 40, 70, 0.1);
-  max-height: calc(100vh - 96px);
-  overflow-y: auto;
+  align-self: start;
 }
 
 .mp-nav-item {
@@ -2342,7 +2366,70 @@ body.theme-dark .mp-lightbox-close {
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding: 12px 0 8px 16px;
+  max-width: 100%;
+  padding: 12px 0 8px 4px;
+  overflow: visible;
+  position: relative;
+  z-index: var(--mp-z-base);
+}
+
+.mp-main > .mp-mode-banner,
+.mp-main > .mp-page-head,
+.mp-main > .mp-onboard,
+.mp-main > .mp-inbox,
+.mp-main > .mp-status-line,
+.mp-main > .mp-alerts-fold,
+.mp-main > .mp-panel,
+.mp-main > .cafe-form-panel,
+.mp-main > .mp-stack,
+.mp-main > .mp-products-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mp-menu-drop-portal {
+  position: fixed !important;
+  left: auto !important;
+  right: 12px;
+  top: 72px;
+  min-width: 220px;
+  max-width: min(320px, calc(100vw - 24px));
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #e1e8f0;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+  padding: 6px;
+  z-index: var(--mp-z-dropdown);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.mp-menu-drop-portal button {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.mp-menu-drop-portal button.is-active,
+.mp-menu-drop-portal button:hover {
+  background: #eef5ff;
+  color: #0b3d91;
+}
+
+.mp-kebab-menu-fixed {
+  z-index: var(--mp-z-dropdown) !important;
 }
 
 .mp-page-head {
@@ -2454,9 +2541,32 @@ body.theme-dark .mp-lightbox-close {
   box-shadow: inset 0 3px 0 #2563eb;
 }
 
+.mp-mode-banner {
+  position: relative;
+  z-index: var(--mp-z-base);
+  margin: 8px 0 4px;
+}
+
+.mp-products-panel {
+  overflow: visible;
+  max-width: 100%;
+}
+
+.mp-products-panel .mp-toolbar,
+.mp-products-panel .mp-products-tools {
+  position: relative;
+  z-index: var(--mp-z-base);
+}
+
+.mp-table-wrap--products.mp-hscroll {
+  position: relative;
+  z-index: var(--mp-z-base);
+  max-width: 100%;
+}
+
 @media (max-width: 900px) {
   .mp-workspace {
-    overflow-x: hidden;
+    overflow: visible;
     max-width: 100%;
     padding: 10px 10px 18px;
   }
@@ -2489,19 +2599,9 @@ body.theme-dark .mp-lightbox-close {
     display: block;
   }
 
-  .mp-menu-drop {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    top: auto;
-    width: auto;
-    min-width: 0;
-    max-width: none;
-    z-index: 10060;
-  }
-
   .mp-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   .mp-nav {
@@ -2510,10 +2610,14 @@ body.theme-dark .mp-lightbox-close {
 
   .mp-nav-mobile {
     display: flex;
+    position: relative;
+    z-index: var(--mp-z-nav);
+    grid-column: auto;
   }
 
   .mp-main {
     padding: 8px 0 12px;
+    grid-column: auto;
   }
 
   .mp-env-pick {
@@ -2529,6 +2633,12 @@ body.theme-dark .mp-lightbox-close {
   .mp-workspace .cafe-form-panel {
     max-width: 100%;
     overflow-x: auto;
+  }
+
+  .mp-table-wrap,
+  .mp-hscroll,
+  .mp-hscroll-body {
+    max-width: 100%;
   }
 }
 

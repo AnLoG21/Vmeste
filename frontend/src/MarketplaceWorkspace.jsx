@@ -37,7 +37,7 @@ const TABS = [
   ["today", "Сегодня", "Сегодня"],
   ["create", "Создать", "Создать товар"],
   ["products", "Товары", "Товары"],
-  ["manage", "Ключи", "Ключи и режим"],
+  ["manage", "Настройки", "Настройки"],
   ["orders", "Заказы", "Заказы"],
   ["supplies", "Поставки", "Поставки"],
   ["analytics", "Аналитика", "Аналитика"],
@@ -921,6 +921,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     onInitialTabConsumed?.();
   }, [initialTab, onInitialTabConsumed]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState(null);
+  const menuBtnRef = useRef(null);
   const [notifOpen, setNotifOpen] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
 
@@ -1060,8 +1062,16 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     if (!menuOpen && !notifOpen) return undefined;
     function onDoc(e) {
       const t = e.target;
-      if (t?.closest?.(".mp-menu") || t?.closest?.(".mp-inbox") || t?.closest?.(".mp-inbox-btn")) return;
+      if (
+        t?.closest?.(".mp-menu") ||
+        t?.closest?.(".mp-menu-drop-portal") ||
+        t?.closest?.(".mp-inbox") ||
+        t?.closest?.(".mp-inbox-btn")
+      ) {
+        return;
+      }
       setMenuOpen(false);
+      setMenuPos(null);
       setNotifOpen(false);
     }
     document.addEventListener("pointerdown", onDoc);
@@ -3435,6 +3445,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
   function goTab(id) {
     setTab(id);
     setMenuOpen(false);
+    setMenuPos(null);
     setNotifOpen(false);
   }
 
@@ -3578,11 +3589,21 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
           </button>
           <div className="mp-menu mp-menu-mobile">
             <button
+              ref={menuBtnRef}
               type="button"
               className="mp-menu-btn"
               onClick={() => {
-                setMenuOpen((v) => !v);
                 setNotifOpen(false);
+                setMenuOpen((v) => {
+                  const next = !v;
+                  if (next && menuBtnRef.current) {
+                    const r = menuBtnRef.current.getBoundingClientRect();
+                    setMenuPos({ top: Math.round(r.bottom + 8), right: Math.round(window.innerWidth - r.right) });
+                  } else {
+                    setMenuPos(null);
+                  }
+                  return next;
+                });
               }}
               aria-expanded={menuOpen}
               aria-label="Меню разделов"
@@ -3592,25 +3613,33 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                 <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
               </svg>
             </button>
-            {menuOpen ? (
-              <div className="mp-menu-drop" role="menu">
-                {visibleTabs.map(([id, shortLabel, fullLabel]) => {
-                  const n = notifByTab[id] || 0;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="menuitem"
-                      className={tab === id ? "is-active" : ""}
-                      onClick={() => goTab(id)}
-                    >
-                      <span>{fullLabel || shortLabel}</span>
-                      {n > 0 ? <span className="mp-badge mp-badge-inline">{n}</span> : null}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
+            {menuOpen && menuPos
+              ? createPortal(
+                  <div
+                    className="mp-menu-drop mp-menu-drop-portal"
+                    role="menu"
+                    style={{ top: menuPos.top, right: menuPos.right }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {visibleTabs.map(([id, shortLabel, fullLabel]) => {
+                      const n = notifByTab[id] || 0;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          role="menuitem"
+                          className={tab === id ? "is-active" : ""}
+                          onClick={() => goTab(id)}
+                        >
+                          <span>{fullLabel || shortLabel}</span>
+                          {n > 0 ? <span className="mp-badge mp-badge-inline">{n}</span> : null}
+                        </button>
+                      );
+                    })}
+                  </div>,
+                  document.body,
+                )
+              : null}
           </div>
         </div>
       </header>
@@ -3893,9 +3922,9 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       {isSandbox ? (
         <div className="mp-mode-banner" role="status">
           <div>
-            <strong>Сейчас тестовый режим</strong>
+            <strong>Тестовый режим</strong>
             <p>
-              Запросы на Ozon / WB / Яндекс не уходят. Боевой режим — переключатель «Режим» в шапке
+              Запросы на площадки не уходят. Боевой — переключатель в шапке
               {canViewKeys ? "" : " (нужен доступ к ключам)"}.
             </p>
           </div>
@@ -3905,23 +3934,16 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             </button>
           ) : (
             <button type="button" className="mp-btn" onClick={() => goTab("manage")}>
-              Открыть ключи
+              Открыть настройки
             </button>
           )}
         </div>
-      ) : (
-        <div className="mp-mode-banner mp-mode-banner-live" role="status">
-          <div>
-            <strong>Боевой режим</strong>
-            <p>Реальные выгрузки, цены и заказы на {mpLabel}.</p>
-          </div>
-        </div>
-      )}
+      ) : null}
 
       <div className="mp-page-head">
         <h3 className="mp-page-title">{tabLabel}</h3>
         {tab === "manage" ? (
-          <p className="mp-page-sub">Ключи API и переключение тестового / боевого режима</p>
+          <p className="mp-page-sub">Ключи API, режим, цены, уведомления и склады</p>
         ) : tab === "today" ? (
           <p className="mp-page-sub">Дневной путь: что сделать прямо сейчас на {mpLabel}</p>
         ) : null}
@@ -4958,8 +4980,6 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             </div>
           )}
 
-          {!isBeginner ? (
-          <>
           <div className="cafe-form-panel">
             <h3>Контроль цены и алерты</h3>
             <p className="muted small">
@@ -5445,17 +5465,6 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
               ))}
             </div>
           </div>
-          </>
-          ) : (
-            <div className="cafe-form-panel">
-              <p className="muted small">
-                Цены, остатки, вебхуки, шаблоны ответов и пакетные операции доступны в режиме «Все функции».
-              </p>
-              <button type="button" className="mp-btn" onClick={() => switchUiMode("advanced")}>
-                Показать все функции
-              </button>
-            </div>
-          )}
         </div>
       )}
 
