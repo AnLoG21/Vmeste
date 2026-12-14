@@ -844,8 +844,26 @@ function MpDualHScroll({ children, className = "", depsKey = "" }) {
     syncingRef.current = false;
   }
 
+  function onWheel(e) {
+    const body = bodyRef.current;
+    if (!body) return;
+    const canScrollX = body.scrollWidth > body.clientWidth + 1;
+    if (!canScrollX) return;
+    const dy = e.deltaY;
+    const dx = e.deltaX;
+    // Prefer mapping vertical wheel to horizontal when the table overflows sideways.
+    const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+    if (!delta) return;
+    const max = body.scrollWidth - body.clientWidth;
+    const next = Math.min(max, Math.max(0, body.scrollLeft + delta));
+    if (next === body.scrollLeft) return;
+    e.preventDefault();
+    body.scrollLeft = next;
+    if (topRef.current) topRef.current.scrollLeft = next;
+  }
+
   return (
-    <div className={`mp-hscroll ${className}`.trim()}>
+    <div className={`mp-hscroll ${className}`.trim()} onWheel={onWheel}>
       <div
         className="mp-hscroll-bar mp-hscroll-bar--top"
         ref={topRef}
@@ -994,6 +1012,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
   const [cardDesignForm, setCardDesignForm] = useState(() => emptyCardDesignForm());
   const [cardDesignEditorOpen, setCardDesignEditorOpen] = useState(false);
   const [viewer, setViewer] = useState(null);
+  const [productSheetOpen, setProductSheetOpen] = useState(false);
   const [dotsTick, setDotsTick] = useState(0);
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [ozonCategoryTree, setOzonCategoryTree] = useState([]);
@@ -1057,6 +1076,20 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       window.removeEventListener("scroll", close, true);
     };
   }, [rowMenuId]);
+
+  useEffect(() => {
+    if (!productSheetOpen && !viewer) return undefined;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      if (viewer) {
+        setViewer(null);
+        return;
+      }
+      if (productSheetOpen) setProductSheetOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [productSheetOpen, viewer]);
 
   useEffect(() => {
     if (!menuOpen && !notifOpen) return undefined;
@@ -2502,14 +2535,23 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     };
   }
 
-  function openEditorFromHistory(row) {
+  function closeProductSheet() {
+    setProductSheetOpen(false);
+  }
+
+  function openEditorFromHistory(row, { sheet = false } = {}) {
     setProduct(productFromHistory(row));
     setEditingHistoryId(row.id);
-    setTab("create");
     setStatus(`Редактирование ${row.offer_id}. Измените поля и нажмите «Сохранить на площадке».`);
     if (row.product?.category) {
       loadAttributesForCategory(String(row.product.category), String(row.product.type || "")).catch(() => {});
     }
+    if (sheet) {
+      setProductSheetOpen(true);
+      return;
+    }
+    setProductSheetOpen(false);
+    setTab("create");
   }
 
   async function fetchProductForEdit(offerId) {
@@ -4047,8 +4089,44 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
         </div>
       ) : null}
 
-      {tab === "create" && (
-        <div className="mp-stack">
+      {(tab === "create" || productSheetOpen) && (
+        <>
+          {productSheetOpen
+            ? createPortal(
+                <div className="mp-product-sheet-overlay" role="presentation" onClick={closeProductSheet} />,
+                document.body,
+              )
+            : null}
+          <div
+            className={productSheetOpen ? "mp-product-sheet mp-product-sheet--open" : "mp-stack"}
+            role={productSheetOpen ? "dialog" : undefined}
+            aria-modal={productSheetOpen ? "true" : undefined}
+            aria-label={productSheetOpen ? "Карточка товара" : undefined}
+            onClick={productSheetOpen ? (e) => e.stopPropagation() : undefined}
+          >
+            {productSheetOpen ? (
+              <div className="mp-product-sheet-head">
+                <div>
+                  <h3>Карточка · {product.offer_id || product.name || "товар"}</h3>
+                  <p className="muted small">Полное редактирование, включая фото. Клик по фото — просмотр.</p>
+                </div>
+                <div className="mp-product-sheet-head-actions">
+                  <button
+                    type="button"
+                    className="ghost-btn"
+                    onClick={() => {
+                      setProductSheetOpen(false);
+                      setTab("create");
+                    }}
+                  >
+                    На вкладку
+                  </button>
+                  <button type="button" className="mp-lightbox-close" aria-label="Закрыть" onClick={closeProductSheet}>
+                    ×
+                  </button>
+                </div>
+              </div>
+            ) : null}
           {mp === "yandex" ? (
             <div className="cafe-form-panel">
               <h3>Яндекс Маркет</h3>
@@ -4460,7 +4538,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                   </button>
                 </>
               ) : null}
-              {editingHistoryId ? (
+              {editingHistoryId || productSheetOpen ? (
                 <button
                   type="button"
                   className="ghost-btn"
@@ -4471,6 +4549,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                     setAttributeMirrors([]);
                     setAttributeDictOptions({});
                     setAttributesHint("");
+                    setProductSheetOpen(false);
                   }}
                 >
                   Отмена
@@ -4551,7 +4630,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
               Пакетная выгрузка, CSV и шаблоны доступны в режиме «Все функции».
             </p>
           )}
-        </div>
+          </div>
+        </>
       )}
 
       {tab === "products" && (
@@ -4672,7 +4752,14 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                     const hold = holdDraftFor(row);
                     const selected = selectedProductIds.includes(row.id);
                     return (
-                      <tr key={row.id} className={`${selected ? "mp-row-selected" : ""} ${nested ? "mp-row-variant" : ""}`}>
+                      <tr
+                        key={row.id}
+                        className={`${selected ? "mp-row-selected" : ""} ${nested ? "mp-row-variant" : ""} mp-product-row`}
+                        onClick={(e) => {
+                          if (e.target.closest("input, button, a, label, .mp-hold-inline, .mp-kebab, .mp-product-thumb")) return;
+                          openEditorFromHistory(row, { sheet: true });
+                        }}
+                      >
                         <td className="mp-col-check">
                           <input
                             type="checkbox"
@@ -4683,7 +4770,17 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                         </td>
                         <td className="mp-col-thumb">
                           {thumb ? (
-                            <img className="mp-product-thumb" src={thumb} alt="" loading="lazy" />
+                            <button
+                              type="button"
+                              className="mp-product-thumb-btn"
+                              title="Открыть фото"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setViewer({ url: thumb, name: row.product?.name || row.offer_id || "", isVideo: false });
+                              }}
+                            >
+                              <img className="mp-product-thumb" src={thumb} alt="" loading="lazy" />
+                            </button>
                           ) : (
                             <span className="mp-product-thumb mp-product-thumb--empty" aria-hidden />
                           )}
@@ -4864,7 +4961,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                           onClick={() => {
                             setRowMenuId(null);
                             setRowMenuPos(null);
-                            openEditorFromHistory(row);
+                            openEditorFromHistory(row, { sheet: true });
                           }}
                         >
                           Редактировать

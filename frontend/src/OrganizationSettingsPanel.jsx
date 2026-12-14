@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { LoadErrorBanner } from "./LoadErrorBanner.jsx";
 import OrgMessengerChannelsForm from "./OrgMessengerChannelsForm.jsx";
 import OrgBookingMessagesSection from "./OrgBookingMessagesSection.jsx";
@@ -81,9 +82,52 @@ export default function OrganizationSettingsPanel({
   setAddressSuggestions,
   setBranchGeoStatus,
 }) {
+  const sphere = me?.provider_sphere;
+  const isMp = sphere === "marketplaces";
+  const isCafe = sphere === "cafe_restaurant";
+  const orgSections = useMemo(() => {
+    if (me?.role !== "provider") return [];
+    if (isMp) {
+      return [
+        { id: "org-name", label: "Название" },
+        { id: "org-notify", label: "Уведомления" },
+      ];
+    }
+    if (isCafe) {
+      return [
+        { id: "org-notify", label: "Уведомления" },
+        { id: "org-tax", label: "Мой налог" },
+        { id: "org-card", label: "Карточка" },
+        { id: "org-address", label: "Адрес и филиалы" },
+      ];
+    }
+    const list = [
+      { id: "org-booking-msg", label: "Сообщения записи" },
+      { id: "org-pay", label: "Предоплата" },
+      { id: "org-calendar", label: "Календарь" },
+      { id: "org-reminders", label: "Напоминания" },
+    ];
+    if (sphere === "hair_salon" || sphere === "service_center") {
+      list.push({ id: "org-voice", label: "Голос" });
+    }
+    list.push(
+      { id: "org-tax", label: "Мой налог" },
+      { id: "org-card", label: "Карточка" },
+      { id: "org-address", label: "Адрес и филиалы" },
+    );
+    return list;
+  }, [me?.role, isMp, isCafe, sphere]);
+  const [activeOrgSection, setActiveOrgSection] = useState(orgSections[0]?.id || "org-name");
+
+  function goOrgSection(id) {
+    setActiveOrgSection(id);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   if (!canManageOrgSettings) return null;
   return (
-    <section className="card profile-card org-settings-card cabinet-sheet">
+    <section className="card profile-card org-settings-card cabinet-sheet settings-layout">
       <h2>Организация</h2>
       {cabinetLoadError ? (
         <LoadErrorBanner message={cabinetLoadError} onRetry={() => void loadSellerData()} />
@@ -95,13 +139,29 @@ export default function OrganizationSettingsPanel({
             : "Адрес организации и филиалы настраивает руководитель. Команду, должности и права — в разделе «Сотрудники»."}
         </p>
       )}
+      <div className="settings-layout-body">
+        {orgSections.length ? (
+          <nav className="settings-side-nav" aria-label="Категории организации">
+            {orgSections.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className={`settings-side-nav-item${activeOrgSection === s.id ? " is-active" : ""}`}
+                onClick={() => goOrgSection(s.id)}
+              >
+                {s.label}
+              </button>
+            ))}
+          </nav>
+        ) : null}
+        <div className="settings-main">
       {me?.role === "provider" && me?.provider_sphere === "marketplaces" && (
         <>
           <p className="muted">
             Ключи площадок, товары и заказы — в разделе «Маркетплейсы». Здесь — название организации и каналы
             уведомлений (Telegram и др.), куда уходят алерты о заказах и ошибках синка.
           </p>
-          <form onSubmit={saveProviderOrganization} className="form">
+          <form onSubmit={saveProviderOrganization} className="form" id="org-name">
             <label className="field-label" htmlFor="org-mp-name">
               Название организации
             </label>
@@ -116,6 +176,7 @@ export default function OrganizationSettingsPanel({
             <p className="status">{profileOrgStatus}</p>
           </form>
 
+          <div className="form" id="org-notify">
           <h3>Уведомления и мессенджеры</h3>
           <p className="muted small">
             Подключите Telegram (рекомендуется): в «Маркетплейсы → Управление» включите «Telegram» и типы алертов —
@@ -132,19 +193,23 @@ export default function OrganizationSettingsPanel({
               onUnlinkTelegram={unlinkOrgTelegram}
             />
           </form>
+          </div>
         </>
       )}
       {me?.role === "provider" && me?.provider_sphere !== "marketplaces" && (
         <>
           {me?.provider_sphere !== "cafe_restaurant" ? (
             <>
+              <div id="org-booking-msg">
               <OrgBookingMessagesSection
                 messages={orgBookingMessages}
                 onChange={setOrgBookingMessages}
                 onSubmit={saveOrgBookingMessages}
                 settingsHighlight={orgSettingsHighlight}
               />
+              </div>
 
+              <div className="form" id="org-pay">
               <h3>Предоплата при записи</h3>
               <p className="muted small">
                 Чтобы снизить неприходы, включите частичную или полную предоплату. Деньги идут в магазин выбранного
@@ -158,14 +223,18 @@ export default function OrganizationSettingsPanel({
                   providerSphere={me?.provider_sphere}
                 />
               </form>
+              </div>
 
+              <div id="org-calendar">
               <OrgCalendarSection
                 links={orgCalendarLinks}
                 status={orgCalendarStatus}
                 onRotateToken={rotateOrgCalendarToken}
                 onCopyStatus={setOrgCalendarStatus}
               />
+              </div>
 
+              <div id="org-reminders">
               <OrgMessagingRemindersSection
                 form={orgMessagingForm}
                 onChange={setOrgMessagingForm}
@@ -176,18 +245,22 @@ export default function OrganizationSettingsPanel({
                 onRefreshTelegramLink={refreshOrgTelegramLink}
                 onUnlinkTelegram={unlinkOrgTelegram}
               />
+              </div>
 
               {(me?.provider_sphere === "hair_salon" || me?.provider_sphere === "service_center") && (
+                <div id="org-voice">
                 <VoiceAdminPanel
                   authFetch={authFetch}
                   API_URL={API_URL}
                   apiOrigin={String(API_URL || "").replace(/\/api\/?$/, "")}
                   onOpenSubscriptions={() => setCurrentView("subscriptions")}
                 />
+                </div>
               )}
             </>
           ) : (
             <>
+              <div className="form" id="org-notify">
               <h3>Уведомления</h3>
               <p className="muted small">
                 Подключите Telegram или другие каналы для оповещений по заказам кафе. Настройки онлайн-оплаты — во вкладке
@@ -204,11 +277,15 @@ export default function OrganizationSettingsPanel({
                   onUnlinkTelegram={unlinkOrgTelegram}
                 />
               </form>
+              </div>
             </>
           )}
 
+          <div id="org-tax">
           <OrgMoyNalogPanel authFetch={authFetch} API_URL={API_URL} />
+          </div>
 
+          <div id="org-card">
           <OrgClientCardSection
             form={orgProfileForm}
             onChange={setOrgProfileForm}
@@ -227,7 +304,9 @@ export default function OrganizationSettingsPanel({
             organizationSlug={me?.organization_slug}
             showBookingWidget={me?.role === "provider" && me?.provider_sphere !== "cafe_restaurant"}
           />
+          </div>
 
+          <div id="org-address">
           <OrganizationAddressBranchesPanel
             orgName={orgAddressForm.organization_name}
             orgDisplayAddress={composeOrgDisplayFromMe(me)}
@@ -267,8 +346,11 @@ export default function OrganizationSettingsPanel({
             onClearAddressSuggestions={() => setAddressSuggestions([])}
             onClearBranchGeoStatus={() => setBranchGeoStatus("")}
           />
+          </div>
         </>
       )}
+        </div>
+      </div>
     </section>
   );
 }
