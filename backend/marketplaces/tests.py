@@ -79,6 +79,16 @@ class MarketplaceClientHelpersTests(SimpleTestCase):
         )
         self.assertIn("тариф", msg.lower())
 
+    def test_humanize_does_not_rewrite_ozon_sku_as_wb_stocks(self):
+        raw = "Request validation error: invalid Request.Items.TypeId: value must be greater than 0; sku=123"
+        msg = humanize_api_error(raw, 400)
+        self.assertNotIn("Остатки WB", msg)
+        self.assertIn("TypeId", msg)
+
+    def test_humanize_wb_stocks_barcode(self):
+        msg = humanize_api_error("stocks update failed: invalid sku / barcode for warehouse goods", 400)
+        self.assertIn("Остатки WB", msg)
+
     def test_validate_requires_photo(self):
         errs = validate_product_for_import(
             {"offer_id": "A", "name": "N", "category": "1", "type": "2", "images": []},

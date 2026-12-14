@@ -61,7 +61,19 @@ def humanize_api_error(detail: str, status_code: int | None = None) -> str:
         return "Ключ API отклонён. Проверьте Client ID / API Key в Управлении и боевой режим."
     if code == 403 or "forbidden" in low:
         return "Нет доступа к методу API. Проверьте права ключа и тариф площадки."
-    if "sku" in low or "barcode" in low or "штрихкод" in low:
+    # Only rewrite WB *stocks* barcode mistakes — "sku"/"barcode" alone are common in Ozon/YM payloads.
+    wb_stock_hint = (
+        ("sku" in low or "barcode" in low or "штрихкод" in low)
+        and (
+            "stock" in low
+            or "остат" in low
+            or "goods" in low
+            or "warehouse" in low
+            or "marketplace-api.wildberries" in low
+            or "stocks" in low
+        )
+    )
+    if wb_stock_hint:
         return (
             "Остатки WB принимают sku = штрихкод карточки, не артикул. "
             "Укажите barcode в карточке или в таблице остатков."
