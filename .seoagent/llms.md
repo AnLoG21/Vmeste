@@ -100,6 +100,7 @@
 
 - [Crm Dlya Salona Krasoty Chto Vybrat](https://vsevmeste.space/blog/crm-dlya-salona-krasoty-chto-vybrat)
 - [Elektronnoe Menyu Kafe Qr](https://vsevmeste.space/blog/elektronnoe-menyu-kafe-qr)
+- [Kak Snizit Neyavki Klientov Salona](https://vsevmeste.space/blog/kak-snizit-neyavki-klientov-salona)
 - [Luchshie Crm Dlya Salona Krasoty](https://vsevmeste.space/blog/luchshie-crm-dlya-salona-krasoty)
 - [Online Zapis Avtoservis](https://vsevmeste.space/blog/online-zapis-avtoservis)
 - [Online Zapis Barbershop](https://vsevmeste.space/blog/online-zapis-barbershop)
@@ -108,9 +109,11 @@
 - [Online Zapis Salon Krasoty Besplatno](https://vsevmeste.space/blog/online-zapis-salon-krasoty-besplatno)
 - [Predoplata V Salone Krasoty](https://vsevmeste.space/blog/predoplata-v-salone-krasoty)
 - [Prilozhenie Dlya Zapisi Klientov Besplatno](https://vsevmeste.space/blog/prilozhenie-dlya-zapisi-klientov-besplatno)
+- [Prilozhenie Dlya Zapisi Klientov Dlya Mastera](https://vsevmeste.space/blog/prilozhenie-dlya-zapisi-klientov-dlya-mastera)
 - [Programma Dlya Avtoservisa Android](https://vsevmeste.space/blog/programma-dlya-avtoservisa-android)
 - [Programma Dlya Avtoservisa Besplatno](https://vsevmeste.space/blog/programma-dlya-avtoservisa-besplatno)
 - [Programma Dlya Salona Krasoty Besplatno](https://vsevmeste.space/blog/programma-dlya-salona-krasoty-besplatno)
+- [Programma Online Zapis V Salon Krasoty](https://vsevmeste.space/blog/programma-online-zapis-v-salon-krasoty)
 - [Programma Ucheta Dlya Sto](https://vsevmeste.space/blog/programma-ucheta-dlya-sto)
 - [Синхронизация с Google и Яндекс Календарём — ICS из Вместе](https://vsevmeste.space/blog/sinhronizaciya-s-google-i-yandex-kalendarem): Как подписаться на расписание Вместе в Google Calendar и Яндекс Календаре по ICS-ссылке из настроек организации. Расписание ведёте в кабинете — слоты видны на телефоне.
 - [Telegram-напоминания для салона во Вместе — исходящие алерты](https://vsevmeste.space/blog/telegram-napominaniya-organizacii): Как работают Telegram-алерты во Вместе: исходящие напоминания о записи в чат организации и клиенту при привязанном боте. Чем это отличается от полноценного Telegram-чата.

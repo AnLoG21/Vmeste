@@ -253,13 +253,14 @@
       "cluster": "salon-booking",
       "category": "spheres",
       "intent": "commercial",
-      "status": "pending",
+      "status": "published",
       "priority": 16,
       "outline": [
         "Функции минимума",
         "Бесплатный старт",
         "Ссылка /w/"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "prilozhenie-dlya-zapisi-klientov-dlya-mastera",
@@ -267,13 +268,14 @@
       "cluster": "salon-booking",
       "category": "apps",
       "intent": "commercial",
-      "status": "pending",
+      "status": "published",
       "priority": 17,
       "outline": [
         "Соло-мастер",
         "Android",
         "Без сайта"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "kak-snizit-neyavki-klientov-salona",
@@ -281,13 +283,14 @@
       "cluster": "salon-booking",
       "category": "cabinet",
       "intent": "informational",
-      "status": "pending",
+      "status": "published",
       "priority": 18,
       "outline": [
         "Напоминания",
         "Предоплата",
         "Очередь ожидания"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "vidzhet-zapisi-na-sajt-salona",

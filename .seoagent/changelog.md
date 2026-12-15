@@ -68,3 +68,4 @@
 
 2026-12-15 — farm batch 3: zakaz-naryad, app free, manikyur
 - 2026-12-15: VK HQ brand — vector avatar 1024 + cover 1590x400 (safe zone); menu tiles kept; farm batch: luchshie-crm-dlya-salona-krasoty, programma-ucheta-dlya-sto, online-zapis-avtoservis.
+- 2026-12-15: Farm batch 6 — unique heroes (salon-software, solo-master-app, no-show-reminders); posts programma-online-zapis-v-salon-krasoty, prilozhenie-dlya-zapisi-klientov-dlya-mastera, kak-snizit-neyavki-klientov-salona.

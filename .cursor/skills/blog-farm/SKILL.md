@@ -39,6 +39,7 @@ node scripts/blog-farm/publish-from-meta.mjs path/to/article.json
 - One money-page CTA, not every paragraph
 - Do **not** open marketplace/Vsayte clusters (roadmap D) until organic regs from booking
 - Prefer refresh of thin spokes if GSC shows crawled-not-indexed on pillars — farm is additive, not a substitute for indexing pressure
+- **Unique hero per post (hard rule):** each new article gets its own `frontend/public/blog/img/hero-{slug-or-topic}.jpg`. Do **not** reuse `hero-salon-booking`, `hero-autoservice`, `hero-calendar`, etc. across multiple new posts. Generate a fresh 16:9 flat illustration (peach/cream brand look) before drafting; set `heroImg` to that new file only. If two posts in a batch share a cluster, still make two different scenes.
 
 ## Scripts
 
