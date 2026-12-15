@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-15: Farm batch 7 вЂ” raspisanie-masterov-v-salone, zakaz-naryad-avtoservis-obrazec, amo-crm-dlya-salona-krasoty-alternativa; skipped near-dupes vidzhet-zapisi + qr-menyu-besplatno; unique heroes; IndexNow.
 - 2026-11-25: Phase A batch вЂ” `seoagent indexing` 23/40 Indexed; `/salon` `/avtoservis` `/businesses` still Crawled-not-indexed (`/kafe` OK); GSC Request indexing Г—3 sent; IndexNow Bing+Yandex 200; facts --mark; CurlShip still page-fetch fail.
 - 2026-11-25: Global SEO plan **v2** вЂ” `strategy/global-plan.md` (С„Р°Р·С‹ AвЂ“E: index в†’ Yandex/Wordstat в†’ authority live в†’ refresh в†’ brand/AEO); `roadmap.md` Next increment РїРѕРґ v2.
 - 2026-11-25: SaaSolution `#3533` + ManyTools **submitted**; Index magic-link pending; BetaList OTP owner; Startup Dope **submitted** (`sdnid_42cc897329174d37b4d49e72`); QuestStack rate-limited till 26 Nov; ShareYourStartup Turnstile = owner.
@@ -48,13 +49,13 @@
 - 2026-11-24: Phase 1 audit; GSC connected (sc-domain:vsevmeste.space); indexing 16/36; expanded salon/avtoservis/WhatsApp blog; Caddy sitemap timeouts; context/keywords/competitors/roadmap drafted.
 - 2026-11-24: Installed ru-text, slop-stop, aaron-marketing-skills, indexlift, NeuralDeep (yandex-wordstat/webmaster/crawl4ai-seo). Expanded salon, kafe, businesses, YCLIENTS/WhatsApp/salon-setup/calendar/telegram posts; IndexLift /salon 99/100; tracked cloud briefs.
 - 2026-11-24: Finished salon/autoservice/cafe/compare clusters (FAQ + internal links on remaining posts); schedule noted in project.md; roadmap clusters checked off.
-2026-11-24 — OKF AEO bundle filled+validated+published to frontend/public/.well-known/okf/; fast deploy.yml live on main.
-- 2026-11-24: РСЯ слот в блоге (rsya-blog.js, config off); Product Radar ассеты logo+3 slides + текст формы.
+2026-11-24 пїЅ OKF AEO bundle filled+validated+published to frontend/public/.well-known/okf/; fast deploy.yml live on main.
+- 2026-11-24: пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ (rsya-blog.js, config off); Product Radar пїЅпїЅпїЅпїЅпїЅпїЅ logo+3 slides + пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.
 - 2026-11-24: IndexNow key file frontend/public/485582172a16a2d5afa94ef65a74603e.txt (inbox 7199, awaiting deploy).
-- 2026-11-24: Product Radar submitted (модерация); IndexNow key file; РСЯ blog-only scaffold.
+- 2026-11-24: Product Radar submitted (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ); IndexNow key file; пїЅпїЅпїЅ blog-only scaffold.
 - 2026-11-24: Deployed IndexNow key live; IndexNow ping 10 URLs (api/yandex/bing 202); money-page cross-links /salon-/avtoservis-/kafe.
 
-- 2026-11-25: Product Radar — квадратный logo2 500x500 + фото основателя; ответ Татьяне (очередь публикации). Force redeploy money deepen v2 (salon/kafe/avtoservis/businesses).
+- 2026-11-25: Product Radar пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ logo2 500x500 + пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ; пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ). Force redeploy money deepen v2 (salon/kafe/avtoservis/businesses).
 
 - 2026-11-25: Money deepen live (salon/kafe/avtoservis/businesses); IndexNow+Bing 200; GSC /salon still Crawled-not-indexed, re-request sent.
 
@@ -62,7 +63,7 @@
 
 - 2026-11-25: TheSaaSDir listing LIVE https://thesaasdir.com/product/vmeste/ (badge verified on /salon).
 
-- 2026-03-09: Landing denser spacing + header Статьи tab; blog index magazine layout with filters/featured cards.
+- 2026-03-09: Landing denser spacing + header пїЅпїЅпїЅпїЅпїЅпїЅ tab; blog index magazine layout with filters/featured cards.
 2026-12-14 вЂ” SEO audit + article farm: sitemap full sync (62 posts), robots Disallow /s/demo-shop, 3 farm posts, skills search-demand/blog-farm, GH daily nudge
 2026-12-15 вЂ” farm batch 2: 3 posts + IndexNow; ready for deploy
 

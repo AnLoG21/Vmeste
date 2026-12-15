@@ -1,7 +1,7 @@
 ---
 generated: false
-discovered_at: 2026-12-15T11:20:50.500Z
-row_count: 111
+discovered_at: 2026-12-15T11:32:12.940Z
+row_count: 114
 ---
 
 # Pages discovered in the codebase
@@ -126,3 +126,6 @@ filled by `seoagent refresh --crawl` (a live fetch of each page).
 | https://vsevmeste.space/blog/kak-snizit-neyavki-klientov-salona | yes | — | — | — | — | static html, sitemap.xml |
 | https://vsevmeste.space/blog/prilozhenie-dlya-zapisi-klientov-dlya-mastera | yes | — | — | — | — | static html, sitemap.xml |
 | https://vsevmeste.space/blog/programma-online-zapis-v-salon-krasoty | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/amo-crm-dlya-salona-krasoty-alternativa | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/raspisanie-masterov-v-salone | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/zakaz-naryad-avtoservis-obrazec | yes | — | — | — | — | static html, sitemap.xml |

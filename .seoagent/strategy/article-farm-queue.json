@@ -298,13 +298,14 @@
       "cluster": "salon-booking",
       "category": "start",
       "intent": "informational",
-      "status": "pending",
+      "status": "skipped",
       "priority": 19,
       "outline": [
         "Когда нужен виджет",
         "Вставка кода",
         "Альтернатива ссылкой"
-      ]
+      ],
+      "skip_reason": "near-duplicate of existing blog post"
     },
     {
       "slug": "raspisanie-masterov-v-salone",
@@ -312,13 +313,14 @@
       "cluster": "salon-booking",
       "category": "cabinet",
       "intent": "informational",
-      "status": "pending",
+      "status": "published",
       "priority": 20,
       "outline": [
         "Интервалы",
         "Несколько мастеров",
         "Клиент выбирает"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "qr-menyu-dlya-kafe-besplatno",
@@ -326,13 +328,14 @@
       "cluster": "cafe-qr",
       "category": "spheres",
       "intent": "commercial",
-      "status": "pending",
+      "status": "skipped",
       "priority": 21,
       "outline": [
         "Запуск без приложения",
         "Стол и план зала",
         "Оплата"
-      ]
+      ],
+      "skip_reason": "near-duplicate of existing blog post"
     },
     {
       "slug": "zakaz-naryad-avtoservis-obrazec",
@@ -340,13 +343,14 @@
       "cluster": "autoservice",
       "category": "spheres",
       "intent": "informational",
-      "status": "pending",
+      "status": "published",
       "priority": 22,
       "outline": [
         "Поля заказ-наряда",
         "Фото до/после",
         "Цифра вместо бланка"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "amo-crm-dlya-salona-krasoty-alternativa",
@@ -354,13 +358,14 @@
       "cluster": "compare-crm",
       "category": "compare",
       "intent": "commercial",
-      "status": "pending",
+      "status": "published",
       "priority": 23,
       "outline": [
         "CRM продаж vs запись",
         "Когда Amo избыточна",
         "Вместе для визитов"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "besplatnaya-programma-zapisi-klientov",

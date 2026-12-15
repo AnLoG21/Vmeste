@@ -98,6 +98,7 @@
 
 ## Articles
 
+- [Amo Crm Dlya Salona Krasoty Alternativa](https://vsevmeste.space/blog/amo-crm-dlya-salona-krasoty-alternativa)
 - [Crm Dlya Salona Krasoty Chto Vybrat](https://vsevmeste.space/blog/crm-dlya-salona-krasoty-chto-vybrat)
 - [Elektronnoe Menyu Kafe Qr](https://vsevmeste.space/blog/elektronnoe-menyu-kafe-qr)
 - [Kak Snizit Neyavki Klientov Salona](https://vsevmeste.space/blog/kak-snizit-neyavki-klientov-salona)
@@ -115,6 +116,8 @@
 - [Programma Dlya Salona Krasoty Besplatno](https://vsevmeste.space/blog/programma-dlya-salona-krasoty-besplatno)
 - [Programma Online Zapis V Salon Krasoty](https://vsevmeste.space/blog/programma-online-zapis-v-salon-krasoty)
 - [Programma Ucheta Dlya Sto](https://vsevmeste.space/blog/programma-ucheta-dlya-sto)
+- [Raspisanie Masterov V Salone](https://vsevmeste.space/blog/raspisanie-masterov-v-salone)
 - [Синхронизация с Google и Яндекс Календарём — ICS из Вместе](https://vsevmeste.space/blog/sinhronizaciya-s-google-i-yandex-kalendarem): Как подписаться на расписание Вместе в Google Calendar и Яндекс Календаре по ICS-ссылке из настроек организации. Расписание ведёте в кабинете — слоты видны на телефоне.
 - [Telegram-напоминания для салона во Вместе — исходящие алерты](https://vsevmeste.space/blog/telegram-napominaniya-organizacii): Как работают Telegram-алерты во Вместе: исходящие напоминания о записи в чат организации и клиенту при привязанном боте. Чем это отличается от полноценного Telegram-чата.
+- [Zakaz Naryad Avtoservis Obrazec](https://vsevmeste.space/blog/zakaz-naryad-avtoservis-obrazec)
 - [Zakaz Naryad Avtoservis Online](https://vsevmeste.space/blog/zakaz-naryad-avtoservis-online)
