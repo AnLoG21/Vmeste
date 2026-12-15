@@ -73,3 +73,21 @@ frontend/blob-report/
 
 research/
 
+
+# Local junctions to ~/.claude/skills (Windows-only; not portable)
+.agents/skills/keyword-research/
+.agents/skills/content-writer/
+.agents/skills/yandex-wordstat/
+.agents/skills/programmatic-seo/
+.agents/skills/trend-spotter/
+.agents/skills/search-term-miner/
+.agents/skills/serp-analysis/
+.agents/skills/on-page-seo-checker/
+.cursor/skills/keyword-research/
+.cursor/skills/content-writer/
+.cursor/skills/yandex-wordstat/
+.cursor/skills/programmatic-seo/
+.cursor/skills/trend-spotter/
+.cursor/skills/search-term-miner/
+.cursor/skills/serp-analysis/
+.cursor/skills/on-page-seo-checker/

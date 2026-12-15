@@ -1,7 +1,7 @@
 ---
 generated: false
-discovered_at: 2026-12-14T13:41:12.651Z
-row_count: 85
+discovered_at: 2026-12-15T10:20:40.903Z
+row_count: 99
 ---
 
 # Pages discovered in the codebase
@@ -15,7 +15,7 @@ filled by `seoagent refresh --crawl` (a live fetch of each page).
 
 | URL | In sitemap | In nav | Status | Rendered | Word count | Notes |
 |---|---|---|---|---|---|---|
-| https://vsevmeste.space/ | yes | — | 200 | yes | 307 | static html, sitemap.xml |
+| https://vsevmeste.space/ | yes | — | 200 | yes | 319 | static html, sitemap.xml |
 | https://vsevmeste.space/404 | no | — | — | — | — | static html |
 | https://vsevmeste.space/android | yes | — | 200 | yes | 112 | static html, sitemap.xml |
 | https://vsevmeste.space/apps | yes | — | 200 | yes | 176 | static html, sitemap.xml |
@@ -80,23 +80,37 @@ filled by `seoagent refresh --crawl` (a live fetch of each page).
 | https://vsevmeste.space/blog/zapis-dlya-solo-mastera | yes | — | 200 | yes | 361 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/zapis-vmesto-whatsapp | yes | — | 200 | yes | 479 | static html, sitemap.xml |
 | https://vsevmeste.space/blog/zony-dostavki-na-karte | yes | — | 200 | yes | 122 | static html, sitemap.xml |
-| https://vsevmeste.space/businesses | yes | — | 200 | yes | 1188 | static html, sitemap.xml |
-| https://vsevmeste.space/city/chelyabinsk | yes | — | 200 | yes | 176 | sitemap.xml |
-| https://vsevmeste.space/city/ekaterinburg | yes | — | 200 | yes | 180 | sitemap.xml |
-| https://vsevmeste.space/city/kazan | yes | — | 200 | yes | 188 | sitemap.xml |
-| https://vsevmeste.space/city/krasnodar | yes | — | 200 | yes | 171 | sitemap.xml |
-| https://vsevmeste.space/city/moscow | yes | — | 200 | yes | 189 | sitemap.xml |
-| https://vsevmeste.space/city/nizhny | yes | — | 200 | yes | 189 | sitemap.xml |
-| https://vsevmeste.space/city/novosibirsk | yes | — | 200 | yes | 192 | sitemap.xml |
-| https://vsevmeste.space/city/rostov | yes | — | 200 | yes | 188 | sitemap.xml |
-| https://vsevmeste.space/city/samara | yes | — | 200 | yes | 180 | sitemap.xml |
-| https://vsevmeste.space/city/spb | yes | — | 200 | yes | 198 | sitemap.xml |
+| https://vsevmeste.space/businesses | yes | — | 200 | yes | 1236 | static html, sitemap.xml |
+| https://vsevmeste.space/city/chelyabinsk | yes | — | 200 | yes | 186 | sitemap.xml |
+| https://vsevmeste.space/city/ekaterinburg | yes | — | 200 | yes | 190 | sitemap.xml |
+| https://vsevmeste.space/city/kazan | yes | — | 200 | yes | 198 | sitemap.xml |
+| https://vsevmeste.space/city/krasnodar | yes | — | 200 | yes | 181 | sitemap.xml |
+| https://vsevmeste.space/city/moscow | yes | — | 200 | yes | 199 | sitemap.xml |
+| https://vsevmeste.space/city/nizhny | yes | — | 200 | yes | 199 | sitemap.xml |
+| https://vsevmeste.space/city/novosibirsk | yes | — | 200 | yes | 202 | sitemap.xml |
+| https://vsevmeste.space/city/rostov | yes | — | 200 | yes | 198 | sitemap.xml |
+| https://vsevmeste.space/city/samara | yes | — | 200 | yes | 190 | sitemap.xml |
+| https://vsevmeste.space/city/spb | yes | — | 200 | yes | 208 | sitemap.xml |
 | https://vsevmeste.space/contacts | yes | — | 200 | yes | 122 | static html, sitemap.xml |
 | https://vsevmeste.space/kafe | yes | — | 200 | yes | 1188 | static html, sitemap.xml |
 | https://vsevmeste.space/offer | yes | — | 200 | yes | 262 | static html, sitemap.xml |
 | https://vsevmeste.space/privacy | yes | — | 200 | yes | 206 | static html, sitemap.xml |
-| https://vsevmeste.space/salon | yes | — | 200 | yes | 1222 | static html, sitemap.xml |
+| https://vsevmeste.space/salon | yes | — | 200 | yes | 1221 | static html, sitemap.xml |
 | https://vsevmeste.space/yandex_84ec889f078f5b2d | no | — | — | — | — | static html |
-| https://vsevmeste.space/avtoinstruktor | yes | — | — | — | — | static html, sitemap.xml |
-| https://vsevmeste.space/o/demo-avtoinstruktor | yes | — | — | — | — | sitemap.xml |
-| https://vsevmeste.space/w/demo-avtoinstruktor | yes | — | — | — | — | sitemap.xml |
+| https://vsevmeste.space/avtoinstruktor | yes | — | 200 | yes | 660 | static html, sitemap.xml |
+| https://vsevmeste.space/o/demo-avtoinstruktor | yes | — | 200 | yes | 44 | sitemap.xml |
+| https://vsevmeste.space/w/demo-avtoinstruktor | yes | — | 200 | yes | 319 | sitemap.xml |
+| https://vsevmeste.space/city | yes | — | 200 | yes | 319 | live-sitemap |
+| https://vsevmeste.space/m/demo-cafe | yes | — | 200 | empty | 21 | live-sitemap |
+| https://vsevmeste.space/o/demo-autoservice | yes | — | 200 | yes | 44 | live-sitemap |
+| https://vsevmeste.space/o/demo-cafe | yes | — | 200 | yes | 41 | live-sitemap |
+| https://vsevmeste.space/o/demo-salon | yes | — | 200 | yes | 44 | live-sitemap |
+| https://vsevmeste.space/o/demo-shop | yes | — | 200 | yes | 44 | live-sitemap |
+| https://vsevmeste.space/s/demo-shop | yes | — | 200 | empty | 25 | live-sitemap |
+| https://vsevmeste.space/w/demo-salon | yes | — | 200 | yes | 319 | live-sitemap |
+| https://vsevmeste.space/blog/online-zapis-salon-krasoty-besplatno | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/programma-dlya-avtoservisa-besplatno | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/programma-dlya-salona-krasoty-besplatno | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/crm-dlya-salona-krasoty-chto-vybrat | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/online-zapis-klientov-v-salone-krasoty | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/programma-dlya-avtoservisa-android | yes | — | — | — | — | static html, sitemap.xml |

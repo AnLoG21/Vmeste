@@ -1,0 +1,368 @@
+{
+  "version": 1,
+  "domain": "vsevmeste.space",
+  "cadence": {
+    "articles_per_day": 3,
+    "timezone": "Europe/Moscow",
+    "note": "Daily GH Action opens an issue with the next 3 pending items. Agent runs blog-farm skill, publishes via scripts/blog-farm/publish-from-meta.mjs, acks the issue."
+  },
+  "clusters": [
+    "salon-booking",
+    "autoservice",
+    "cafe-qr",
+    "compare-crm",
+    "apps"
+  ],
+  "demand_source": "Google Suggest (hl=ru) + optional Yandex Wordstat when key present",
+  "items": [
+    {
+      "slug": "online-zapis-salon-krasoty-besplatno",
+      "keyword": "онлайн запись салон красоты бесплатно",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "commercial-informational",
+      "status": "published",
+      "priority": 1,
+      "outline": [
+        "Что входит в бесплатный тариф",
+        "Чем отличается от «скачать программу»",
+        "Запуск за вечер",
+        "Когда нужен тариф Бизнес"
+      ],
+      "published_at": "2026-12-14"
+    },
+    {
+      "slug": "programma-dlya-salona-krasoty-besplatno",
+      "keyword": "программа для салона красоты бесплатно",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 2,
+      "outline": [
+        "Критерии выбора",
+        "Онлайн vs установка",
+        "Что бесплатно у Вместе",
+        "Сравнение с CRM"
+      ],
+      "published_at": "2026-12-14"
+    },
+    {
+      "slug": "online-zapis-klientov-v-salone-krasoty",
+      "keyword": "онлайн запись клиентов в салоне красоты",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "informational",
+      "status": "published",
+      "priority": 3,
+      "outline": [
+        "Почему мессенджер ломает слоты",
+        "Каталог и график",
+        "Ссылка клиентам",
+        "Напоминания"
+      ],
+      "published_at": "2026-12-15"
+    },
+    {
+      "slug": "crm-dlya-salona-krasoty-chto-vybrat",
+      "keyword": "crm для салона красоты",
+      "cluster": "compare-crm",
+      "category": "compare",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 4,
+      "outline": [
+        "Задачи CRM салона",
+        "Комиссии и тарифы",
+        "Когда хватает записи без тяжёлой CRM",
+        "Вместе vs классика"
+      ],
+      "published_at": "2026-12-15"
+    },
+    {
+      "slug": "programma-dlya-avtoservisa-besplatno",
+      "keyword": "программа для автосервиса бесплатно",
+      "cluster": "autoservice",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 5,
+      "outline": [
+        "Что нужно СТО в первый месяц",
+        "Бесплатный кабинет vs 1С",
+        "Запись и приёмка",
+        "Когда платить"
+      ],
+      "published_at": "2026-12-14"
+    },
+    {
+      "slug": "programma-dlya-avtoservisa-android",
+      "keyword": "программа для автосервиса андроид",
+      "cluster": "autoservice",
+      "category": "apps",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 6,
+      "outline": [
+        "Мобильный доступ мастера",
+        "Android-приложение Вместе",
+        "Что смотреть в телефоне"
+      ],
+      "published_at": "2026-12-15"
+    },
+    {
+      "slug": "zakaz-naryad-avtoservis-online",
+      "keyword": "заказ наряд автосервис онлайн",
+      "cluster": "autoservice",
+      "category": "spheres",
+      "intent": "informational",
+      "status": "pending",
+      "priority": 7,
+      "outline": [
+        "Что такое заказ-наряд",
+        "Фото дефектов",
+        "Статусы ремонта",
+        "Связь с записью"
+      ]
+    },
+    {
+      "slug": "prilozhenie-dlya-zapisi-klientov-besplatno",
+      "keyword": "приложение для записи клиентов бесплатно",
+      "cluster": "salon-booking",
+      "category": "apps",
+      "intent": "commercial",
+      "status": "pending",
+      "priority": 8,
+      "outline": [
+        "Клиент без установки",
+        "Кабинет в браузере и Android",
+        "Бесплатный тариф"
+      ]
+    },
+    {
+      "slug": "online-zapis-na-manikyur",
+      "keyword": "онлайн запись на маникюр",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "informational",
+      "status": "pending",
+      "priority": 9,
+      "outline": [
+        "Услуги и длительность",
+        "Соло-мастер",
+        "Ссылка в соцсетях"
+      ]
+    },
+    {
+      "slug": "online-zapis-barbershop",
+      "keyword": "онлайн запись барбершоп",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "informational",
+      "status": "pending",
+      "priority": 10,
+      "outline": [
+        "Несколько мастеров",
+        "График",
+        "Без агрегаторных комиссий"
+      ]
+    },
+    {
+      "slug": "elektronnoe-menyu-kafe-qr",
+      "keyword": "электронное меню кафе",
+      "cluster": "cafe-qr",
+      "category": "spheres",
+      "intent": "informational",
+      "status": "pending",
+      "priority": 11,
+      "outline": [
+        "QR без приложения гостя",
+        "Фото и КБЖУ",
+        "Оплата"
+      ]
+    },
+    {
+      "slug": "predoplata-v-salone-krasoty",
+      "keyword": "предоплата в салоне красоты",
+      "cluster": "salon-booking",
+      "category": "cabinet",
+      "intent": "informational",
+      "status": "pending",
+      "priority": 12,
+      "outline": [
+        "Зачем предоплата",
+        "Как снизить неявки",
+        "Как включить в Вместе"
+      ]
+    },
+    {
+      "slug": "luchshie-crm-dlya-salona-krasoty",
+      "keyword": "лучшие crm для салона красоты",
+      "cluster": "compare-crm",
+      "category": "compare",
+      "intent": "commercial",
+      "status": "pending",
+      "priority": 13,
+      "outline": [
+        "Критерии сравнения",
+        "Комиссия с записи",
+        "Карта и виджет",
+        "Когда Вместе достаточно"
+      ]
+    },
+    {
+      "slug": "programma-ucheta-dlya-sto",
+      "keyword": "программа учета для сто",
+      "cluster": "autoservice",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "pending",
+      "priority": 14,
+      "outline": [
+        "Учёт vs запись",
+        "VIN и статусы",
+        "С чего начать"
+      ]
+    },
+    {
+      "slug": "online-zapis-avtoservis",
+      "keyword": "онлайн запись автосервис",
+      "cluster": "autoservice",
+      "category": "spheres",
+      "intent": "informational",
+      "status": "pending",
+      "priority": 15,
+      "outline": [
+        "Слоты под ремонт",
+        "Приёмка",
+        "Напоминания"
+      ]
+    },
+    {
+      "slug": "programma-online-zapis-v-salon-krasoty",
+      "keyword": "программа онлайн запись в салон красоты",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "pending",
+      "priority": 16,
+      "outline": [
+        "Функции минимума",
+        "Бесплатный старт",
+        "Ссылка /w/"
+      ]
+    },
+    {
+      "slug": "prilozhenie-dlya-zapisi-klientov-dlya-mastera",
+      "keyword": "приложение для записи клиентов для мастера",
+      "cluster": "salon-booking",
+      "category": "apps",
+      "intent": "commercial",
+      "status": "pending",
+      "priority": 17,
+      "outline": [
+        "Соло-мастер",
+        "Android",
+        "Без сайта"
+      ]
+    },
+    {
+      "slug": "kak-snizit-neyavki-klientov-salona",
+      "keyword": "как снизить неявки клиентов",
+      "cluster": "salon-booking",
+      "category": "cabinet",
+      "intent": "informational",
+      "status": "pending",
+      "priority": 18,
+      "outline": [
+        "Напоминания",
+        "Предоплата",
+        "Очередь ожидания"
+      ]
+    },
+    {
+      "slug": "vidzhet-zapisi-na-sajt-salona",
+      "keyword": "виджет записи на сайт",
+      "cluster": "salon-booking",
+      "category": "start",
+      "intent": "informational",
+      "status": "pending",
+      "priority": 19,
+      "outline": [
+        "Когда нужен виджет",
+        "Вставка кода",
+        "Альтернатива ссылкой"
+      ]
+    },
+    {
+      "slug": "raspisanie-masterov-v-salone",
+      "keyword": "расписание мастеров салон",
+      "cluster": "salon-booking",
+      "category": "cabinet",
+      "intent": "informational",
+      "status": "pending",
+      "priority": 20,
+      "outline": [
+        "Интервалы",
+        "Несколько мастеров",
+        "Клиент выбирает"
+      ]
+    },
+    {
+      "slug": "qr-menyu-dlya-kafe-besplatno",
+      "keyword": "qr меню для кафе",
+      "cluster": "cafe-qr",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "pending",
+      "priority": 21,
+      "outline": [
+        "Запуск без приложения",
+        "Стол и план зала",
+        "Оплата"
+      ]
+    },
+    {
+      "slug": "zakaz-naryad-avtoservis-obrazec",
+      "keyword": "заказ наряд автосервис образец",
+      "cluster": "autoservice",
+      "category": "spheres",
+      "intent": "informational",
+      "status": "pending",
+      "priority": 22,
+      "outline": [
+        "Поля заказ-наряда",
+        "Фото до/после",
+        "Цифра вместо бланка"
+      ]
+    },
+    {
+      "slug": "amo-crm-dlya-salona-krasoty-alternativa",
+      "keyword": "амо срм для салона красоты",
+      "cluster": "compare-crm",
+      "category": "compare",
+      "intent": "commercial",
+      "status": "pending",
+      "priority": 23,
+      "outline": [
+        "CRM продаж vs запись",
+        "Когда Amo избыточна",
+        "Вместе для визитов"
+      ]
+    },
+    {
+      "slug": "besplatnaya-programma-zapisi-klientov",
+      "keyword": "приложение для записи клиентов бесплатно",
+      "cluster": "salon-booking",
+      "category": "apps",
+      "intent": "commercial",
+      "status": "pending",
+      "priority": 24,
+      "outline": [
+        "Без срока trial",
+        "Ограничения тарифа",
+        "Апгрейд"
+      ]
+    }
+  ]
+}

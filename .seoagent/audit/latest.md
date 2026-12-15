@@ -1,39 +1,52 @@
 ---
-title: SEO audit — vsevmeste.space
-date: 2026-12-11
-origin: https://vsevmeste.space
-evidence: audit/evidence.md
-findings: audit/findings.md
+domain: vsevmeste.space
+generated_at: 2026-12-14T15:30:00.000Z
+source_findings: .seoagent/audit/findings.md
+source_evidence: .seoagent/audit/evidence.md
 ---
 
-# SEO audit — vsevmeste.space (2026-12-11)
+# SEO audit — vsevmeste.space (2026-12-14)
 
-Re-audit after crawl 2026-12-11 (`seoagent crawl` → 85/86 pages). Diff vs 2026-11-24:
+Built on crawl findings (94 pages) + GSC snapshot history + sitemap inventory.
 
-- **Fixed / improved:** prior sitemap blog gaps (abonementy / analitika / besplatnyj) no longer in crawl findings; sitemap now 80 URLs; money-page meta/canonical/OG/JSON-LD still present.
-- **New / open:** `/o/demo-cafe` HTTP 500 (blocks crawl); `/m/demo-cafe` live but missing from sitemap; homepage still multiple H1s.
-- **Regressed / still open:** homepage thin server HTML / multi-H1 (carry-forward).
+## Critical (1)
 
-## Technical findings (from live crawl — carry all)
+1. **`/s/demo-shop` client-rendered shell** — crawlers see empty/loading HTML → soft-404 risk.
+   - **Done now:** `Disallow: /s/demo-shop` in `robots.txt`.
+   - **Next:** SSR/SSG the route or keep disallowed permanently if demo-only.
 
-1. **[High] crawl_incomplete** — Confirmed · Evidence: findings.md / evidence.md § Pages NOT captured  
-   - `https://vsevmeste.space/o/demo-cafe` → HTTP 500  
-   - Linked from: `/m/demo-cafe`  
-   **Fix:** repair demo org SSR or 301/remove demo links from public surfaces; re-crawl.
+## High (2)
 
-2. **[Medium] sitemap_coverage_gap** — Confirmed · Evidence: findings.md § sitemap.xml  
-   - `https://vsevmeste.space/m/demo-cafe` live, not in sitemap (80 listed vs 81 discovered)  
-   **Fix:** exclude demos from discovery links or include intentional public demo URLs in sitemap consistently.
+1. **Sitemap gap (fixed this session):** 44 of 59 blog HTML files were missing from `sitemap.xml` (only ~15 blog URLs listed). Regenerated via `scripts/blog-farm/sync-sitemap.mjs` → **62 posts** after farm batch + remaining non-blog URLs. Resubmit sitemap in GSC + Yandex Webmaster after deploy.
+2. **Money pages historically Crawled / not indexed** (`/salon`, `/avtoservis`, `/businesses`) — keep IndexNow + Webmaster recrawl; deepen only after Indexed (roadmap A/D).
 
-3. **[Medium] h1_multiple** — Confirmed · Evidence: findings.md § Site-wide rollup  
-   - `https://vsevmeste.space/` has multiple `<h1>`  
-   **Fix:** one H1 on the landing; demote the rest.
+## Medium (recorded, not expanded here)
 
-## Already present live (do NOT recommend adding)
+- Wordstat API key still missing → volumes unknown; mitigated by **search-demand** (Google Suggest).
+- 12 facts flagged stale by `seoagent doctor` — run `seoagent facts` when touching money copy.
+- Autopilot paused (Free) — local farm + weekday agent continues without cloud autopilot.
+- `/w/*` correctly Disallowed; removed stray `/w/` URL from sitemap sync.
 
-Per findings.md: title, meta, canonical, OG/Twitter, JSON-LD on money pages, blog, cities, legal — Confirmed present.
+## Content / farm
 
-## Notes
+- Queue: `.seoagent/strategy/article-farm-queue.json` (24 topics from Suggest)
+- Published batch 2026-12-14:
+  - `/blog/online-zapis-salon-krasoty-besplatno`
+  - `/blog/programma-dlya-salona-krasoty-besplatno`
+  - `/blog/programma-dlya-avtoservisa-besplatno`
+- Daily: `.github/workflows/blog-farm.yml` → issue nudge + `daily-nudge.mjs`
 
-- `/city` hub prepared in repo (SPA + SSR + Caddy) — not yet live until deploy; next crawl should list it after ship.
-- Markdown twins enabled for 2 blog posts; nginx `X-Robots-Tag: noindex` + robots Googlebot/Bingbot `Disallow: /*.md$` awaiting deploy.
+## Skills installed this session
+
+| Skill | Path |
+|-------|------|
+| search-demand | `.agents/skills/search-demand` (+ `.cursor` + personal store) |
+| blog-farm | `.agents/skills/blog-farm` |
+| keyword-research, content-writer, yandex-wordstat, programmatic-seo, trend-spotter, search-term-miner, serp-analysis, on-page-seo-checker | local junctions → `~/.claude/skills/*` |
+
+## Priority next
+
+1. Deploy static (sitemap + robots + 3 posts) → IndexNow new URLs
+2. Continue farm: next 3 from queue (agent «продолжи ферму»)
+3. Wordstat key when ready → align titles in keyword-url-map
+4. Optional SSR for any `/s/*` storefront that must rank

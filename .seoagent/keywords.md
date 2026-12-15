@@ -1,8 +1,8 @@
 ---
 generated: true
-generated_at: 2026-12-10T05:46:34.480Z
+generated_at: 2026-12-14T22:46:34.774Z
 domain: vsevmeste.space
-row_count: 20
+row_count: 21
 ---
 
 # Keywords
@@ -24,6 +24,7 @@ enrichment (volume / difficulty / your position).
 - "личный кабинет клиента для бизнеса"
 - "онлайн-запись для бизнеса"
 - "онлайн-запись для салона красоты"
+- "онлайн-запись для частного автоинструктора"
 - "онлайн-запись на диагностику автомобиля"
 - "подключение Google и Яндекс Календаря к записи"
 - "программа записи для автосервиса"
@@ -43,6 +44,7 @@ position (GSC) — labeled by opportunity. Read-only; regenerated on enrich.
 | Keyword | Opportunity | Volume | Difficulty | Your position | Intent |
 |---|---|---|---|---|---|
 | vsevmeste | striking distance | — | — | #6.3 | — |
+| онлайн-запись для частного автоинструктора | competitor gap | — | — | — | — |
 | автоматизация записи клиентов | low priority | — | — | — | — |
 | автоматизация малого бизнеса с чатами | low priority | — | — | — | — |
 | запись клиентов через интернет | low priority | — | — | — | — |

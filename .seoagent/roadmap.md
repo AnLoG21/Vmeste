@@ -48,6 +48,18 @@ Cluster order: salon-booking (ICP) → autoservice → cafe-qr → compare-crm
 - [x] Deepen spokes + city → money links + keyword-url-map + OKF/llms + homepage SSR
 - [x] Phase 4/5 start: city `localNote`; AEO checklist
 
+## Article farm (2026-12-14)
+
+- [x] Queue 24 Suggest-driven topics → `.seoagent/strategy/article-farm-queue.json`
+- [x] Scripts: `scripts/blog-farm/{sync-sitemap,publish-from-meta,daily-nudge}.mjs`
+- [x] Skills: `search-demand`, `blog-farm` (+ wire content-writer / keyword-research)
+- [x] Sitemap rebuild: all on-disk blog HTML (was 15 → 62 URLs)
+- [x] Batch 1 published: online-zapis-salon-krasoty-besplatno · programma-dlya-salona-krasoty-besplatno · programma-dlya-avtoservisa-besplatno
+- [x] Batch 2 published: online-zapis-klientov-v-salone-krasoty · crm-dlya-salona-krasoty-chto-vybrat · programma-dlya-avtoservisa-android
+- [x] IndexNow + Yandex recrawl for farm URLs (2026-12-15)
+- [ ] Daily GH Action `blog-farm.yml` + agent «продолжи ферму» → 3/day until queue empty (18 pending)
+- [ ] After each deploy: IndexNow + Yandex recrawl new `/blog/*`
+
 ## Next increment (global plan **v2** — фазы A–E)
 
 ### A — Index pressure (P0)

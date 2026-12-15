@@ -2,8 +2,8 @@
 domain: vsevmeste.space
 origin: https://vsevmeste.space
 source_render: false
-generated_at: 2026-12-11T12:04:25.953Z
-findings: 3
+generated_at: 2026-12-14T14:21:38.810Z
+findings: 1
 source_evidence: .seoagent/audit/evidence.md
 note: >-
   MACHINE-GENERATED findings report derived from the live-crawl evidence.
@@ -15,62 +15,33 @@ note: >-
 
 # Technical findings — vsevmeste.space (from the live crawl)
 
-Derived by code from `.seoagent/audit/evidence.md` (crawled https://vsevmeste.space at 2026-12-11T12:04:25.953Z). Every finding below is **Confirmed** against that evidence. Reporting every one of these is non-negotiable — session economy trims bookkeeping, never findings.
+Derived by code from `.seoagent/audit/evidence.md` (crawled https://vsevmeste.space at 2026-12-14T14:21:38.810Z). Every finding below is **Confirmed** against that evidence. Reporting every one of these is non-negotiable — session economy trims bookkeeping, never findings.
 
-## [High] 1 discovered page could not be crawled — evidence is incomplete
+## [Critical] 1 page serves a client-rendered shell — crawlers see no content
 
-**Confirmed** · Evidence: evidence.md § Pages NOT captured
+**Confirmed** · Evidence: evidence.md § https://vsevmeste.space/s/demo-shop — client-rendered shell
 
-**Check:** `crawl_incomplete`
+**Check:** `client_rendered_shell`
 
-These URLs were discovered by the crawl (sitemap, nav links, or repo routes) but did not return a usable 2xx response even after retries and a sequential re-fetch. The crawl is INCOMPLETE: every other finding in this report is a lower bound, and no check result exists for these pages — an uncaptured page must never be treated as passing. The crawled pages that link to them are listed under "Linked from" — that is where the broken links are.
-
-Affected URLs:
-- https://vsevmeste.space/o/demo-cafe (HTTP 500)
-
-Linked from:
-- https://vsevmeste.space/m/demo-cafe
-
-**Why it matters:** Linked or sitemap-listed URLs that error waste crawl budget, break user journeys, and (if they used to rank) bleed accumulated authority — and every page the crawl could not capture is a blind spot in this audit.
-
-**Suggested fix:** Fix or 301-redirect each URL (remove permanently dead ones from the sitemap and internal links); if the failure was network/timeout, re-run `seoagent crawl` to complete the evidence before treating the audit as final.
-
-## [Medium] 1 crawled page is missing from sitemap.xml (80 URLs listed vs 81 pages discovered live)
-
-**Confirmed** · Evidence: evidence.md § sitemap.xml — 80 URLs
-
-**Check:** `sitemap_coverage_gap`
-
-These pages are live and reachable (the crawl fetched them via nav links or discovery) but sitemap.xml does not list them.
+The server HTML for these pages is (near-)empty — a "Loading…" placeholder or a body with no in-body links. Search engines index what the initial HTML contains, so these pages look blank to crawlers.
 
 Affected URLs:
-- https://vsevmeste.space/m/demo-cafe
+- https://vsevmeste.space/s/demo-shop
 
-**Why it matters:** Pages absent from the sitemap depend entirely on link discovery, get crawled less often, and signal an unmaintained sitemap to search engines.
+**Why it matters:** A 200 OK with an empty body is treated as a soft 404 and gets deindexed; a content listing rendered this way also hides every page it links to from crawl discovery.
 
-**Suggested fix:** Regenerate the sitemap to include every canonical public URL (prefer a framework-generated sitemap so it stays current), then resubmit it to Search Console.
+**Suggested fix:** Server-render or pre-render these routes (SSR/SSG/ISR) so the content and links are present in the initial HTML.
 
-## [Medium] 1 page has multiple H1s
-
-**Confirmed** · Evidence: evidence.md § Site-wide rollup — Pages with multiple H1s
-
-**Check:** `h1_multiple`
-
-These pages serve more than one `<h1>` in the document, sending conflicting topic signals.
-
-Affected URLs:
-- https://vsevmeste.space/
-
-**Why it matters:** A single clear H1 tells crawlers (and AI answer engines) what the page is about; multiple H1s dilute that signal.
-
-**Suggested fix:** Keep exactly one `<h1>` per page and demote the others to `<h2>`/`<h3>`.
-
-## 4 crawled pages are excluded from search on purpose
+## 6 crawled pages are excluded from search on purpose
 
 These pages were captured by the crawl but are held out of the page-scoped findings above: the site itself excludes them from Google, so on-page gaps on them cost no traffic. Listed here so nothing is dropped silently — if one of these should be indexable, that is the finding.
 
-**1 page — blocked by a robots.txt `Disallow:` rule:**
+**1 page — canonical points at a different page on this site:**
+- https://vsevmeste.space/city
+
+**2 pages — blocked by a robots.txt `Disallow:` rule:**
 - https://vsevmeste.space/w/demo-salon
+- https://vsevmeste.space/w/demo-avtoinstruktor
 
 **3 pages — not an HTML document (the server sent a non-HTML Content-Type — a web-app manifest, feed, JSON or XML file, not a page):**
 - https://vsevmeste.space/downloads/vmeste-android.apk
@@ -83,8 +54,10 @@ The crawl confirms the following already exist in the live server HTML. If the r
 
 - https://vsevmeste.space/ — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Organization, WebSite, SoftwareApplication, BreadcrumbList, FAQPage)
 - https://vsevmeste.space/businesses — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (WebPage, BreadcrumbList, SoftwareApplication, FAQPage)
+- https://vsevmeste.space/city — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Organization, WebSite, SoftwareApplication, BreadcrumbList, FAQPage)
 - https://vsevmeste.space/salon — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (WebPage, BreadcrumbList, SoftwareApplication, FAQPage)
 - https://vsevmeste.space/avtoservis — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (WebPage, BreadcrumbList, SoftwareApplication, FAQPage)
+- https://vsevmeste.space/avtoinstruktor — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (WebPage, BreadcrumbList, SoftwareApplication, FAQPage)
 - https://vsevmeste.space/kafe — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (WebPage, BreadcrumbList, FAQPage)
 - https://vsevmeste.space/blog — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Blog)
 - https://vsevmeste.space/blog/abonementy-i-loyalnost-v-salone — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Article, BreadcrumbList, FAQPage)
@@ -151,6 +124,15 @@ The crawl confirms the following already exist in the live server HTML. If the r
 - https://vsevmeste.space/contacts — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Organization, BreadcrumbList, ContactPage)
 - https://vsevmeste.space/offer — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (BreadcrumbList, WebPage)
 - https://vsevmeste.space/privacy — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (BreadcrumbList, WebPage)
+- https://vsevmeste.space/o/demo-salon — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (BeautySalon, BreadcrumbList)
+- https://vsevmeste.space/w/demo-salon — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Organization, WebSite, SoftwareApplication, BreadcrumbList, FAQPage)
+- https://vsevmeste.space/o/demo-cafe — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Restaurant, BreadcrumbList)
+- https://vsevmeste.space/m/demo-cafe — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Restaurant, BreadcrumbList)
+- https://vsevmeste.space/o/demo-autoservice — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (LocalBusiness, BreadcrumbList)
+- https://vsevmeste.space/o/demo-avtoinstruktor — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (LocalBusiness, BreadcrumbList)
+- https://vsevmeste.space/w/demo-avtoinstruktor — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Organization, WebSite, SoftwareApplication, BreadcrumbList, FAQPage)
+- https://vsevmeste.space/o/demo-shop — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (LocalBusiness, BreadcrumbList)
+- https://vsevmeste.space/s/demo-shop — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Store, BreadcrumbList)
 - https://vsevmeste.space/city/moscow — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (CollectionPage, BreadcrumbList, FAQPage)
 - https://vsevmeste.space/city/spb — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (CollectionPage, BreadcrumbList, FAQPage)
 - https://vsevmeste.space/city/ekaterinburg — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (CollectionPage, BreadcrumbList, FAQPage)
@@ -161,5 +143,3 @@ The crawl confirms the following already exist in the live server HTML. If the r
 - https://vsevmeste.space/city/krasnodar — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (CollectionPage, BreadcrumbList, FAQPage)
 - https://vsevmeste.space/city/samara — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (CollectionPage, BreadcrumbList, FAQPage)
 - https://vsevmeste.space/city/chelyabinsk — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (CollectionPage, BreadcrumbList, FAQPage)
-- https://vsevmeste.space/w/demo-salon — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Organization, WebSite, SoftwareApplication, BreadcrumbList, FAQPage)
-- https://vsevmeste.space/m/demo-cafe — <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema (Restaurant, BreadcrumbList)

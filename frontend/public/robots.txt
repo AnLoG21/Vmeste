@@ -20,6 +20,9 @@ Allow: /city
 Allow: /city/
 Allow: /legal/
 
+# Demo CSR shell has no indexable HTML — keep crawlers off soft-404
+Disallow: /s/demo-shop
+
 # Дубли HTML-файлов (канонические URL без .html)
 Disallow: /*.html$
 

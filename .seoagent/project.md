@@ -7,7 +7,7 @@ seoagent_version: 1.142.1
 skill_version: 1.142.1
 install_id: f9acc80b-9806-419f-b0f4-c899f6dab07a
 public_dir: frontend/public
-skill_hash: 0ac24ff627937c7ad9d22f6d9299b6573185a7fc2ef69b52feca0836d4620d56
+skill_hash: 8099f056e5e25b210ab43e8ead73e2afc2bac49b3338c462393fbea657549bc6
 live_url: "https://vsevmeste.space"
 content_dir: frontend/public/blog
 schedule: "none — no Cursor weekday agent scheduler in this harness; cadence = owner opens Agent and says continue SEO / process inbox; optional host cron: 0 9 * * 1-5 seoagent sync --silent"

@@ -1,0 +1,43 @@
+name: Blog farm daily
+
+on:
+  schedule:
+    # 09:00 Europe/Moscow ≈ 06:00 UTC
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: 'Articles per batch'
+        required: false
+        default: '3'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  nudge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build next batch brief
+        env:
+          FARM_BATCH: ${{ github.event.inputs.batch || '3' }}
+        run: node scripts/blog-farm/daily-nudge.mjs
+
+      - name: Upsert GitHub Issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TITLE="blog-farm: publish next batch"
+          BODY_FILE=.seoagent/strategy/article-farm-batch.md
+          EXISTING=$(gh issue list --label blog-farm --state open --json number,title --jq '.[] | select(.title=="'"$TITLE"'") | .number' | head -n1 || true)
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body-file "$BODY_FILE"
+            echo "Commented on #$EXISTING"
+          else
+            gh issue create --title "$TITLE" --label blog-farm --body-file "$BODY_FILE" || \
+              gh issue create --title "$TITLE" --body-file "$BODY_FILE"
+          fi

@@ -63,3 +63,5 @@
 - 2026-11-25: TheSaaSDir listing LIVE https://thesaasdir.com/product/vmeste/ (badge verified on /salon).
 
 - 2026-03-09: Landing denser spacing + header Ñòàòüè tab; blog index magazine layout with filters/featured cards.
+2026-12-14 â€” SEO audit + article farm: sitemap full sync (62 posts), robots Disallow /s/demo-shop, 3 farm posts, skills search-demand/blog-farm, GH daily nudge
+2026-12-15 â€” farm batch 2: 3 posts + IndexNow; ready for deploy

@@ -3,11 +3,11 @@ domain: vsevmeste.space
 origin: https://vsevmeste.space
 origin_source: live_url
 source_render: false
-captured_at: 2026-12-11T12:04:25.953Z
-pages_crawled: 86
-pages_discovered: 86
-pages_captured: 85
-capture_complete: false
+captured_at: 2026-12-14T14:21:38.810Z
+pages_crawled: 94
+pages_discovered: 94
+pages_captured: 94
+capture_complete: true
 note: >-
   Live-crawl evidence base. Every fact here was fetched from the live site.
   The audit must ground all Confirmed claims on THIS file, never on repo
@@ -17,13 +17,7 @@ note: >-
 
 # Live-Crawl Evidence — vsevmeste.space
 
-**Crawled origin:** https://vsevmeste.space at 2026-12-11T12:04:25.953Z
-
-## ⚠ Pages NOT captured (1 of 86 discovered) — crawl INCOMPLETE
-
-The crawl discovered these pages but could not fetch them (each retried, then re-fetched sequentially). **The evidence below is INCOMPLETE: every finding and rollup in this file is a LOWER BOUND, not a complete picture.** Report this as a Confirmed finding, and never treat an uncaptured page as passing any check — no claim about these pages (present OR absent) is Confirmed.
-
-- https://vsevmeste.space/o/demo-cafe — HTTP 500 — linked from https://vsevmeste.space/m/demo-cafe
+**Crawled origin:** https://vsevmeste.space at 2026-12-14T14:21:38.810Z
 
 ## Repo routes not served live (2 — ignored, not pages of this site)
 
@@ -34,7 +28,7 @@ The repo scan inferred these routes from loose files (a top-level `*.html`, a ro
 
 ## robots.txt (Confirmed)
 - Fetched: HTTP 200
-- Disallow rules present: `/*.html$`, `/cabinet`, `/settings`, `/subscriptions`, `/organization`, `/cafe`, `/cafe-orders`, `/staff`, `/reviews`, `/bookings`, `/intervals`, `/chats`, `/analytics`, `/map`, `/book`, `/my-bookings`, `/my-reviews`, `/inspections`, `/i/`, `/t/`, `/w/`, `/vmenu`, `/vmagazine`, `/vkvartire`, `/shop`, `/service-apps`, `/marketplaces`, `/loyalty`, `/activity`, `/profile`, `/api/`, `/admin`, `/admin/`, `/media/`
+- Disallow rules present: `/*.html$`, `/*.md$`, `/cabinet`, `/settings`, `/subscriptions`, `/organization`, `/cafe`, `/cafe-orders`, `/staff`, `/reviews`, `/bookings`, `/intervals`, `/chats`, `/analytics`, `/map`, `/book`, `/my-bookings`, `/my-reviews`, `/inspections`, `/i/`, `/t/`, `/w/`, `/vmenu`, `/vmagazine`, `/vkvartire`, `/vefire`, `/vsayte`, `/vmagnitol`, `/barrier`, `/shop`, `/services`, `/service-apps`, `/service-catalog`, `/marketplaces`, `/cafe-orders-mine`, `/loyalty`, `/activity`, `/profile`, `/clients`, `/api/`, `/admin`, `/admin/`, `/media/`
 - Sitemap declarations: https://vsevmeste.space/sitemap.xml
 - Raw contents:
 ```
@@ -47,6 +41,7 @@ Allow: /privacy
 Allow: /businesses
 Allow: /salon
 Allow: /avtoservis
+Allow: /avtoinstruktor
 Allow: /kafe
 Allow: /blog
 Allow: /blog/
@@ -55,11 +50,21 @@ Allow: /android
 Allow: /o/
 Allow: /m/
 Allow: /s/
+Allow: /city
 Allow: /city/
 Allow: /legal/
 
 # Дубли HTML-файлов (канонические URL без .html)
 Disallow: /*.html$
+
+# Markdown twins — AI assistants may fetch; search bots should not index
+User-agent: Googlebot
+Disallow: /*.md$
+
+User-agent: Bingbot
+Disallow: /*.md$
+
+User-agent: *
 
 # Личный кабинет и приложение — не индексировать
 Disallow: /cabinet
@@ -85,12 +90,20 @@ Disallow: /w/
 Disallow: /vmenu
 Disallow: /vmagazine
 Disallow: /vkvartire
+Disallow: /vefire
+Disallow: /vsayte
+Disallow: /vmagnitol
+Disallow: /barrier
 Disallow: /shop
+Disallow: /services
 Disallow: /service-apps
+Disallow: /service-catalog
 Disallow: /marketplaces
+Disallow: /cafe-orders-mine
 Disallow: /loyalty
 Disallow: /activity
 Disallow: /profile
+Disallow: /clients
 Disallow: /api/
 Disallow: /admin
 Disallow: /admin/
@@ -107,20 +120,20 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 ```
 
 ## sitemap.xml (Confirmed)
-- **80 URLs**, 59 blog/article posts
+- **91 URLs**, 59 blog/article posts
 
 ## Site-wide rollup (Confirmed)
 - **Pages missing canonical:** https://vsevmeste.space/downloads/vmeste-android.apk, https://vsevmeste.space/legal/archive/offer-2026-07-27.md, https://vsevmeste.space/legal/archive/privacy-2026-08-26.md
 - **Pages missing meta description:** https://vsevmeste.space/downloads/vmeste-android.apk, https://vsevmeste.space/legal/archive/offer-2026-07-27.md, https://vsevmeste.space/legal/archive/privacy-2026-08-26.md
-- **Pages with multiple H1s:** https://vsevmeste.space/, https://vsevmeste.space/w/demo-salon
+- **Pages with multiple H1s:** _(none — all pages pass)_
 - **Pages with no structured data (zero JSON-LD):** https://vsevmeste.space/downloads/vmeste-android.apk, https://vsevmeste.space/legal/archive/offer-2026-07-27.md, https://vsevmeste.space/legal/archive/privacy-2026-08-26.md
 - **Images missing alt:** _(none — every crawled image has an alt attribute)_
 
 ## https://vsevmeste.space/
-- HTTP 200 · 307 body words
+- HTTP 200 · 319 body words
 - **title:** Вместе (vsevmeste) — онлайн-запись клиентов и автоматизация бизнеса
 - **meta description:** Вместе (vsevmeste.space) — онлайн-запись, каталог услуг и чаты. Запись бесплатно без срока, Бизнес — 990 ₽/мес. Салоны, автосервисы, кафе.
-- **h1(s):** `Вместе — платформа для записи и автоматизации бизнеса` | `Вместе — платформа для записи и автоматизации бизнеса` **(⚠ 2 H1s — conflicting)**
+- **h1(s):** `Вместе — платформа для записи и автоматизации бизнеса`
 - **canonical:** `https://vsevmeste.space/` (server-rendered)
 - **JSON-LD @types present:** `Organization`, `WebSite`, `SoftwareApplication`, `BreadcrumbList`, `FAQPage` — **already present; do NOT recommend adding these**
 - **Open Graph:** og:type, og:site_name, og:url, og:title, og:description, og:locale, og:image, og:image:alt, og:image:width, og:image:height
@@ -129,7 +142,7 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
 ## https://vsevmeste.space/businesses
-- HTTP 200 · 1188 body words
+- HTTP 200 · 1236 body words
 - **title:** Для бизнеса — онлайн-запись, QR-меню и кабинет | Вместе
 - **meta description:** Вместе для салонов, автосервисов и кафе: онлайн-запись без комиссии с визита, QR-меню, чаты, сотрудники. Бесплатный тариф без срока, Бизнес — 990 ₽/мес. Запуск за вечер.
 - **h1(s):** `Кабинет для бизнеса: запись, меню, чаты — без комиссии с визита`
@@ -140,8 +153,20 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **images:** 7 total, all have alt
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
+## https://vsevmeste.space/city
+- HTTP 200 · 319 body words
+- **title:** Вместе (vsevmeste) — онлайн-запись клиентов и автоматизация бизнеса
+- **meta description:** Вместе (vsevmeste.space) — онлайн-запись, каталог услуг и чаты. Запись бесплатно без срока, Бизнес — 990 ₽/мес. Салоны, автосервисы, кафе.
+- **h1(s):** `Вместе — платформа для записи и автоматизации бизнеса`
+- **canonical:** `https://vsevmeste.space/` (server-rendered)
+- **JSON-LD @types present:** `Organization`, `WebSite`, `SoftwareApplication`, `BreadcrumbList`, `FAQPage` — **already present; do NOT recommend adding these**
+- **Open Graph:** og:type, og:site_name, og:url, og:title, og:description, og:locale, og:image, og:image:alt, og:image:width, og:image:height
+- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
+- **images:** 10 total, all have alt
+- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
+
 ## https://vsevmeste.space/salon
-- HTTP 200 · 1222 body words
+- HTTP 200 · 1221 body words
 - **title:** Онлайн-запись для салона красоты — Вместе
 - **meta description:** Онлайн-запись для салона красоты: каталог, мастера, чат, карта. Без комиссии с записи. Бесплатно без срока, Бизнес — 990 ₽/мес. Альтернатива YCLIENTS и WhatsApp.
 - **h1(s):** `Онлайн-запись для салона красоты`
@@ -158,6 +183,18 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **meta description:** Онлайн-запись в автосервис, VIN и госномер, интерактивная приёмка, статусы ремонта и чат с клиентом. Бесплатный тариф без срока, Бизнес — 990 ₽/мес.
 - **h1(s):** `Программа для автосервиса: запись и приёмка`
 - **canonical:** `https://vsevmeste.space/avtoservis` (server-rendered)
+- **JSON-LD @types present:** `WebPage`, `BreadcrumbList`, `SoftwareApplication`, `FAQPage` — **already present; do NOT recommend adding these**
+- **Open Graph:** og:type, og:url, og:title, og:description, og:locale, og:image
+- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
+- **images:** 7 total, all have alt
+- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
+
+## https://vsevmeste.space/avtoinstruktor
+- HTTP 200 · 660 body words
+- **title:** Онлайн-запись для автоинструктора — Вместе
+- **meta description:** Онлайн-запись для частного автоинструктора: занятия, слоты, напоминания ученикам. Без комиссии. Бесплатно без срока, Бизнес — 990 ₽/мес. Вместо WhatsApp и звонков «есть ли время?».
+- **h1(s):** `Онлайн-запись для автоинструктора`
+- **canonical:** `https://vsevmeste.space/avtoinstruktor` (server-rendered)
 - **JSON-LD @types present:** `WebPage`, `BreadcrumbList`, `SoftwareApplication`, `FAQPage` — **already present; do NOT recommend adding these**
 - **Open Graph:** og:type, og:url, og:title, og:description, og:locale, og:image
 - **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
@@ -956,8 +993,117 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **images:** 0 total, all have alt
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
+## https://vsevmeste.space/o/demo-salon
+- HTTP 200 · 44 body words
+- **title:** Студия «Линия» — Салон красоты
+- **meta description:** Демо-организация. Можно нажимать, создавать записи и услуги — при выходе всё вернётся.
+- **h1(s):** `Студия «Линия»`
+- **canonical:** `https://vsevmeste.space/o/demo-salon` (server-rendered)
+- **JSON-LD @types present:** `BeautySalon`, `BreadcrumbList` — **already present; do NOT recommend adding these**
+- **Open Graph:** og:type, og:locale, og:site_name, og:title, og:description, og:url, og:image, og:image:alt
+- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
+- **images:** 0 total, all have alt
+- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
+
+## https://vsevmeste.space/w/demo-salon
+- HTTP 200 · 319 body words
+- **title:** Вместе (vsevmeste) — онлайн-запись клиентов и автоматизация бизнеса
+- **meta description:** Вместе (vsevmeste.space) — онлайн-запись, каталог услуг и чаты. Запись бесплатно без срока, Бизнес — 990 ₽/мес. Салоны, автосервисы, кафе.
+- **h1(s):** `Вместе — платформа для записи и автоматизации бизнеса`
+- **canonical:** `https://vsevmeste.space/` (server-rendered)
+- **JSON-LD @types present:** `Organization`, `WebSite`, `SoftwareApplication`, `BreadcrumbList`, `FAQPage` — **already present; do NOT recommend adding these**
+- **Open Graph:** og:type, og:site_name, og:url, og:title, og:description, og:locale, og:image, og:image:alt, og:image:width, og:image:height
+- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
+- **images:** 10 total, all have alt
+- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
+
+## https://vsevmeste.space/o/demo-cafe
+- HTTP 200 · 41 body words
+- **title:** Кафе «Вместе» — Кафе и рестораны
+- **meta description:** Демо-организация. Можно нажимать, создавать записи и услуги — при выходе всё вернётся.
+- **h1(s):** `Кафе «Вместе»`
+- **canonical:** `https://vsevmeste.space/o/demo-cafe` (server-rendered)
+- **JSON-LD @types present:** `Restaurant`, `BreadcrumbList` — **already present; do NOT recommend adding these**
+- **Open Graph:** og:type, og:locale, og:site_name, og:title, og:description, og:url, og:image, og:image:alt
+- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
+- **images:** 0 total, all have alt
+- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
+
+## https://vsevmeste.space/m/demo-cafe
+- HTTP 200 · 21 body words
+- **title:** Кафе «Вместе» — меню онлайн | Вместе
+- **meta description:** Меню «Кафе «Вместе»»: Москва, Пятницкая ул., 18. Заказ онлайн через Вместе.
+- **h1(s):** `Кафе «Вместе» — меню`
+- **canonical:** `https://vsevmeste.space/m/demo-cafe` (server-rendered)
+- **JSON-LD @types present:** `Restaurant`, `BreadcrumbList` — **already present; do NOT recommend adding these**
+- **Open Graph:** og:type, og:locale, og:site_name, og:title, og:description, og:url, og:image, og:image:alt
+- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
+- **images:** 0 total, all have alt
+- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
+
+## https://vsevmeste.space/o/demo-autoservice
+- HTTP 200 · 44 body words
+- **title:** Автосервис «Мотор» — Автосервис
+- **meta description:** Демо-организация. Можно нажимать, создавать записи и услуги — при выходе всё вернётся.
+- **h1(s):** `Автосервис «Мотор»`
+- **canonical:** `https://vsevmeste.space/o/demo-autoservice` (server-rendered)
+- **JSON-LD @types present:** `LocalBusiness`, `BreadcrumbList` — **already present; do NOT recommend adding these**
+- **Open Graph:** og:type, og:locale, og:site_name, og:title, og:description, og:url, og:image, og:image:alt
+- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
+- **images:** 0 total, all have alt
+- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
+
+## https://vsevmeste.space/o/demo-avtoinstruktor
+- HTTP 200 · 44 body words
+- **title:** Инструктор «Курс» — Автоинструктор
+- **meta description:** Демо-организация. Можно нажимать, создавать записи и услуги — при выходе всё вернётся.
+- **h1(s):** `Инструктор «Курс»`
+- **canonical:** `https://vsevmeste.space/o/demo-avtoinstruktor` (server-rendered)
+- **JSON-LD @types present:** `LocalBusiness`, `BreadcrumbList` — **already present; do NOT recommend adding these**
+- **Open Graph:** og:type, og:locale, og:site_name, og:title, og:description, og:url, og:image, og:image:alt
+- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
+- **images:** 0 total, all have alt
+- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
+
+## https://vsevmeste.space/w/demo-avtoinstruktor
+- HTTP 200 · 319 body words
+- **title:** Вместе (vsevmeste) — онлайн-запись клиентов и автоматизация бизнеса
+- **meta description:** Вместе (vsevmeste.space) — онлайн-запись, каталог услуг и чаты. Запись бесплатно без срока, Бизнес — 990 ₽/мес. Салоны, автосервисы, кафе.
+- **h1(s):** `Вместе — платформа для записи и автоматизации бизнеса`
+- **canonical:** `https://vsevmeste.space/` (server-rendered)
+- **JSON-LD @types present:** `Organization`, `WebSite`, `SoftwareApplication`, `BreadcrumbList`, `FAQPage` — **already present; do NOT recommend adding these**
+- **Open Graph:** og:type, og:site_name, og:url, og:title, og:description, og:locale, og:image, og:image:alt, og:image:width, og:image:height
+- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
+- **images:** 10 total, all have alt
+- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
+
+## https://vsevmeste.space/o/demo-shop
+- HTTP 200 · 44 body words
+- **title:** Магазин «Полка рядом» — Магазины
+- **meta description:** Демо-организация. Можно нажимать, создавать записи и услуги — при выходе всё вернётся.
+- **h1(s):** `Магазин «Полка рядом»`
+- **canonical:** `https://vsevmeste.space/o/demo-shop` (server-rendered)
+- **JSON-LD @types present:** `LocalBusiness`, `BreadcrumbList` — **already present; do NOT recommend adding these**
+- **Open Graph:** og:type, og:locale, og:site_name, og:title, og:description, og:url, og:image, og:image:alt
+- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
+- **images:** 0 total, all have alt
+- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
+
+## https://vsevmeste.space/s/demo-shop
+- HTTP 200 · 25 body words
+- **title:** Магазин «Полка рядом» — магазин онлайн | Вместе
+- **meta description:** Витрина «Магазин «Полка рядом»», Москва, ул. Арбат, 12. Заказ онлайн через Вместе.
+- **h1(s):** `Магазин «Полка рядом» — магазин`
+- **canonical:** `https://vsevmeste.space/s/demo-shop` (server-rendered)
+- **JSON-LD @types present:** `Store`, `BreadcrumbList` — **already present; do NOT recommend adding these**
+- **Open Graph:** og:type, og:locale, og:site_name, og:title, og:description, og:url, og:image, og:image:alt
+- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
+- **images:** 0 total, all have alt
+- **⚠ client-rendered shell:** server HTML has 25 words and 0 in-body links — crawlers can't see the content (Confirmed). Any on-page data (counts, listings) is Likely/Hypothesis, not Confirmed.
+- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
+
 ## https://vsevmeste.space/city/moscow
-- HTTP 200 · 189 body words
+- HTTP 200 · 199 body words
 - **title:** Вместе в Москве — онлайн-запись, кафе и сервисы | vsevmeste
 - **meta description:** Платформа Вместе (vsevmeste.space) в Москве: онлайн-запись в салоны и автосервисы, меню кафе по QR, карта организаций рядом с вами.
 - **h1(s):** `Вместе · Москва`
@@ -969,7 +1115,7 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
 ## https://vsevmeste.space/city/spb
-- HTTP 200 · 198 body words
+- HTTP 200 · 208 body words
 - **title:** Вместе в Санкт-Петербурге — онлайн-запись и кафе | vsevmeste
 - **meta description:** Вместе (vsevmeste.space) в Санкт-Петербурге: запись в салоны и автосервисы, меню ресторанов, карта локального бизнеса и чаты с клиентами.
 - **h1(s):** `Вместе · Санкт-Петербург`
@@ -981,7 +1127,7 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
 ## https://vsevmeste.space/city/ekaterinburg
-- HTTP 200 · 180 body words
+- HTTP 200 · 190 body words
 - **title:** Вместе в Екатеринбурге — онлайн-запись и QR-меню | vsevmeste
 - **meta description:** Вместе в Екатеринбурге: запись в салоны и автосервисы, меню кафе по QR, карта организаций и чаты с клиентами.
 - **h1(s):** `Вместе · Екатеринбург`
@@ -993,7 +1139,7 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
 ## https://vsevmeste.space/city/kazan
-- HTTP 200 · 188 body words
+- HTTP 200 · 198 body words
 - **title:** Вместе в Казани — запись в салоны и автосервисы | vsevmeste
 - **meta description:** Платформа Вместе в Казани: онлайн-запись, карта организаций, QR-меню для кафе и чаты с клиентами без комиссии с записи.
 - **h1(s):** `Вместе · Казань`
@@ -1005,7 +1151,7 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
 ## https://vsevmeste.space/city/novosibirsk
-- HTTP 200 · 192 body words
+- HTTP 200 · 202 body words
 - **title:** Вместе в Новосибирске — онлайн-запись и карта бизнеса | vsevmeste
 - **meta description:** Вместе в Новосибирске: салоны, автосервисы и кафе на одной платформе — запись, QR-меню, чаты и карта организаций.
 - **h1(s):** `Вместе · Новосибирск`
@@ -1017,7 +1163,7 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
 ## https://vsevmeste.space/city/nizhny
-- HTTP 200 · 189 body words
+- HTTP 200 · 199 body words
 - **title:** Вместе в Нижнем Новгороде — запись и QR-меню | vsevmeste
 - **meta description:** Вместе в Нижнем Новгороде: онлайн-запись для салонов и автосервисов, QR-меню кафе, карта и чаты с клиентами.
 - **h1(s):** `Вместе · Нижний Новгород`
@@ -1029,7 +1175,7 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
 ## https://vsevmeste.space/city/rostov
-- HTTP 200 · 188 body words
+- HTTP 200 · 198 body words
 - **title:** Вместе в Ростове-на-Дону — онлайн-запись и кафе | vsevmeste
 - **meta description:** Вместе в Ростове-на-Дону: запись в салоны и автосервисы, QR-меню кафе, карта организаций и чаты с клиентами.
 - **h1(s):** `Вместе · Ростов-на-Дону`
@@ -1041,7 +1187,7 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
 ## https://vsevmeste.space/city/krasnodar
-- HTTP 200 · 171 body words
+- HTTP 200 · 181 body words
 - **title:** Вместе в Краснодаре — запись, QR-меню и карта | vsevmeste
 - **meta description:** Вместе в Краснодаре: онлайн-запись для салонов и автосервисов, меню кафе по QR, карта и чаты с клиентами.
 - **h1(s):** `Вместе · Краснодар`
@@ -1053,7 +1199,7 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
 ## https://vsevmeste.space/city/samara
-- HTTP 200 · 180 body words
+- HTTP 200 · 190 body words
 - **title:** Вместе в Самаре — онлайн-запись и сервисы | vsevmeste
 - **meta description:** Вместе в Самаре: запись в салоны и автосервисы, QR-меню кафе, карта локального бизнеса и уведомления клиентам.
 - **h1(s):** `Вместе · Самара`
@@ -1065,36 +1211,12 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
 
 ## https://vsevmeste.space/city/chelyabinsk
-- HTTP 200 · 176 body words
+- HTTP 200 · 186 body words
 - **title:** Вместе в Челябинске — онлайн-запись и QR-меню | vsevmeste
 - **meta description:** Вместе в Челябинске: онлайн-запись для салонов и автосервисов, меню кафе по QR, карта организаций и чаты.
 - **h1(s):** `Вместе · Челябинск`
 - **canonical:** `https://vsevmeste.space/city/chelyabinsk` (server-rendered)
 - **JSON-LD @types present:** `CollectionPage`, `BreadcrumbList`, `FAQPage` — **already present; do NOT recommend adding these**
-- **Open Graph:** og:type, og:locale, og:site_name, og:title, og:description, og:url, og:image, og:image:alt
-- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
-- **images:** 0 total, all have alt
-- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
-
-## https://vsevmeste.space/w/demo-salon
-- HTTP 200 · 307 body words
-- **title:** Вместе (vsevmeste) — онлайн-запись клиентов и автоматизация бизнеса
-- **meta description:** Вместе (vsevmeste.space) — онлайн-запись, каталог услуг и чаты. Запись бесплатно без срока, Бизнес — 990 ₽/мес. Салоны, автосервисы, кафе.
-- **h1(s):** `Вместе — платформа для записи и автоматизации бизнеса` | `Вместе — платформа для записи и автоматизации бизнеса` **(⚠ 2 H1s — conflicting)**
-- **canonical:** `https://vsevmeste.space/` (server-rendered)
-- **JSON-LD @types present:** `Organization`, `WebSite`, `SoftwareApplication`, `BreadcrumbList`, `FAQPage` — **already present; do NOT recommend adding these**
-- **Open Graph:** og:type, og:site_name, og:url, og:title, og:description, og:locale, og:image, og:image:alt, og:image:width, og:image:height
-- **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
-- **images:** 10 total, all have alt
-- **Already present (do NOT recommend adding):** <title>, meta description, canonical, Open Graph tags, Twitter card, JSON-LD schema — verified in the server `<head>`.
-
-## https://vsevmeste.space/m/demo-cafe
-- HTTP 200 · 21 body words
-- **title:** Кафе «Вместе» — меню онлайн | Вместе
-- **meta description:** Меню «Кафе «Вместе»»: Москва, Пятницкая ул., 18. Заказ онлайн через Вместе.
-- **h1(s):** `Кафе «Вместе» — меню`
-- **canonical:** `https://vsevmeste.space/m/demo-cafe` (server-rendered)
-- **JSON-LD @types present:** `Restaurant`, `BreadcrumbList` — **already present; do NOT recommend adding these**
 - **Open Graph:** og:type, og:locale, og:site_name, og:title, og:description, og:url, og:image, og:image:alt
 - **Twitter:** twitter:card, twitter:title, twitter:description, twitter:image
 - **images:** 0 total, all have alt
@@ -1135,6 +1257,3 @@ Sitemap: https://vsevmeste.space/sitemap.xml
 - **Open Graph:** _(none)_
 - **Twitter:** _(none)_
 - **images:** 0 total, all have alt
-
-## https://vsevmeste.space/o/demo-cafe
-- Not fetched (HTTP 500). No claims about this page are Confirmed.
