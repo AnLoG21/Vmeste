@@ -56,8 +56,9 @@ Cluster order: salon-booking (ICP) → autoservice → cafe-qr → compare-crm
 - [x] Sitemap rebuild: all on-disk blog HTML (was 15 → 62 URLs)
 - [x] Batch 1 published: online-zapis-salon-krasoty-besplatno · programma-dlya-salona-krasoty-besplatno · programma-dlya-avtoservisa-besplatno
 - [x] Batch 2 published: online-zapis-klientov-v-salone-krasoty · crm-dlya-salona-krasoty-chto-vybrat · programma-dlya-avtoservisa-android
+- [x] Batch 3 published: zakaz-naryad-avtoservis-online · prilozhenie-dlya-zapisi-klientov-besplatno · online-zapis-na-manikyur
 - [x] IndexNow + Yandex recrawl for farm URLs (2026-12-15)
-- [ ] Daily GH Action `blog-farm.yml` + agent «продолжи ферму» → 3/day until queue empty (18 pending)
+- [ ] Daily GH Action `blog-farm.yml` + agent «продолжи ферму» → 3/day until queue empty (15 pending)
 - [ ] After each deploy: IndexNow + Yandex recrawl new `/blog/*`
 
 ## Next increment (global plan **v2** — фазы A–E)

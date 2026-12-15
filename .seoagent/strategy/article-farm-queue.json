@@ -116,14 +116,15 @@
       "cluster": "autoservice",
       "category": "spheres",
       "intent": "informational",
-      "status": "pending",
+      "status": "published",
       "priority": 7,
       "outline": [
         "Что такое заказ-наряд",
         "Фото дефектов",
         "Статусы ремонта",
         "Связь с записью"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "prilozhenie-dlya-zapisi-klientov-besplatno",
@@ -131,13 +132,14 @@
       "cluster": "salon-booking",
       "category": "apps",
       "intent": "commercial",
-      "status": "pending",
+      "status": "published",
       "priority": 8,
       "outline": [
         "Клиент без установки",
         "Кабинет в браузере и Android",
         "Бесплатный тариф"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "online-zapis-na-manikyur",
@@ -145,13 +147,14 @@
       "cluster": "salon-booking",
       "category": "spheres",
       "intent": "informational",
-      "status": "pending",
+      "status": "published",
       "priority": 9,
       "outline": [
         "Услуги и длительность",
         "Соло-мастер",
         "Ссылка в соцсетях"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "online-zapis-barbershop",
