@@ -1,41 +1,25 @@
-# VK posts — Вместе (club244254934)
+# VK posts — Вместе (club244254934 / vsevmeste_space)
 
-## Post 1 — welcome
-Вместе — онлайн-запись для салонов, СТО и кафе.
+## Branding
+- Avatar: mobile app icon → `vk-avatar-app.jpg`
+- Cover HQ 1590×400: OG style → `vk-cover-hq.jpg`
+- Menu tiles (≥376×256): `vk-menu-start.jpg`, `vk-menu-whatsapp.jpg`
 
-Клиент сам выбирает слот. Вы видите календарь в кабинете.
-Без комиссии с визита. Базовый тариф — бесплатно без срока.
+## Menu
+- Старт бесплатно → https://vk.ru/wall-244254934_10 (+ cover)
+- Вместо WhatsApp → https://vk.ru/wall-244254934_13 (+ cover)
 
-Сайт: https://vsevmeste.space
-Создать организацию: https://vsevmeste.space/?register=1&from=vk
+## Full-text wall posts (article body in message)
 
-Картинка: vk-cover или hero-salon-booking.jpg
+| # | Тема | post_id | Текст |
+|---|------|---------|-------|
+| Салон | онлайн-запись бесплатно | 10 | `articles/online-zapis-salon-krasoty-besplatno-vk.txt` |
+| СТО | программа Android | 11 | `articles/programma-dlya-avtoservisa-android-vk.txt` |
+| Кафе | QR-меню | 12 | `articles/elektronnoe-menyu-kafe-qr-vk.txt` |
+| WhatsApp | запись вместо WA | 13 | `articles/zapis-vmesto-whatsapp-vk.txt` |
 
-## Post 2 — salon
-Салон красоты: запись вместо WhatsApp за один вечер.
-
-Каталог → график → ссылка клиентам.
-Гайд: https://vsevmeste.space/blog/kak-nastroit-online-zapis-v-salone
-Бесплатно: https://vsevmeste.space/blog/online-zapis-salon-krasoty-besplatno
-
-Картинка: hero-salon-booking.jpg
-
-## Post 3 — cafe QR
-Кафе: электронное меню по QR без приложения для гостя.
-
-Гайд: https://vsevmeste.space/blog/elektronnoe-menyu-kafe-qr
-Сценарий: https://vsevmeste.space/kafe
-
-Картинка: hero-cafe-qr.jpg
-
-## Post 4 — autoservice
-СТО: программа и запись с телефона, без пиратских APK.
-
-https://vsevmeste.space/blog/programma-dlya-avtoservisa-android
-https://vsevmeste.space/avtoservis
-
-Картинка: hero-autoservice.jpg
-
-## Cover file
-`.seoagent/content/vk-assets/vk-cover-vmeste.jpg`
-Avatar: `frontend/public/logo-main.png`
+Ссылки на посты:
+- https://vk.ru/wall-244254934_10
+- https://vk.ru/wall-244254934_11
+- https://vk.ru/wall-244254934_12
+- https://vk.ru/wall-244254934_13

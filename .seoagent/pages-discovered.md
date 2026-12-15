@@ -1,7 +1,7 @@
 ---
 generated: false
-discovered_at: 2026-12-15T10:20:40.903Z
-row_count: 99
+discovered_at: 2026-12-15T11:14:23.195Z
+row_count: 108
 ---
 
 # Pages discovered in the codebase
@@ -114,3 +114,12 @@ filled by `seoagent refresh --crawl` (a live fetch of each page).
 | https://vsevmeste.space/blog/crm-dlya-salona-krasoty-chto-vybrat | yes | — | — | — | — | static html, sitemap.xml |
 | https://vsevmeste.space/blog/online-zapis-klientov-v-salone-krasoty | yes | — | — | — | — | static html, sitemap.xml |
 | https://vsevmeste.space/blog/programma-dlya-avtoservisa-android | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/online-zapis-na-manikyur | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/prilozhenie-dlya-zapisi-klientov-besplatno | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/zakaz-naryad-avtoservis-online | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/elektronnoe-menyu-kafe-qr | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/online-zapis-barbershop | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/predoplata-v-salone-krasoty | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/luchshie-crm-dlya-salona-krasoty | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/online-zapis-avtoservis | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/programma-ucheta-dlya-sto | yes | — | — | — | — | static html, sitemap.xml |

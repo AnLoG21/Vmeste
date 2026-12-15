@@ -207,14 +207,15 @@
       "cluster": "compare-crm",
       "category": "compare",
       "intent": "commercial",
-      "status": "pending",
+      "status": "published",
       "priority": 13,
       "outline": [
         "Критерии сравнения",
         "Комиссия с записи",
         "Карта и виджет",
         "Когда Вместе достаточно"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "programma-ucheta-dlya-sto",
@@ -222,13 +223,14 @@
       "cluster": "autoservice",
       "category": "spheres",
       "intent": "commercial",
-      "status": "pending",
+      "status": "published",
       "priority": 14,
       "outline": [
         "Учёт vs запись",
         "VIN и статусы",
         "С чего начать"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "online-zapis-avtoservis",
@@ -236,13 +238,14 @@
       "cluster": "autoservice",
       "category": "spheres",
       "intent": "informational",
-      "status": "pending",
+      "status": "published",
       "priority": 15,
       "outline": [
         "Слоты под ремонт",
         "Приёмка",
         "Напоминания"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "programma-online-zapis-v-salon-krasoty",

@@ -67,3 +67,4 @@
 2026-12-15 — farm batch 2: 3 posts + IndexNow; ready for deploy
 
 2026-12-15 — farm batch 3: zakaz-naryad, app free, manikyur
+- 2026-12-15: VK HQ brand — vector avatar 1024 + cover 1590x400 (safe zone); menu tiles kept; farm batch: luchshie-crm-dlya-salona-krasoty, programma-ucheta-dlya-sto, online-zapis-avtoservis.
