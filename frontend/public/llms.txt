@@ -99,6 +99,8 @@
 ## Articles
 
 - [Amo Crm Dlya Salona Krasoty Alternativa](https://vsevmeste.space/blog/amo-crm-dlya-salona-krasoty-alternativa)
+- [Besplatnaya Programma Zapisi Klientov](https://vsevmeste.space/blog/besplatnaya-programma-zapisi-klientov)
+- [Crm Dlya Avtoservisa Besplatno](https://vsevmeste.space/blog/crm-dlya-avtoservisa-besplatno)
 - [Crm Dlya Salona Krasoty Chto Vybrat](https://vsevmeste.space/blog/crm-dlya-salona-krasoty-chto-vybrat)
 - [Elektronnoe Menyu Kafe Qr](https://vsevmeste.space/blog/elektronnoe-menyu-kafe-qr)
 - [Kak Snizit Neyavki Klientov Salona](https://vsevmeste.space/blog/kak-snizit-neyavki-klientov-salona)
@@ -121,3 +123,4 @@
 - [Telegram-напоминания для салона во Вместе — исходящие алерты](https://vsevmeste.space/blog/telegram-napominaniya-organizacii): Как работают Telegram-алерты во Вместе: исходящие напоминания о записи в чат организации и клиенту при привязанном боте. Чем это отличается от полноценного Telegram-чата.
 - [Zakaz Naryad Avtoservis Obrazec](https://vsevmeste.space/blog/zakaz-naryad-avtoservis-obrazec)
 - [Zakaz Naryad Avtoservis Online](https://vsevmeste.space/blog/zakaz-naryad-avtoservis-online)
+- [Zapis Klientov Barbershop Besplatno](https://vsevmeste.space/blog/zapis-klientov-barbershop-besplatno)

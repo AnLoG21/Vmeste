@@ -373,13 +373,44 @@
       "cluster": "salon-booking",
       "category": "apps",
       "intent": "commercial",
-      "status": "pending",
+      "status": "published",
       "priority": 24,
       "outline": [
         "Без срока trial",
         "Ограничения тарифа",
         "Апгрейд"
-      ]
+      ],
+      "published_at": "2026-12-15"
+    },
+    {
+      "slug": "crm-dlya-avtoservisa-besplatno",
+      "keyword": "crm для автосервиса бесплатно",
+      "cluster": "autoservice",
+      "category": "compare",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 25,
+      "outline": [
+        "Запись vs тяжёлая CRM",
+        "Что бесплатно",
+        "Когда нужен Бизнес"
+      ],
+      "published_at": "2026-12-15"
+    },
+    {
+      "slug": "zapis-klientov-barbershop-besplatno",
+      "keyword": "запись клиентов барбершоп бесплатно",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 26,
+      "outline": [
+        "Слоты мастеров",
+        "Ссылка клиентам",
+        "Без комиссии"
+      ],
+      "published_at": "2026-12-15"
     }
   ]
 }

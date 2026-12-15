@@ -1,7 +1,7 @@
 ---
 generated: false
-discovered_at: 2026-12-15T11:32:12.940Z
-row_count: 114
+discovered_at: 2026-12-15T11:38:43.912Z
+row_count: 117
 ---
 
 # Pages discovered in the codebase
@@ -129,3 +129,6 @@ filled by `seoagent refresh --crawl` (a live fetch of each page).
 | https://vsevmeste.space/blog/amo-crm-dlya-salona-krasoty-alternativa | yes | — | — | — | — | static html, sitemap.xml |
 | https://vsevmeste.space/blog/raspisanie-masterov-v-salone | yes | — | — | — | — | static html, sitemap.xml |
 | https://vsevmeste.space/blog/zakaz-naryad-avtoservis-obrazec | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/besplatnaya-programma-zapisi-klientov | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/crm-dlya-avtoservisa-besplatno | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/zapis-klientov-barbershop-besplatno | yes | — | — | — | — | static html, sitemap.xml |

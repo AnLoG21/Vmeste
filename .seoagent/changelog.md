@@ -1,4 +1,5 @@
 # Changelog
+- 2026-12-15: Farm batch 8 + VK wall 16–21 — free booking app, STO CRM free, barbershop booking; IndexNow; VK full/teaser posts.
 
 - 2026-12-15: Farm batch 7 — raspisanie-masterov-v-salone, zakaz-naryad-avtoservis-obrazec, amo-crm-dlya-salona-krasoty-alternativa; skipped near-dupes vidzhet-zapisi + qr-menyu-besplatno; unique heroes; IndexNow.
 - 2026-11-25: Phase A batch — `seoagent indexing` 23/40 Indexed; `/salon` `/avtoservis` `/businesses` still Crawled-not-indexed (`/kafe` OK); GSC Request indexing ×3 sent; IndexNow Bing+Yandex 200; facts --mark; CurlShip still page-fetch fail.
