@@ -162,13 +162,14 @@
       "cluster": "salon-booking",
       "category": "spheres",
       "intent": "informational",
-      "status": "pending",
+      "status": "published",
       "priority": 10,
       "outline": [
         "Несколько мастеров",
         "График",
         "Без агрегаторных комиссий"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "elektronnoe-menyu-kafe-qr",
@@ -176,13 +177,14 @@
       "cluster": "cafe-qr",
       "category": "spheres",
       "intent": "informational",
-      "status": "pending",
+      "status": "published",
       "priority": 11,
       "outline": [
         "QR без приложения гостя",
         "Фото и КБЖУ",
         "Оплата"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "predoplata-v-salone-krasoty",
@@ -190,13 +192,14 @@
       "cluster": "salon-booking",
       "category": "cabinet",
       "intent": "informational",
-      "status": "pending",
+      "status": "published",
       "priority": 12,
       "outline": [
         "Зачем предоплата",
         "Как снизить неявки",
         "Как включить в Вместе"
-      ]
+      ],
+      "published_at": "2026-12-15"
     },
     {
       "slug": "luchshie-crm-dlya-salona-krasoty",
