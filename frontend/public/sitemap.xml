@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Fallback: prod prefers Django via Caddy; nginx/Caddy serve this if API down. Synced 2026-12-15 via scripts/blog-farm/sync-sitemap.mjs. -->
+<!-- Fallback: prod prefers Django via Caddy; nginx/Caddy serve this if API down. Synced 2026-12-16 via scripts/blog-farm/sync-sitemap.mjs. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url>
     <loc>https://vsevmeste.space/</loc>
@@ -45,7 +45,7 @@
   </url>
   <url>
     <loc>https://vsevmeste.space/blog</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -118,6 +118,12 @@
   <url>
     <loc>https://vsevmeste.space/blog/elektronnoe-menyu-kafe-qr</loc>
     <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://vsevmeste.space/blog/elektronnyj-zhurnal-zapisi-klientov</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -380,8 +386,20 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://vsevmeste.space/blog/programma-dlya-kosmetologa</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://vsevmeste.space/blog/programma-dlya-salona-krasoty-besplatno</loc>
     <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://vsevmeste.space/blog/programma-dlya-shinomontazha-besplatno</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

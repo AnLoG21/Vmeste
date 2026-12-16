@@ -124,3 +124,6 @@
 - [Zakaz Naryad Avtoservis Obrazec](https://vsevmeste.space/blog/zakaz-naryad-avtoservis-obrazec)
 - [Zakaz Naryad Avtoservis Online](https://vsevmeste.space/blog/zakaz-naryad-avtoservis-online)
 - [Zapis Klientov Barbershop Besplatno](https://vsevmeste.space/blog/zapis-klientov-barbershop-besplatno)
+- [Программа для шиномонтажа бесплатно: слоты на сезон — Вместе](https://vsevmeste.space/blog/programma-dlya-shinomontazha-besplatno): Программа для шиномонтажа бесплатно: онлайн-слоты на переобувку, ссылка клиенту и кабинет Вместе без комиссии с записи.
+- [Электронный журнал записи клиентов вместо тетради — Вместе](https://vsevmeste.space/blog/elektronnyj-zhurnal-zapisi-klientov): Электронный журнал записи клиентов: слоты вместо Excel и тетради, загрузка базы и бесплатная запись во Вместе без комиссии.
+- [Программа для косметолога: запись клиентов онлайн — Вместе](https://vsevmeste.space/blog/programma-dlya-kosmetologa): Программа для косметолога: онлайн-запись на процедуры, длительность услуг и напоминания. Вместе бесплатно и без комиссии, это не медицинская карта.

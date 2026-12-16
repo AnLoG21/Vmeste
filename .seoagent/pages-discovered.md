@@ -132,3 +132,6 @@ filled by `seoagent refresh --crawl` (a live fetch of each page).
 | https://vsevmeste.space/blog/besplatnaya-programma-zapisi-klientov | yes | — | — | — | — | static html, sitemap.xml |
 | https://vsevmeste.space/blog/crm-dlya-avtoservisa-besplatno | yes | — | — | — | — | static html, sitemap.xml |
 | https://vsevmeste.space/blog/zapis-klientov-barbershop-besplatno | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/programma-dlya-shinomontazha-besplatno | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/elektronnyj-zhurnal-zapisi-klientov | yes | — | — | — | — | static html, sitemap.xml |
+| https://vsevmeste.space/blog/programma-dlya-kosmetologa | yes | — | — | — | — | static html, sitemap.xml |

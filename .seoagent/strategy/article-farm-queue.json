@@ -411,6 +411,57 @@
         "Без комиссии"
       ],
       "published_at": "2026-12-15"
+    },
+    {
+      "slug": "programma-dlya-shinomontazha-besplatno",
+      "keyword": "программа для шиномонтажа бесплатно",
+      "cluster": "autoservice",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 27,
+      "outline": [
+        "Скачать vs кабинет в браузере",
+        "Короткие слоты сезона",
+        "Бесплатный тариф без комиссии",
+        "Когда нужен Бизнес"
+      ],
+      "demand_note": "Google/Yandex suggest: программа для шиномонтажа, скачать бесплатно, онлайн запись шиномонтаж. No volume.",
+      "published_at": "2026-12-16"
+    },
+    {
+      "slug": "elektronnyj-zhurnal-zapisi-klientov",
+      "keyword": "электронный журнал записи клиентов",
+      "cluster": "salon-booking",
+      "category": "cabinet",
+      "intent": "commercial-informational",
+      "status": "published",
+      "priority": 28,
+      "outline": [
+        "Тетрадь и Excel",
+        "Импорт базы, не истории визитов",
+        "Салон, СТО, кафе",
+        "Цена без комиссии"
+      ],
+      "demand_note": "Suggest: электронный журнал записи клиентов, журнал онлайн, excel скачать, как вести журнал. No volume.",
+      "published_at": "2026-12-16"
+    },
+    {
+      "slug": "programma-dlya-kosmetologa",
+      "keyword": "программа для косметолога",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 29,
+      "outline": [
+        "Длинные процедуры",
+        "Каталог и длительность",
+        "Напоминания и предоплата",
+        "Не медицинская карта"
+      ],
+      "demand_note": "Suggest: программа для косметолога, онлайн запись к косметологу, приложение для косметолога. No volume.",
+      "published_at": "2026-12-16"
     }
   ]
 }

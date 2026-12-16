@@ -24,6 +24,9 @@
 | Салон | расписание мастеров | 19 | batch7 teaser |
 | СТО | заказ-наряд | 20 | batch7 teaser |
 | Compare | Amo vs запись | 21 | batch7 teaser |
+| СТО | программа для шиномонтажа | 28 | `articles/programma-dlya-shinomontazha-besplatno-vk.txt` |
+| Журнал | электронный журнал записи | 29 | `articles/elektronnyj-zhurnal-zapisi-klientov-vk.txt` |
+| Салон | программа для косметолога | 30 | `articles/programma-dlya-kosmetologa-vk.txt` |
 
 Ссылки на посты:
 - https://vk.ru/wall-244254934_10
@@ -36,3 +39,6 @@
 - https://vk.ru/wall-244254934_19
 - https://vk.ru/wall-244254934_20
 - https://vk.ru/wall-244254934_21
+- https://vk.ru/wall-244254934_28
+- https://vk.ru/wall-244254934_29
+- https://vk.ru/wall-244254934_30
