@@ -28,11 +28,12 @@ Research (Wordstat, suggest, Search API) stays in queue notes / agent reasoning 
 
 **Required skills before draft:**
 
-- `.agents/skills/ru-text/SKILL.md`
-- `.agents/skills/slop-stop/SKILL.md`
+- `.cursor/skills/ru-text/SKILL.md`
+- `.cursor/skills/slop-stop/SKILL.md`
+- `.cursor/skills/makerskills/` (`jab-hook`, `paste` for VK tone)
 - `.agents/skills/seoagent/references/writing-rules.md`
-- Topic research: `yandex-wordstat`, `yandex-search-api`, optional `search-demand`
-- After publish: IndexNow + optional `yandex-webmaster`
+- Topic research: `.cursor/skills/yandex-wordstat`, `.cursor/skills/yandex-search-api`, optional `search-demand`
+- After publish: IndexNow + optional `.cursor/skills/yandex-webmaster`
 
 ## Pipeline (every batch)
 

@@ -13,15 +13,16 @@ Texts are for **owners and masters** (salon / СТО / кафе), not for SEO an
 
 ## Skills (read before drafting)
 
-1. `.agents/skills/ru-text/SKILL.md` — Russian typography and stop-words.
-2. `.agents/skills/slop-stop/SKILL.md` — cut AI slop patterns.
-3. `.agents/skills/yandex-wordstat/SKILL.md` — pick topics/keywords (research only; do **not** paste research into the post).
-4. `.agents/skills/yandex-search-api/SKILL.md` — SERP check when useful (research only).
-5. `.agents/skills/yandex-webmaster/SKILL.md` — after publish, recrawl/IndexNow helpers if tokens exist.
-6. `.cursor/skills/blog-farm/SKILL.md` + `.agents/skills/seoagent/references/writing-rules.md`.
-7. Optional demand mining: `.agents/skills/search-demand/SKILL.md` — for queue topic choice only, never for lead paragraphs.
+Use **`.cursor/skills/`** (committed; cloud agent sees these). Local `.agents/skills/` may mirror the same names.
 
-If aaron-marketing / copy skills are available in the agent skill list, use them for tone; product facts stay as below.
+1. `.cursor/skills/ru-text/SKILL.md` — Russian typography and stop-words.
+2. `.cursor/skills/slop-stop/SKILL.md` — cut AI slop patterns.
+3. `.cursor/skills/makerskills/SKILL.md` + `jab-hook` / `paste` for social tone.
+4. `.cursor/skills/yandex-wordstat/SKILL.md` if present, else skip — pick topics (research only; do **not** paste into the post).
+5. `.cursor/skills/yandex-search-api/SKILL.md` — SERP check when useful (research only).
+6. `.cursor/skills/yandex-webmaster/SKILL.md` — after publish, recrawl if tokens exist.
+7. `.cursor/skills/blog-farm/SKILL.md` + `.agents/skills/seoagent/references/writing-rules.md` (seoagent skill).
+8. Optional: `.cursor/skills/search-demand/SKILL.md` — queue topic choice only, never lead paragraphs.
 
 ## Steps
 
