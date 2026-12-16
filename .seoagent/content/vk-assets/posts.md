@@ -27,6 +27,9 @@
 | СТО | программа для шиномонтажа | 28 | `articles/programma-dlya-shinomontazha-besplatno-vk.txt` |
 | Журнал | электронный журнал записи | 29 | `articles/elektronnyj-zhurnal-zapisi-klientov-vk.txt` |
 | Салон | программа для косметолога | 30 | `articles/programma-dlya-kosmetologa-vk.txt` |
+| Барбер | программа для барбершопа | 31 | `articles/programma-dlya-barbershopa-vk.txt` |
+| Салон | онлайн запись на стрижку | 32 | `articles/online-zapis-na-strizhku-vk.txt` |
+| Кафе | CRM для кафе | 33 | `articles/crm-dlya-kafe-vk.txt` |
 
 Ссылки на посты:
 - https://vk.ru/wall-244254934_10
@@ -42,3 +45,6 @@
 - https://vk.ru/wall-244254934_28
 - https://vk.ru/wall-244254934_29
 - https://vk.ru/wall-244254934_30
+- https://vk.ru/wall-244254934_31
+- https://vk.ru/wall-244254934_32
+- https://vk.ru/wall-244254934_33

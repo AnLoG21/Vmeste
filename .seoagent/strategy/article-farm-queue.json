@@ -462,6 +462,54 @@
       ],
       "demand_note": "Suggest: программа для косметолога, онлайн запись к косметологу, приложение для косметолога. No volume.",
       "published_at": "2026-12-16"
+    },
+    {
+      "slug": "programma-dlya-barbershopa",
+      "keyword": "программа для барбершопа",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 30,
+      "outline": [
+        "Что нужно барбершопу",
+        "Free без trial",
+        "Несколько мастеров",
+        "Когда Бизнес"
+      ],
+      "published_at": "2026-12-16"
+    },
+    {
+      "slug": "online-zapis-na-strizhku",
+      "keyword": "онлайн запись на стрижку",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 31,
+      "outline": [
+        "Ссылка вместо чата",
+        "Настройка за вечер",
+        "Напоминания",
+        "Тарифы"
+      ],
+      "published_at": "2026-12-16"
+    },
+    {
+      "slug": "crm-dlya-kafe",
+      "keyword": "crm для кафе",
+      "cluster": "cafe-qr",
+      "category": "compare",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 32,
+      "outline": [
+        "CRM vs зал",
+        "QR меню",
+        "Когда классическая CRM",
+        "Тарифы"
+      ],
+      "published_at": "2026-12-16"
     }
   ]
 }

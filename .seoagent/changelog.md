@@ -1,4 +1,5 @@
 # Changelog
+- 2026-12-16: Farm batch 10 — programma-dlya-barbershopa, online-zapis-na-strizhku, crm-dlya-kafe; VK wall 31–33; IndexNow.
 - 2026-12-16: Farm batch 9 — programma-dlya-shinomontazha-besplatno, elektronnyj-zhurnal-zapisi-klientov, programma-dlya-kosmetologa; unique heroes; IndexNow; VK wall 28–30.
 - 2026-12-15: Farm batch 8 + VK wall 16–21 — free booking app, STO CRM free, barbershop booking; IndexNow; VK full/teaser posts.
 
