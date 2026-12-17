@@ -354,6 +354,7 @@
   background: #fff;
   border: 1px solid #ffd9bd;
   overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .mp-hscroll-bar {
@@ -374,18 +375,22 @@
   overflow-x: auto;
   overflow-y: visible;
   max-width: 100%;
+  overscroll-behavior: contain;
 }
 
 .mp-table-wrap--products.mp-hscroll {
   overflow: hidden;
   isolation: isolate;
   contain: inline-size;
+  overscroll-behavior: contain;
 }
 
 .mp-table-wrap--products .mp-hscroll-body {
   overflow-x: auto;
   overflow-y: auto;
   max-width: 100%;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
 }
 
 .mp-table-wrap--products .mp-table-products {

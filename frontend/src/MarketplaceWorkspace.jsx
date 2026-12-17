@@ -808,6 +808,7 @@ function holdRuleKey(row, draft = {}) {
 
 /** Horizontal scroll with mirrored top + bottom bars (landing peach scrollbar). */
 function MpDualHScroll({ children, className = "", depsKey = "" }) {
+  const rootRef = useRef(null);
   const topRef = useRef(null);
   const bodyRef = useRef(null);
   const spacerRef = useRef(null);
@@ -835,6 +836,52 @@ function MpDualHScroll({ children, className = "", depsKey = "" }) {
     };
   }, [syncSpacer, depsKey, children]);
 
+  useEffect(() => {
+    const root = rootRef.current;
+    const body = bodyRef.current;
+    if (!root || !body) return undefined;
+
+    const onWheel = (e) => {
+      const canScrollX = body.scrollWidth > body.clientWidth + 1;
+      const canScrollY = body.scrollHeight > body.clientHeight + 1;
+      const dy = e.deltaY;
+      const dx = e.deltaX;
+      if (!dx && !dy) return;
+
+      // Trackpad horizontal or remapped vertical → keep scroll inside the table.
+      if (canScrollX && (Math.abs(dx) >= Math.abs(dy) || !canScrollY || e.shiftKey)) {
+        const delta = Math.abs(dx) >= Math.abs(dy) && dx ? dx : dy;
+        const max = body.scrollWidth - body.clientWidth;
+        const next = Math.min(max, Math.max(0, body.scrollLeft + delta));
+        e.preventDefault();
+        e.stopPropagation();
+        if (next !== body.scrollLeft) {
+          body.scrollLeft = next;
+          if (topRef.current) topRef.current.scrollLeft = next;
+        }
+        return;
+      }
+
+      if (canScrollY) {
+        const maxY = body.scrollHeight - body.clientHeight;
+        const nextY = Math.min(maxY, Math.max(0, body.scrollTop + dy));
+        const blocked =
+          (dy < 0 && body.scrollTop <= 0) || (dy > 0 && body.scrollTop >= maxY - 0.5);
+        if (!blocked || nextY !== body.scrollTop) {
+          e.stopPropagation();
+        }
+        if (blocked) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    };
+
+    // React's onWheel is passive — preventDefault only works with a native listener.
+    root.addEventListener("wheel", onWheel, { passive: false });
+    return () => root.removeEventListener("wheel", onWheel);
+  }, [depsKey]);
+
   function onScroll(source) {
     if (syncingRef.current) return;
     syncingRef.current = true;
@@ -844,26 +891,8 @@ function MpDualHScroll({ children, className = "", depsKey = "" }) {
     syncingRef.current = false;
   }
 
-  function onWheel(e) {
-    const body = bodyRef.current;
-    if (!body) return;
-    const canScrollX = body.scrollWidth > body.clientWidth + 1;
-    if (!canScrollX) return;
-    const dy = e.deltaY;
-    const dx = e.deltaX;
-    // Prefer mapping vertical wheel to horizontal when the table overflows sideways.
-    const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-    if (!delta) return;
-    const max = body.scrollWidth - body.clientWidth;
-    const next = Math.min(max, Math.max(0, body.scrollLeft + delta));
-    if (next === body.scrollLeft) return;
-    e.preventDefault();
-    body.scrollLeft = next;
-    if (topRef.current) topRef.current.scrollLeft = next;
-  }
-
   return (
-    <div className={`mp-hscroll ${className}`.trim()} onWheel={onWheel}>
+    <div className={`mp-hscroll ${className}`.trim()} ref={rootRef}>
       <div
         className="mp-hscroll-bar mp-hscroll-bar--top"
         ref={topRef}
@@ -887,6 +916,8 @@ function validateProductForImport(row, marketplace, fields) {
   if (!name) errors.push("Укажите название.");
   if (marketplace === "wildberries") {
     if (!String(row.category || "").trim()) errors.push("Выберите предмет Wildberries.");
+  } else if (marketplace === "yandex") {
+    // Card upload to YM is not supported yet; keep local draft validation soft.
   } else {
     if (!String(row.category || "").trim()) errors.push("Выберите категорию Ozon.");
     if (!String(row.type || "").trim()) errors.push("Выберите тип товара Ozon.");
@@ -914,11 +945,17 @@ function validateProductForImport(row, marketplace, fields) {
 }
 
 function marketplaceIdsFromRow(row) {
-  const product = row?.product || {};
+  const product = row?.product || row?.product_data || {};
   return {
-    vendorCode: row?.vendor_code || product.vendor_code || row?.offer_id || product.offer_id || "",
+    vendorCode: row?.vendor_code || product.vendor_code || row?.offer_id || product.offer_id || product.shopSku || "",
     nmId: row?.nm_id ?? product.nm_id ?? product.nmID ?? product.nmId ?? "",
-    productId: row?.product_id ?? product.product_id ?? product.ozon_product_id ?? "",
+    productId:
+      row?.product_id ??
+      product.product_id ??
+      product.ozon_product_id ??
+      product.marketSku ??
+      product.market_sku ??
+      "",
   };
 }
 
@@ -4792,8 +4829,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                   </th>
                   <th className="mp-col-thumb">Фото</th>
                   <th>Артикул</th>
-                  <th>Код</th>
-                  {mp === "wildberries" ? <th>Код WB</th> : mp === "yandex" ? <th>Код YM</th> : <th>Код Ozon</th>}
+                  <th>{mp === "wildberries" ? "Артикул WB" : mp === "yandex" ? "Shop SKU" : "Offer ID"}</th>
+                  <th>{mp === "wildberries" ? "nmID" : mp === "yandex" ? "Market SKU" : "Код Ozon"}</th>
                   <th>Название</th>
                   <th>Цена</th>
                   <th>Удержание</th>

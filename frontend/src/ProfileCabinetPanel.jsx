@@ -3,7 +3,7 @@ import { reviewImageUrl } from "./chatHelpers.jsx";
 import PasswordInput from "./PasswordInput.jsx";
 import { phoneFieldProps } from "./phone.js";
 
-/** Личный кабинет: профиль, уведомления, удаление аккаунта, карточка сотрудника. */
+/** Личный кабинет: профиль, пароль, уведомления, удаление аккаунта, карточка сотрудника. */
 export default function ProfileCabinetPanel({
   chatActivity,
   fullName,
@@ -18,6 +18,11 @@ export default function ProfileCabinetPanel({
   clearAvatar,
   profileForm,
   setProfileForm,
+  passwordForm,
+  setPasswordForm,
+  changePassword,
+  passwordResetBusy,
+  requestPasswordResetFromSettings,
   canManageOrgSettings,
   deleteMyAccount,
   deleteAccountForm,
@@ -170,6 +175,41 @@ export default function ProfileCabinetPanel({
         <div className="profile-save-row">
           <button type="submit">Сохранить данные</button>
         </div>
+      </form>
+      <form onSubmit={changePassword} className="form" id="profile-section-password">
+        <h3>{me?.has_usable_password === false ? "Задать пароль" : "Смена пароля"}</h3>
+        {me?.has_usable_password !== false ? (
+          <PasswordInput
+            value={passwordForm?.old_password || ""}
+            onChange={(e) => setPasswordForm({ ...passwordForm, old_password: e.target.value })}
+            placeholder="Старый пароль"
+            autoComplete="current-password"
+          />
+        ) : null}
+        <PasswordInput
+          value={passwordForm?.new_password || ""}
+          onChange={(e) => setPasswordForm({ ...passwordForm, new_password: e.target.value })}
+          placeholder="Новый пароль"
+          autoComplete="new-password"
+        />
+        <PasswordInput
+          value={passwordForm?.new_password_confirm || ""}
+          onChange={(e) => setPasswordForm({ ...passwordForm, new_password_confirm: e.target.value })}
+          placeholder="Повтори новый пароль"
+          autoComplete="new-password"
+        />
+        <button type="submit">{me?.has_usable_password === false ? "Сохранить пароль" : "Сменить пароль"}</button>
+        <p className="muted small">
+          Не помните текущий пароль? Отправим ссылку на сброс{me?.email ? ` на ${me.email}` : ""}.
+        </p>
+        <button
+          type="button"
+          className="ghost-btn"
+          disabled={passwordResetBusy || me?.is_demo}
+          onClick={requestPasswordResetFromSettings}
+        >
+          {passwordResetBusy ? "Отправляем…" : "Сбросить через почту"}
+        </button>
       </form>
       <div className="row-2 profile-quick-nav">
         <button type="button" className="ghost-btn" onClick={() => setCurrentView("settings")}>Настройки</button>

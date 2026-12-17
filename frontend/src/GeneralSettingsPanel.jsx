@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import PasswordInput from "./PasswordInput.jsx";
 import {
   BOOKMARK_CATALOG,
   bookmarkLabel,
@@ -10,12 +9,11 @@ const SETTINGS_SECTIONS = [
   { id: "appearance", label: "Оформление" },
   { id: "tour", label: "Обучение", roles: ["provider", "staff"] },
   { id: "bookmarks", label: "Закладки" },
-  { id: "password", label: "Пароль" },
   { id: "email", label: "Почта" },
   { id: "notify", label: "Уведомления", roles: ["client", "staff"] },
 ];
 
-/** Раздел «Настройки»: тема, закладки, пароль, email, уведомления. */
+/** Раздел «Настройки»: тема, закладки, email, уведомления. Смена пароля — в личном кабинете. */
 export default function GeneralSettingsPanel({
   me,
   appTheme,
@@ -25,11 +23,6 @@ export default function GeneralSettingsPanel({
   setSubnavBookmarks,
   isBookmarkAvailable,
   toggleSubnavBookmark,
-  passwordForm,
-  setPasswordForm,
-  changePassword,
-  passwordResetBusy,
-  requestPasswordResetFromSettings,
   emailForm,
   setEmailForm,
   changeEmail,
@@ -165,41 +158,6 @@ export default function GeneralSettingsPanel({
               Сбросить по умолчанию
             </button>
           </div>
-          <form onSubmit={changePassword} className="form" id="settings-section-password">
-            <h3>{me?.has_usable_password === false ? "Задать пароль" : "Смена пароля"}</h3>
-            {me?.has_usable_password !== false ? (
-              <PasswordInput
-                value={passwordForm.old_password}
-                onChange={(e) => setPasswordForm({ ...passwordForm, old_password: e.target.value })}
-                placeholder="Старый пароль"
-                autoComplete="current-password"
-              />
-            ) : null}
-            <PasswordInput
-              value={passwordForm.new_password}
-              onChange={(e) => setPasswordForm({ ...passwordForm, new_password: e.target.value })}
-              placeholder="Новый пароль"
-              autoComplete="new-password"
-            />
-            <PasswordInput
-              value={passwordForm.new_password_confirm}
-              onChange={(e) => setPasswordForm({ ...passwordForm, new_password_confirm: e.target.value })}
-              placeholder="Повтори новый пароль"
-              autoComplete="new-password"
-            />
-            <button type="submit">{me?.has_usable_password === false ? "Сохранить пароль" : "Сменить пароль"}</button>
-            <p className="muted small">
-              Не помните текущий пароль? Отправим ссылку на сброс{me?.email ? ` на ${me.email}` : ""}.
-            </p>
-            <button
-              type="button"
-              className="ghost-btn"
-              disabled={passwordResetBusy || me?.is_demo}
-              onClick={requestPasswordResetFromSettings}
-            >
-              {passwordResetBusy ? "Отправляем…" : "Сбросить через почту"}
-            </button>
-          </form>
           <form onSubmit={changeEmail} className="form" id="settings-section-email">
             <h3>Смена почты</h3>
             <input type="email" value={emailForm.new_email} onChange={(e) => setEmailForm({ new_email: e.target.value })} placeholder="Новый email" />

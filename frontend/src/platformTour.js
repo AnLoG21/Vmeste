@@ -129,7 +129,7 @@ export function buildPlatformTourSteps({ role, sphere, isBookmarkAvailable }) {
       id: "settings",
       target: '[data-platform-tour="menu-settings"]',
       title: "Настройки",
-      text: "Пароль, тема оформления и закладки меню — всё в настройках.",
+      text: "Тема оформления и закладки меню — в настройках. Смена пароля — в личном кабинете.",
       prepare: "openMenu",
     });
   }

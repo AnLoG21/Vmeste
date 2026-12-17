@@ -2960,11 +2960,6 @@ export default function App() {
         setSubnavBookmarks={setSubnavBookmarks}
         isBookmarkAvailable={isBookmarkAvailable}
         toggleSubnavBookmark={toggleSubnavBookmark}
-        passwordForm={passwordForm}
-        setPasswordForm={setPasswordForm}
-        changePassword={changePassword}
-        passwordResetBusy={passwordResetBusy}
-        requestPasswordResetFromSettings={requestPasswordResetFromSettings}
         emailForm={emailForm}
         setEmailForm={setEmailForm}
         changeEmail={changeEmail}
@@ -3311,6 +3306,11 @@ export default function App() {
             clearAvatar={clearAvatar}
             profileForm={profileForm}
             setProfileForm={setProfileForm}
+            passwordForm={passwordForm}
+            setPasswordForm={setPasswordForm}
+            changePassword={changePassword}
+            passwordResetBusy={passwordResetBusy}
+            requestPasswordResetFromSettings={requestPasswordResetFromSettings}
             canManageOrgSettings={canManageOrgSettings}
             deleteMyAccount={deleteMyAccount}
             deleteAccountForm={deleteAccountForm}

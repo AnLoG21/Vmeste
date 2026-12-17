@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatApiError } from "./bookingCalendarUtils.jsx";
 import { API_URL } from "./config.js";
 import { ensurePhonePlus7 } from "./phone.js";
 import { showToast } from "./toast.js";
@@ -79,13 +80,38 @@ export function useProfileAccount({
 
   async function changePassword(event) {
     event.preventDefault();
+    if (!String(passwordForm.new_password || "").trim()) {
+      const msg = "Укажите новый пароль.";
+      setStatus(msg);
+      showToast(msg, { tone: "error" });
+      return;
+    }
+    if (passwordForm.new_password !== passwordForm.new_password_confirm) {
+      const msg = "Пароли не совпадают.";
+      setStatus(msg);
+      showToast(msg, { tone: "error" });
+      return;
+    }
+    if (String(passwordForm.new_password || "").length < 8) {
+      const msg = "Пароль должен быть не короче 8 символов.";
+      setStatus(msg);
+      showToast(msg, { tone: "error" });
+      return;
+    }
     const response = await authFetch(`${API_URL}/users/change-password/`, {
       method: "POST",
       body: JSON.stringify(passwordForm),
     });
     const data = await response.json().catch(() => ({}));
-    const detail = data.detail || (response.ok ? "Проверьте почту для подтверждения смены пароля." : "Не удалось сменить пароль.");
-    if (!response.ok) return setStatus(detail);
+    const detail =
+      formatApiError(data, response.status) ||
+      data.detail ||
+      (response.ok ? "Проверьте почту для подтверждения смены пароля." : "Не удалось сменить пароль.");
+    if (!response.ok) {
+      setStatus(detail);
+      showToast(detail, { tone: "error" });
+      return;
+    }
     showToast(detail, { tone: "success", ms: 14000 });
     setStatus(detail);
     setPasswordForm({ old_password: "", new_password: "", new_password_confirm: "" });
