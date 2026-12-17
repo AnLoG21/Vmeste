@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from common.media_urls import photo_urls
@@ -240,29 +241,42 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         return (value or "").strip()[:120]
 
     def validate(self, attrs):
-        if attrs["password"] != attrs.pop("password_confirm", None):
-            raise serializers.ValidationError({"password_confirm": "Пароли не совпадают."})
-        validate_password(attrs["password"])
+        errors = {}
+        password = attrs.get("password")
+        password_confirm = attrs.pop("password_confirm", None)
+        if password != password_confirm:
+            errors["password_confirm"] = "Пароли не совпадают."
+        if password:
+            try:
+                validate_password(password)
+            except DjangoValidationError as exc:
+                errors["password"] = list(exc.messages)
         if not attrs.pop("accept_privacy", False):
-            raise serializers.ValidationError({"accept_privacy": "Нужно согласие с политикой конфиденциальности."})
+            errors["accept_privacy"] = "Нужно согласие с политикой конфиденциальности."
         if not attrs.pop("accept_offer", False):
-            raise serializers.ValidationError({"accept_offer": "Нужно принять публичную оферту."})
+            errors["accept_offer"] = "Нужно принять публичную оферту."
         if not attrs.pop("age_confirmed", False):
-            raise serializers.ValidationError({"age_confirmed": "Подтвердите, что вам исполнилось 18 лет."})
+            errors["age_confirmed"] = "Подтвердите, что вам исполнилось 18 лет."
         role = attrs.get("role") or User.Role.CLIENT
         confirm_authority = attrs.pop("confirm_provider_authority", False)
         if role == User.Role.PROVIDER:
+            if not (attrs.get("provider_sphere") or "").strip():
+                errors["provider_sphere"] = "Выберите сферу услуг."
+            if not (attrs.get("organization_name") or "").strip():
+                errors["organization_name"] = "Укажите название организации."
+            sphere = (attrs.get("provider_sphere") or "").strip()
+            if sphere and sphere != "marketplaces" and not (attrs.get("organization_address") or "").strip():
+                errors["organization_address"] = "Укажите адрес организации."
             if not confirm_authority:
-                raise serializers.ValidationError(
-                    {
-                        "confirm_provider_authority": (
-                            "Подтвердите право оказывать услуги и наличие лицензии, если она требуется."
-                        )
-                    }
+                errors["confirm_provider_authority"] = (
+                    "Подтвердите право оказывать услуги и наличие лицензии, если она требуется."
                 )
-            attrs["_provider_authority_confirmed"] = True
+            else:
+                attrs["_provider_authority_confirmed"] = True
         else:
             attrs.pop("provider_license_number", None)
+        if errors:
+            raise serializers.ValidationError(errors)
         return attrs
 
     def create(self, validated_data):
@@ -311,9 +325,15 @@ class ChangePasswordSerializer(serializers.Serializer):
     new_password_confirm = serializers.CharField()
 
     def validate(self, attrs):
+        errors = {}
         if attrs["new_password"] != attrs["new_password_confirm"]:
-            raise serializers.ValidationError({"new_password_confirm": "Пароли не совпадают."})
-        validate_password(attrs["new_password"])
+            errors["new_password_confirm"] = "Пароли не совпадают."
+        try:
+            validate_password(attrs["new_password"])
+        except DjangoValidationError as exc:
+            errors["new_password"] = list(exc.messages)
+        if errors:
+            raise serializers.ValidationError(errors)
         return attrs
 
 
@@ -344,9 +364,15 @@ class SetupCredentialsSerializer(serializers.Serializer):
         return username
 
     def validate(self, attrs):
+        errors = {}
         if attrs["password"] != attrs.pop("password_confirm", None):
-            raise serializers.ValidationError({"password_confirm": "Пароли не совпадают."})
-        validate_password(attrs["password"], user=self.context.get("user"))
+            errors["password_confirm"] = "Пароли не совпадают."
+        try:
+            validate_password(attrs["password"], user=self.context.get("user"))
+        except DjangoValidationError as exc:
+            errors["password"] = list(exc.messages)
+        if errors:
+            raise serializers.ValidationError(errors)
         return attrs
 
 
@@ -356,9 +382,15 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     new_password_confirm = serializers.CharField()
 
     def validate(self, attrs):
+        errors = {}
         if attrs["new_password"] != attrs["new_password_confirm"]:
-            raise serializers.ValidationError({"new_password_confirm": "Пароли не совпадают."})
-        validate_password(attrs["new_password"])
+            errors["new_password_confirm"] = "Пароли не совпадают."
+        try:
+            validate_password(attrs["new_password"])
+        except DjangoValidationError as exc:
+            errors["new_password"] = list(exc.messages)
+        if errors:
+            raise serializers.ValidationError(errors)
         return attrs
 
 

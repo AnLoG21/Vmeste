@@ -171,26 +171,53 @@ export function useAuthOnboarding({
     setAuthStatus("");
   }
 
+  function showRegisterError(message) {
+    const text = String(message || "Проверьте поля регистрации.").trim();
+    setAuthStatus(text);
+    setStatus(text);
+  }
+
+  function validateRegisterFormClient() {
+    const requiredFields = [
+      ["Фамилия", form.last_name],
+      ["Имя", form.first_name],
+      ["Логин", form.username],
+      ["Email", form.email],
+      ["Пароль", form.password],
+      ["Повтор пароля", form.password_confirm],
+    ];
+    const missing = requiredFields.find(([, value]) => !String(value || "").trim());
+    if (missing) return `Заполните поле «${missing[0]}».`;
+    if (String(form.password || "").length < 8) return "Пароль должен быть не короче 8 символов.";
+    if (form.password !== form.password_confirm) return "Пароли не совпадают.";
+    if (!form.age_confirmed) return "Подтвердите, что вам исполнилось 18 лет.";
+    if (!form.accept_privacy || !form.accept_offer) {
+      return "Нужно принять оферту и политику конфиденциальности.";
+    }
+    if (form.role === "provider") {
+      if (!(form.provider_sphere || "").trim()) return "Выберите сферу услуг.";
+      if (!(form.organization_name || "").trim()) return "Укажите название организации.";
+      if (form.provider_sphere !== "marketplaces" && !(form.organization_address || "").trim()) {
+        return "Укажите адрес организации.";
+      }
+      if (!form.confirm_provider_authority) {
+        return "Подтвердите право оказывать услуги (и лицензию, если она требуется).";
+      }
+    }
+    return "";
+  }
+
   async function onSubmit(event) {
     event.preventDefault();
     setAuthStatus("");
-    if (form.password !== form.password_confirm) {
-      setStatus("Пароли не совпадают.");
-      return;
-    }
-    if (!form.age_confirmed) {
-      setStatus("Подтвердите, что вам исполнилось 18 лет.");
-      return;
-    }
-    if (!form.accept_privacy || !form.accept_offer) {
-      setStatus("Нужно принять оферту и политику конфиденциальности.");
-      return;
-    }
-    if (form.role === "provider" && !form.confirm_provider_authority) {
-      setStatus("Подтвердите право оказывать услуги (и лицензию, если она требуется).");
+    setStatus("");
+    const clientError = validateRegisterFormClient();
+    if (clientError) {
+      showRegisterError(clientError);
       return;
     }
     setStatus("Сохраняем...");
+    setAuthStatus("Сохраняем...");
     const payload = {
       ...form,
       organization_address: simplifyCommaAddressLine(form.organization_address.trim()) || form.organization_address.trim(),
@@ -209,17 +236,7 @@ export function useAuthOnboarding({
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      if (error.email) {
-        setStatus(Array.isArray(error.email) ? error.email[0] : error.email);
-      } else if (error.username) {
-        setStatus(Array.isArray(error.username) ? error.username[0] : error.username);
-      } else if (error.confirm_provider_authority) {
-        setStatus(Array.isArray(error.confirm_provider_authority) ? error.confirm_provider_authority[0] : error.confirm_provider_authority);
-      } else if (error.accept_privacy || error.accept_offer || error.age_confirmed) {
-        setStatus("Нужно подтвердить возраст и принять оферту с политикой конфиденциальности.");
-      } else {
-        setStatus(error.detail || "Проверь поля регистрации.");
-      }
+      showRegisterError(formatApiError(error, response.status) || "Проверьте поля регистрации.");
       return;
     }
     const data = await response.json().catch(() => ({}));
@@ -247,21 +264,27 @@ export function useAuthOnboarding({
       ["Логин", form.username],
       ["Email", form.email],
       ["Пароль", form.password],
+      ["Повтор пароля", form.password_confirm],
     ];
     const missing = requiredFields.find(([, value]) => !String(value || "").trim());
     if (missing) {
-      setAuthStatus(`Заполните поле «${missing[0]}».`);
+      showRegisterError(`Заполните поле «${missing[0]}».`);
+      return;
+    }
+    if (String(form.password || "").length < 8) {
+      showRegisterError("Пароль должен быть не короче 8 символов.");
       return;
     }
     if (form.password !== form.password_confirm) {
-      setAuthStatus("Пароли не совпадают.");
+      showRegisterError("Пароли не совпадают.");
       return;
     }
     if (!form.age_confirmed || !form.accept_privacy || !form.accept_offer) {
-      setAuthStatus("Подтвердите возраст и примите оферту с политикой конфиденциальности.");
+      showRegisterError("Подтвердите возраст и примите оферту с политикой конфиденциальности.");
       return;
     }
     setAuthStatus("");
+    setStatus("");
     setRegisterStep(2);
   }
 
@@ -382,13 +405,7 @@ export function useAuthOnboarding({
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       setStatus("");
-      setAuthStatus(
-        data.detail ||
-          data.email?.[0] ||
-          data.organization_name?.[0] ||
-          data.provider_sphere?.[0] ||
-          "Не удалось сохранить данные. Проверьте поля."
-      );
+      setAuthStatus(formatApiError(data, response.status) || "Не удалось сохранить данные. Проверьте поля.");
       return;
     }
     setMe((prev) => ({ ...prev, ...data }));

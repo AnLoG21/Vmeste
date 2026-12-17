@@ -89,18 +89,68 @@ export function mergeBookingsWithManualHolds(bookingsList, slotsList, opts = {})
   return list;
 }
 
+const API_ERROR_FIELD_LABELS = {
+  username: "Логин",
+  email: "Email",
+  password: "Пароль",
+  password_confirm: "Повтор пароля",
+  old_password: "Текущий пароль",
+  new_password: "Новый пароль",
+  new_password_confirm: "Повтор нового пароля",
+  first_name: "Имя",
+  last_name: "Фамилия",
+  patronymic: "Отчество",
+  phone: "Телефон",
+  role: "Тип аккаунта",
+  provider_sphere: "Сфера услуг",
+  organization_name: "Название организации",
+  organization_address: "Адрес организации",
+  accept_privacy: "Политика конфиденциальности",
+  accept_offer: "Оферта",
+  age_confirmed: "Возраст 18+",
+  confirm_provider_authority: "Подтверждение полномочий",
+  provider_license_number: "Номер лицензии",
+  non_field_errors: "",
+  detail: "",
+};
+
+function flattenApiErrorMessages(val) {
+  if (typeof val === "string") return [val];
+  if (Array.isArray(val)) {
+    return val.flatMap((item) => flattenApiErrorMessages(item)).filter((x) => typeof x === "string" && x.trim());
+  }
+  if (val && typeof val === "object") {
+    return Object.values(val).flatMap((item) => flattenApiErrorMessages(item));
+  }
+  return [];
+}
+
 export function formatApiError(err, status) {
   if (!err || typeof err !== "object") {
     if (status === 500) return "Ошибка сервера. Попробуйте позже.";
     return "";
   }
-  if (typeof err.detail === "string") return err.detail;
-  const parts = [];
-  for (const val of Object.values(err)) {
-    if (typeof val === "string") parts.push(val);
-    else if (Array.isArray(val)) parts.push(...val.filter((x) => typeof x === "string"));
+  if (typeof err.detail === "string" && err.detail.trim()) return err.detail;
+  if (Array.isArray(err.detail)) {
+    const detailParts = flattenApiErrorMessages(err.detail);
+    if (detailParts.length) return detailParts.join(" ");
   }
-  return parts.join(" ") || "";
+  const parts = [];
+  for (const [key, val] of Object.entries(err)) {
+    if (key === "detail") continue;
+    const messages = flattenApiErrorMessages(val);
+    if (!messages.length) continue;
+    const label = Object.prototype.hasOwnProperty.call(API_ERROR_FIELD_LABELS, key)
+      ? API_ERROR_FIELD_LABELS[key]
+      : key;
+    for (const msg of messages) {
+      parts.push(label ? `${label}: ${msg}` : msg);
+    }
+  }
+  if (parts.length) return parts.join(" ");
+  if (status === 400) return "Проверьте заполненные поля.";
+  if (status === 500) return "Ошибка сервера. Попробуйте позже.";
+  return "";
 }
 
 export function normalizeReviewsList(data) {

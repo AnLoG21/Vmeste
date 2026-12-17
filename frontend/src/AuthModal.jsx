@@ -208,7 +208,7 @@ export default function AuthModal({
             </button>
           </form>
         ) : (
-          <form onSubmit={needsOnboarding ? completeOnboarding : onSubmit} className="form">
+          <form noValidate onSubmit={needsOnboarding ? completeOnboarding : onSubmit} className="form">
             {registerStep === 1 && (
               <>
                 {needsOnboarding ? (
@@ -324,6 +324,7 @@ export default function AuthModal({
                   </span>
                 </label>
                 {form.role === "provider" ? <button type="button" onClick={continueProviderRegistration}>Продолжить</button> : <button type="submit">Создать аккаунт</button>}
+                {(authStatus || status) ? <p className="status" role="alert">{authStatus || status}</p> : null}
                   </>
                 )}
               </>
@@ -424,6 +425,7 @@ export default function AuthModal({
                 </button>
                 )}
                 <button type="submit">{needsOnboarding ? "Сохранить и войти" : "Завершить регистрацию"}</button>
+                {(authStatus || status) ? <p className="status" role="alert">{authStatus || status}</p> : null}
               </>
             )}
           </form>

@@ -602,19 +602,58 @@ class MarketplaceSettingsVerifyView(APIView):
             except Exception as exc:
                 checked["wildberries"] = {"ok": False, "detail": str(exc)[:200]}
 
+        yandex_campaign_id_found = ""
+        yandex_campaigns: list[dict] = []
         if ym_key:
             any_attempt = True
             try:
                 probe = _KeyProbe(yandex_market_api_key=ym_key)
-                request_json(
+                campaigns_resp = request_json(
                     provider=provider,
                     marketplace="yandex",
                     method="GET",
                     url=YANDEX_ACTIONS["campaigns.list"][1],
                     headers=yandex_market_headers(probe),
-                    params={"pageSize": 1},
+                    params={"pageSize": 20},
                 )
-                checked["yandex"] = {"ok": True, "detail": "Яндекс Маркет: ключ принят"}
+                raw_campaigns = (
+                    campaigns_resp.get("campaigns")
+                    if isinstance(campaigns_resp.get("campaigns"), list)
+                    else (campaigns_resp.get("result") or {}).get("campaigns")
+                    if isinstance(campaigns_resp.get("result"), dict)
+                    else []
+                )
+                if isinstance(raw_campaigns, list):
+                    for item in raw_campaigns:
+                        if not isinstance(item, dict):
+                            continue
+                        cid = str(item.get("id") or item.get("campaignId") or "").strip()
+                        if not cid:
+                            continue
+                        yandex_campaigns.append(
+                            {
+                                "id": cid,
+                                "domain": str(item.get("domain") or "").strip(),
+                                "business": str(
+                                    (item.get("business") or {}).get("name")
+                                    if isinstance(item.get("business"), dict)
+                                    else item.get("business") or ""
+                                ).strip(),
+                            }
+                        )
+                if yandex_campaigns:
+                    yandex_campaign_id_found = yandex_campaigns[0]["id"]
+                    # Auto-fill Campaign ID when the seller left it empty.
+                    if not (s.yandex_market_campaign_id or "").strip():
+                        s.yandex_market_campaign_id = yandex_campaign_id_found[:64]
+                        s.save(update_fields=["yandex_market_campaign_id", "updated_at"])
+                checked["yandex"] = {
+                    "ok": True,
+                    "detail": (
+                        f"Яндекс Маркет: ключ принят"
+                        + (f", Campaign ID {yandex_campaign_id_found}" if yandex_campaign_id_found else "")
+                    ),
+                }
                 any_ok = True
             except MarketplaceError as exc:
                 checked["yandex"] = {"ok": False, "detail": str(exc)}
@@ -646,7 +685,12 @@ class MarketplaceSettingsVerifyView(APIView):
                 status=400,
             )
 
-        return Response({"ok": True, "checked": checked, "detail": "Ключи проверены."})
+        payload = {"ok": True, "checked": checked, "detail": "Ключи проверены."}
+        if yandex_campaign_id_found:
+            payload["yandex_campaign_id"] = yandex_campaign_id_found
+        if yandex_campaigns:
+            payload["yandex_campaigns"] = yandex_campaigns
+        return Response(payload)
 
 
 class MarketplaceHistoryView(APIView):

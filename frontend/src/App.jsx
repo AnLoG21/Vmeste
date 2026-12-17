@@ -2367,16 +2367,31 @@ export default function App() {
 
   async function onLogin(event) {
     event.preventDefault();
+    const username = String(loginForm.username || "").trim();
+    const password = String(loginForm.password || "");
+    if (!username) {
+      setAuthStatus("Укажите логин.");
+      return;
+    }
+    if (!password) {
+      setAuthStatus("Укажите пароль.");
+      return;
+    }
     setAuthStatus("Входим...");
     const response = await fetch(AUTH_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(loginForm),
+      body: JSON.stringify({ ...loginForm, username }),
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      const msg = error.detail || (typeof error === "object" && error.non_field_errors?.[0]) || "Ошибка входа.";
-      setAuthStatus(typeof msg === "string" ? msg : "Ошибка входа.");
+      const msg =
+        (typeof error.detail === "string" && error.detail) ||
+        (Array.isArray(error.detail) && error.detail.map((x) => (typeof x === "string" ? x : x?.string || "")).filter(Boolean).join(" ")) ||
+        (typeof error === "object" && error.non_field_errors?.[0]) ||
+        (typeof error === "object" && (error.username?.[0] || error.password?.[0])) ||
+        "Неверный логин или пароль.";
+      setAuthStatus(typeof msg === "string" ? msg : "Неверный логин или пароль.");
       return;
     }
     const data = await response.json();

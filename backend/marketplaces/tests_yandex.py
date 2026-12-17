@@ -204,3 +204,22 @@ class YandexCatalogApiTests(TestCase):
             mocked.assert_not_called()
         self.assertEqual(res.status_code, 400)
         self.assertIn("Яндекс", str(res.data.get("detail") or ""))
+
+    @patch("marketplaces.views.request_json")
+    def test_verify_yandex_autofills_campaign_id(self, mocked):
+        self.settings_obj.yandex_market_campaign_id = ""
+        self.settings_obj.save(update_fields=["yandex_market_campaign_id", "updated_at"])
+        mocked.return_value = {
+            "campaigns": [
+                {"id": 777001, "domain": "shop.example", "business": {"name": "Demo"}},
+            ]
+        }
+        res = self.api.post("/api/marketplaces/settings/verify/", {}, format="json")
+        self.assertEqual(res.status_code, 200, getattr(res, "data", res.content[:300]))
+        self.assertTrue(res.data.get("ok"))
+        self.assertEqual(str(res.data.get("yandex_campaign_id")), "777001")
+        self.settings_obj.refresh_from_db()
+        self.assertEqual(self.settings_obj.yandex_market_campaign_id, "777001")
+        kwargs = mocked.call_args.kwargs
+        self.assertEqual(kwargs.get("marketplace"), "yandex")
+        self.assertIn("/campaigns", kwargs.get("url") or "")

@@ -945,6 +945,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
   const [alertsOpen, setAlertsOpen] = useState(false);
 
   const [mp, setMp] = useState("ozon");
+  const mpAutoPickedRef = useRef(false);
   const [settings, setSettings] = useState(null);
   const [keysForm, setKeysForm] = useState({
     ozon_client_id: "",
@@ -1176,6 +1177,16 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
       if (syncForm || !keysFormDirtyRef.current) {
         hydrateKeysForm(data);
       }
+      // Prefer the only connected marketplace so YM-only accounts don't stay on Ozon.
+      if (!mpAutoPickedRef.current) {
+        const hasOzon = Boolean(data.has_ozon_api_key);
+        const hasWb = Boolean(data.has_wb_api_key);
+        const hasYm = Boolean(data.has_yandex_market);
+        if (hasYm && !hasOzon && !hasWb) setMp("yandex");
+        else if (hasWb && !hasOzon && !hasYm) setMp("wildberries");
+        else if (hasOzon && !hasWb && !hasYm) setMp("ozon");
+        mpAutoPickedRef.current = true;
+      }
     },
     [authFetch, base, hydrateKeysForm],
   );
@@ -1366,10 +1377,25 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             humanizeMarketplaceError(vData.detail || "Ключи не прошли проверку. Проверьте Client ID / API Key."),
           );
         }
+        const suggestedCampaign = String(vData.yandex_campaign_id || "").trim();
+        if (suggestedCampaign && !(keysForm.yandex_market_campaign_id || "").trim()) {
+          updateKeysForm({ yandex_market_campaign_id: suggestedCampaign });
+          const patchRes = await authFetch(`${base}/settings/`, {
+            method: "PATCH",
+            body: JSON.stringify({ yandex_market_campaign_id: suggestedCampaign }),
+          });
+          if (patchRes.ok) await loadSettings({ syncForm: true });
+        }
         const bits = [];
         if (vData.checked?.ozon?.ok) bits.push("Ozon ✓");
         if (vData.checked?.wildberries?.ok) bits.push("WB ✓");
-        if (vData.checked?.yandex?.ok) bits.push("Яндекс ✓");
+        if (vData.checked?.yandex?.ok) {
+          bits.push(
+            suggestedCampaign && !(keysForm.yandex_market_campaign_id || "").trim()
+              ? `Яндекс ✓ (Campaign ID ${suggestedCampaign})`
+              : "Яндекс ✓",
+          );
+        }
         setStatus(bits.length ? `Ключи сохранены и проверены: ${bits.join(", ")}.` : "Ключи сохранены и проверены.");
       } else {
         setStatus("Ключи сохранены.");
@@ -1477,7 +1503,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     } catch {
       /* ignore */
     }
-    setStatus(`Ozon: импорт ещё обрабатывается (task ${taskId}). Нажмите «Статус импорта» или «Синхронизировать» позже.`);
+        setStatus(`Ozon: импорт ещё обрабатывается (task ${taskId}). Нажмите «Статус импорта» или «Обновить статусы выгрузки» позже.`);
   }
 
   async function importProducts(products) {
@@ -2255,6 +2281,10 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
   }
 
   async function deleteProduct(row) {
+    if (mp === "yandex") {
+      setStatus("Удаление карточек на Яндекс Маркете пока не поддерживается.");
+      return;
+    }
     const ids = typeof row === "object" ? marketplaceIdsFromRow(row) : { vendorCode: row, nmId: "", productId: "" };
     const label = ids.vendorCode || ids.nmId || ids.productId || "товар";
     if (
@@ -3573,13 +3603,34 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
         </div>
 
         <div className="mp-toggle" role="group" aria-label="Площадка">
-          <button type="button" className={mp === "ozon" ? "is-active" : ""} onClick={() => setMp("ozon")}>
+          <button
+            type="button"
+            className={mp === "ozon" ? "is-active" : ""}
+            onClick={() => {
+              mpAutoPickedRef.current = true;
+              setMp("ozon");
+            }}
+          >
             Ozon
           </button>
-          <button type="button" className={mp === "wildberries" ? "is-active" : ""} onClick={() => setMp("wildberries")}>
+          <button
+            type="button"
+            className={mp === "wildberries" ? "is-active" : ""}
+            onClick={() => {
+              mpAutoPickedRef.current = true;
+              setMp("wildberries");
+            }}
+          >
             WB
           </button>
-          <button type="button" className={mp === "yandex" ? "is-active" : ""} onClick={() => setMp("yandex")}>
+          <button
+            type="button"
+            className={mp === "yandex" ? "is-active" : ""}
+            onClick={() => {
+              mpAutoPickedRef.current = true;
+              setMp("yandex");
+            }}
+          >
             Яндекс
           </button>
         </div>
@@ -4675,6 +4726,10 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
 
           <div className="mp-products-tools">
             <div className="mp-products-merge">
+              {mp === "yandex" ? (
+                <span className="muted small">Объединение вариантов для Яндекс Маркета пока не поддерживается.</span>
+              ) : (
+                <>
               <input
                 className="mp-merge-name"
                 placeholder={mp === "wildberries" ? "Имя группы (опц.)" : "Название модели для склейки"}
@@ -4702,6 +4757,8 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                   ? "WB: склейка вариантов (цвета) через imtID / moveNm"
                   : "Ozon: общее «Название модели» (8292) у выбранных SKU"}
               </span>
+                </>
+              )}
             </div>
             <div className="mp-products-hold">
               <button type="button" className="mp-btn" disabled={busy === "spp-plan"} onClick={() => runSppReprice({ apply: false })}>
@@ -4736,7 +4793,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                   <th className="mp-col-thumb">Фото</th>
                   <th>Артикул</th>
                   <th>Код</th>
-                  {mp === "wildberries" ? <th>Код WB</th> : <th>Код Ozon</th>}
+                  {mp === "wildberries" ? <th>Код WB</th> : mp === "yandex" ? <th>Код YM</th> : <th>Код Ozon</th>}
                   <th>Название</th>
                   <th>Цена</th>
                   <th>Удержание</th>
@@ -5006,6 +5063,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                             Статус импорта
                           </button>
                         ) : null}
+                        {mp === "yandex" ? null : (
                         <button
                           type="button"
                           role="menuitem"
@@ -5018,6 +5076,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                         >
                           Удалить на площадке
                         </button>
+                        )}
                       </>
                     );
                   })()}
@@ -5365,10 +5424,11 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             <h3>Статусы выгрузки и внешний сигнал</h3>
             <div className="mp-help-cards">
               <div className="mp-help-card">
-                <strong>Что делает «Синхронизировать»</strong>
+                <strong>Что делает «Обновить статусы выгрузки»</strong>
                 <p>
                   После выгрузки на Ozon карточка сначала в статусе «ожидает». Кнопка (и автозадача каждые 15 мин)
-                  спрашивает у Ozon, уже готово или ошибка, и обновляет список в «Товарах».
+                  спрашивает у Ozon, уже готово или ошибка, и обновляет список в «Товарах». Для Яндекс Маркета
+                  каталог подтягивается кнопкой «Подтянуть с площадки», эта кнопка статусы YM не обновляет.
                 </p>
               </div>
               <div className="mp-help-card">
