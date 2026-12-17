@@ -510,6 +510,57 @@
         "Тарифы"
       ],
       "published_at": "2026-12-16"
+    },
+    {
+      "slug": "programma-dlya-avtomoyki-besplatno",
+      "keyword": "программа для автомойки бесплатно",
+      "cluster": "autoservice",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 33,
+      "outline": [
+        "Браузер вместо установщика",
+        "Короткие слоты боксов",
+        "Ссылка клиенту",
+        "Граница с самообслуживанием и цена"
+      ],
+      "demand_note": "Google/Yandex suggest: программа для автомойки бесплатно, скачать бесплатно, crm для автомойки, онлайн запись на автомойку. No volume. Self-service hardware intent excluded from the product claim.",
+      "published_at": "2026-12-17"
+    },
+    {
+      "slug": "programma-dlya-deteylinga",
+      "keyword": "программа для детейлинга",
+      "cluster": "autoservice",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 34,
+      "outline": [
+        "Длинные пакеты",
+        "Каталог и графики постов",
+        "Фото и статус",
+        "Учёт vs запись, цена"
+      ],
+      "demand_note": "Google/Yandex suggest: программа для детейлинга, программа учета для детейлинга, crm для детейлинга. No volume. «запись на детейлинг» drifted to car wash and was not used as the keyword.",
+      "published_at": "2026-12-17"
+    },
+    {
+      "slug": "online-zapis-na-brovi",
+      "keyword": "онлайн запись на брови",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "commercial-informational",
+      "status": "published",
+      "priority": 35,
+      "outline": [
+        "Коррекция и архитектура",
+        "Текст в шапке профиля",
+        "Несколько мастеров",
+        "Напоминание, предоплата, цена"
+      ],
+      "demand_note": "Yandex suggest: онлайн запись на брови, запись на брови онлайн, как записаться на брови к мастеру текст. No volume. City queries skipped. «программа для бровиста» was weak; «программа для бровей» looked like design software and was not used.",
+      "published_at": "2026-12-17"
     }
   ]
 }
