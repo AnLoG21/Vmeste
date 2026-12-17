@@ -2456,6 +2456,7 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
         history_id: historyId,
         offer_id: offer,
         nm_id: nm,
+        marketplace: mp === "wildberries" ? "wildberries" : mp === "yandex" ? "yandex" : "ozon",
         target_buyer_price: Number(String(d.target_buyer_price || "0").replace(",", ".")) || 0,
         spp_percent: Number(String(d.spp_percent || "0").replace(",", ".")) || 0,
         supplier_discount: 0,
@@ -2506,13 +2507,36 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
   async function runSppReprice({ apply = false } = {}) {
     await withBusy(apply ? "spp-apply" : "spp-plan", async () => {
       const rules = await savePriceHoldRules();
-      const active = (rules || []).filter((r) => r.enabled !== false && Number(r.target_buyer_price) > 0);
-      if (!active.length) throw new Error("Нет активных правил удержания цены. Включите удержание у товаров.");
+      const mpKey = mp === "wildberries" ? "wildberries" : mp === "yandex" ? "yandex" : "ozon";
+      const historyIds = new Set((history || []).map((h) => Number(h.id)));
+      const historyOffers = new Set((history || []).map((h) => String(h.offer_id || "")));
+      const historyNm = new Set(
+        (history || []).map((h) => String(marketplaceIdsFromRow(h).nmId || "")).filter(Boolean),
+      );
+      const active = (rules || []).filter((r) => {
+        if (r.enabled === false || !(Number(r.target_buyer_price) > 0)) return false;
+        const ruleMp = String(r.marketplace || "").trim().toLowerCase();
+        if (ruleMp && ruleMp !== mpKey && !(mpKey === "wildberries" && ruleMp === "wb")) {
+          // Keep legacy rules without marketplace if they match current tab history.
+          if (ruleMp === "ozon" || ruleMp === "wildberries" || ruleMp === "yandex" || ruleMp === "wb") {
+            return false;
+          }
+        }
+        if (r.history_id && historyIds.has(Number(r.history_id))) return true;
+        if (r.offer_id && historyOffers.has(String(r.offer_id))) return true;
+        if (mpKey === "wildberries" && r.nm_id && historyNm.has(String(r.nm_id))) return true;
+        return false;
+      });
+      if (!active.length) {
+        throw new Error("Нет активных правил удержания на этой площадке. Включите удержание у товаров в таблице.");
+      }
 
-      // Ozon: buyer price ≈ listing price; hold via min_price + auto_action DISABLED
-      if (mp !== "wildberries") {
+      // Yandex: no SPP — plan locally and push offer prices via Partner API.
+      if (mpKey === "yandex") {
         const plans = active.map((r) => {
-          const row = history.find((h) => String(h.offer_id) === String(r.offer_id));
+          const row =
+            history.find((h) => Number(h.id) === Number(r.history_id)) ||
+            history.find((h) => String(h.offer_id) === String(r.offer_id));
           const oldPrice = Number(row?.product?.price || 0);
           const target = Number(r.target_buyer_price);
           return {
@@ -2522,14 +2546,32 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             new_price: target,
             target_buyer_price: target,
             needs_change: Math.abs(target - oldPrice) >= 1,
-            reason: `Цель покупателя ${target} ₽ (Ozon: мин. цена и запрет автоакций)`,
+            reason: `Цель покупателя ${target} ₽ (Яндекс Маркет: цена оффера)`,
           };
         });
         setRepricePlans(plans);
         if (!apply) {
-          setStatus(`План удержания Ozon: ${plans.filter((p) => p.needs_change).length} позиций.`);
+          setStatus(`План удержания Яндекс: ${plans.filter((p) => p.needs_change).length} позиций.`);
           return;
         }
+        const rows = active.map((r) => ({
+          offer_id: r.offer_id,
+          product_id: marketplaceIdsFromRow(
+            history.find((h) => String(h.offer_id) === String(r.offer_id)) || {},
+          ).productId,
+          price: r.target_buyer_price,
+        }));
+        const data = await sendPriceStockRows(rows);
+        if (data?.sandbox) {
+          setStatus(data.message || "Тестовый режим: цены на Яндекс Маркет не отправлены.");
+          return;
+        }
+        setStatus(`Удержание Яндекс: отправлено ${rows.length} цен.`);
+        return;
+      }
+
+      // Ozon / WB: backend plan + apply (min_price / SPP-aware).
+      if (mpKey === "ozon" && apply) {
         if (!keysForm.price_protect_enabled && !settings?.price_protect_enabled) {
           updateKeysForm({ price_protect_enabled: true, ozon_disable_auto_actions: true });
           await authFetch(`${base}/settings/`, {
@@ -2537,37 +2579,25 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
             body: JSON.stringify({ price_protect_enabled: true, ozon_disable_auto_actions: true }),
           });
         }
-        const rows = active.map((r) => ({
-          offer_id: r.offer_id,
-          product_id: history.find((h) => String(h.offer_id) === String(r.offer_id))?.product_id,
-          price: r.target_buyer_price,
-        }));
-        const data = await sendPriceStockRows(rows);
-        if (data?.sandbox) {
-          setStatus(data.message || "Тестовый режим: цены на Ozon не отправлены.");
-          return;
-        }
-        setStatus(`Удержание Ozon: отправлено ${rows.length} цен с защитой от автоскидок.`);
-        return;
       }
-
       const res = await authFetch(`${base}/reprice/spp/`, {
         method: "POST",
-        body: JSON.stringify({ apply, rules: active }),
+        body: JSON.stringify({ apply, rules: active, marketplace: mpKey }),
       });
       if (!res.ok) throw new Error(await readError(res));
       const data = await res.json();
       setRepricePlans(data.plans || []);
       const changes = (data.plans || []).filter((p) => p.needs_change).length;
+      const label = mpKey === "wildberries" ? "WB" : "Ozon";
       if (apply) {
         const applied = (data.applied || []).filter((x) => x.applied).length;
         setStatus(
           data.sandbox
-            ? `План: ${changes} к изменению (тестовый режим — цены не отправлены).`
-            : `Удержание: отправлено ${applied} цен из ${changes} запланированных.`,
+            ? `План ${label}: ${changes} к изменению (тестовый режим — цены не отправлены).`
+            : `Удержание ${label}: отправлено ${applied} цен из ${changes} запланированных.`,
         );
       } else {
-        setStatus(`План удержания: ${changes} позиций нужно поправить под целевую цену покупателя.`);
+        setStatus(`План удержания ${label}: ${changes} позиций нужно поправить под целевую цену покупателя.`);
       }
     });
   }
@@ -4794,7 +4824,11 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
                 {busy === "spp-apply" ? "Отправляем…" : "Удержать цены сейчас"}
               </button>
               <span className="muted small">
-                Цель — цена для покупателя. Раз в ~10 минут система сама подстраивает вашу цену под скидки площадки; кнопки — проверить или обновить сейчас
+                {mp === "wildberries"
+                  ? "WB: цель для покупателя с учётом скидки площадки. Авто ~каждые 10 мин."
+                  : mp === "yandex"
+                    ? "Яндекс: выставляет цену оффера под цель покупателя. Автоудержание пока только вручную."
+                    : "Ozon: цель + мин. цена и запрет автоакций. Авто ~каждые 10 мин."}
               </span>
             </div>
           </div>

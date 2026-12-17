@@ -2543,6 +2543,15 @@ class MarketplaceSppPlanView(APIView):
         observations = data.get("observations") if isinstance(data.get("observations"), list) else None
         marketplace = (data.get("marketplace") or "").strip()
 
+        marketplace = normalize_marketplace_key(marketplace) if marketplace else ""
+        if marketplace == "yandex":
+            return Response(
+                {
+                    "detail": "Удержание цен Яндекс Маркета выполняется из кабинета "
+                    "(кнопки «План» / «Удержать») через API цен оффера, не через этот endpoint."
+                },
+                status=400,
+            )
         if marketplace == "ozon":
             result = plan_and_apply_ozon_hold(provider, s, rules=rules, apply=apply)
         elif marketplace == "wildberries":

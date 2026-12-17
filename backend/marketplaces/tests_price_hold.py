@@ -12,6 +12,7 @@ from marketplaces.health import REQUIRED_OZON_PATHS, REQUIRED_WB_PATHS, structur
 from marketplaces.models import MarketplaceApiLog, MarketplaceProductHistory, MarketplaceRepriceLog, MarketplaceSettings
 from marketplaces.price_hold import (
     _active_rules,
+    _split_rules_by_marketplace,
     collect_price_hold_failures,
     plan_and_apply_ozon_hold,
     plan_and_apply_wb_hold,
@@ -43,6 +44,25 @@ class ParseWbCardTests(SimpleTestCase):
         self.assertEqual(product["imt_id"], 222)
         self.assertEqual(product["variant_group_id"], "222")
         self.assertTrue(product["images"][0]["url"].startswith("https://"))
+
+
+class SplitRulesByMarketplaceTests(SimpleTestCase):
+    def test_explicit_marketplace_and_skips_yandex(self):
+        provider = MagicMock()
+        settings_obj = MagicMock()
+        settings_obj.has_wb.return_value = True
+        settings_obj.has_ozon.return_value = True
+        settings_obj.has_yandex_market.return_value = True
+        active = [
+            {"offer_id": "O1", "marketplace": "ozon", "target_buyer_price": 100, "enabled": True},
+            {"offer_id": "W1", "nm_id": "11", "marketplace": "wildberries", "target_buyer_price": 200, "enabled": True},
+            {"offer_id": "Y1", "marketplace": "yandex", "target_buyer_price": 300, "enabled": True},
+        ]
+        with patch("marketplaces.price_hold.MarketplaceProductHistory.objects") as hist:
+            hist.filter.return_value.exists.return_value = False
+            wb_only, ozon_only = _split_rules_by_marketplace(provider, settings_obj, active)
+        self.assertEqual([r["offer_id"] for r in ozon_only], ["O1"])
+        self.assertEqual([r["offer_id"] for r in wb_only], ["W1"])
 
 
 class ActiveRulesTests(SimpleTestCase):
@@ -316,6 +336,17 @@ class PriceHoldApiViewTests(TestCase):
         resp = MarketplaceSppPlanView.as_view()(req)
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(len(resp.data["plans"]), 1)
+
+    def test_spp_plan_view_rejects_yandex(self):
+        req = self.factory.post(
+            "/api/marketplaces/reprice/spp/",
+            {"apply": False, "marketplace": "yandex"},
+            format="json",
+        )
+        force_authenticate(req, user=self.provider)
+        resp = MarketplaceSppPlanView.as_view()(req)
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("Яндекс", str(resp.data.get("detail") or ""))
 
 
 class PriceHoldBeatTaskTests(SimpleTestCase):

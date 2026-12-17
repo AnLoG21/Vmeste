@@ -418,10 +418,26 @@ def plan_and_apply_ozon_hold(
 
 
 def _split_rules_by_marketplace(provider, settings_obj: MarketplaceSettings, active: list[dict]) -> tuple[list[dict], list[dict]]:
-    """Route rules to WB (nm_id / WB history) vs Ozon (offer in Ozon history)."""
+    """Route rules to WB (nm_id / WB history) vs Ozon (offer in Ozon history).
+
+    Explicit ``marketplace`` on a rule wins. Yandex rules are skipped here —
+    Partner API hold is on-demand from the cabinet, not the Celery tick.
+    """
     wb_only: list[dict] = []
     ozon_only: list[dict] = []
     for r in active:
+        mp = str(r.get("marketplace") or "").strip().lower()
+        if mp in ("yandex", "yandex_market", "ym"):
+            continue
+        if mp in ("wildberries", "wb"):
+            if settings_obj.has_wb():
+                wb_only.append(r)
+            continue
+        if mp == "ozon":
+            if settings_obj.has_ozon():
+                ozon_only.append(r)
+            continue
+
         nm = str(r.get("nm_id") or "").strip()
         offer = str(r.get("offer_id") or "").strip()
         if nm and settings_obj.has_wb():
@@ -441,6 +457,16 @@ def _split_rules_by_marketplace(provider, settings_obj: MarketplaceSettings, act
                 provider=provider, marketplace="wildberries", offer_id=offer
             ).exists()
         )
+        on_yandex = bool(
+            offer
+            and settings_obj.has_yandex_market()
+            and MarketplaceProductHistory.objects.filter(
+                provider=provider, marketplace="yandex", offer_id=offer
+            ).exists()
+        )
+        if on_yandex and not on_ozon and not on_wb:
+            # Legacy YM rule without marketplace tag — do not push to Ozon/WB.
+            continue
         if on_ozon and not on_wb:
             ozon_only.append(r)
         elif on_wb:
