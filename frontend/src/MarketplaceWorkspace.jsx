@@ -2652,26 +2652,6 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
     });
   }
 
-  async function loadLiveProducts() {
-    await withBusy("live-products", async () => {
-      const payload =
-        mp === "wildberries"
-          ? { settings: { cursor: { limit: 100 }, filter: { withPhoto: -1 } } }
-          : mp === "yandex"
-            ? { limit: 100 }
-            : { filter: { visibility: "ALL" }, last_id: "", limit: 100 };
-      const data = await mpCall("products.list", payload);
-      if (data?.sandbox) {
-        setLive(null);
-        setStatus(data.message || "Тестовый режим: список с площадки не загружен.");
-        return;
-      }
-      const rows = extractRecords(data);
-      setLive(null);
-      setStatus(rows.length ? `С площадки получено карточек: ${rows.length}` : "На площадке товаров не найдено.");
-    });
-  }
-
   async function syncCatalogFromMarketplace() {
     await withBusy("catalog-sync", async () => {
       const res = await authFetch(`${base}/products/sync-catalog/`, {
@@ -4196,7 +4176,6 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
               <div className="mp-product-sheet-head">
                 <div>
                   <h3>Карточка · {product.offer_id || product.name || "товар"}</h3>
-                  <p className="muted small">Полное редактирование, включая фото. Клик по фото — просмотр.</p>
                 </div>
                 <div className="mp-product-sheet-head-actions">
                   <button
@@ -4724,9 +4703,6 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
 
       {tab === "products" && (
         <div className="cafe-form-panel mp-panel mp-products-panel">
-          <p className="muted small mp-products-hint">
-            Клик по строке — полная карточка. По фото — просмотр. Колёсико мыши — горизонтальный скролл таблицы.
-          </p>
           <div className="mp-toolbar">
             <input
               className="mp-toolbar-search"
@@ -4735,8 +4711,19 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
               onChange={(e) => setSearch(e.target.value)}
             />
             <div className="mp-toolbar-actions">
-              <button type="button" className="mp-btn" onClick={loadHistory}>
-                Обновить
+              <button
+                type="button"
+                className="mp-btn mp-btn-icon"
+                onClick={loadHistory}
+                title="Обновить"
+                aria-label="Обновить"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
+                  />
+                </svg>
               </button>
               <button type="button" className="mp-btn" disabled={busy === "catalog-sync"} onClick={syncCatalogFromMarketplace}>
                 {busy === "catalog-sync" ? "Тянем…" : "Подтянуть с площадки"}
@@ -4746,9 +4733,6 @@ export default function MarketplaceWorkspace({ authFetch, API_URL, accessPerms, 
               </button>
               <button type="button" className="mp-btn" disabled={busy === "export"} onClick={() => exportHistoryServer("xlsx")}>
                 Excel
-              </button>
-              <button type="button" className="mp-btn" disabled={busy === "live-products"} onClick={loadLiveProducts}>
-                Список API
               </button>
               <button
                 type="button"

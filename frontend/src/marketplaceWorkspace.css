@@ -237,6 +237,19 @@
   background: #2b384c;
 }
 
+.mp-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-width: 40px;
+  padding: 8px;
+}
+
+.mp-btn-icon svg {
+  display: block;
+}
+
 .mp-toolbar {
   display: flex;
   flex-wrap: wrap;
