@@ -1,4 +1,5 @@
 ﻿# Changelog
+- 2026-12-18: Farm batch 12 — online-zapis-na-narashchivanie-resnic, online-zapis-na-okrashivanie-volos, online-zapis-na-zamenu-masla; unique heroes; IndexNow api/Bing/Yandex 200; VK wall 37–39 with photos. seoagent sync skipped (no CLI, no SEOAGENT_AUTH); pointers written by hand. Webmaster recrawl skipped (no YANDEX_WEBMASTER_TOKEN).
 - 2026-12-17: Farm batch 11 — programma-dlya-avtomoyki-besplatno, programma-dlya-deteylinga, online-zapis-na-brovi; unique heroes; IndexNow api/Bing 200, Yandex 202; VK wall 34–36. seoagent sync skipped (no CLI, no SEOAGENT_AUTH); pointers written by hand.
 - 2026-12-16: Cleaned farm copy — removed «подсказки поиска» from batch 9 (site+VK 28–30) and 3 older posts; wired ru-text/slop-stop/yandex-*/makerskills into farm autopilot.
 - 2026-12-16: Farm batch 10 — programma-dlya-barbershopa, online-zapis-na-strizhku, crm-dlya-kafe; VK wall 31–33; IndexNow.

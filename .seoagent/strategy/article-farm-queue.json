@@ -561,6 +561,57 @@
       ],
       "demand_note": "Yandex suggest: онлайн запись на брови, запись на брови онлайн, как записаться на брови к мастеру текст. No volume. City queries skipped. «программа для бровиста» was weak; «программа для бровей» looked like design software and was not used.",
       "published_at": "2026-12-17"
+    },
+    {
+      "slug": "online-zapis-na-narashchivanie-resnic",
+      "keyword": "онлайн запись на наращивание ресниц",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "commercial-informational",
+      "status": "published",
+      "priority": 36,
+      "outline": [
+        "Классика и объём разной длины",
+        "Строка в шапке профиля",
+        "Два мастера и одна кушетка",
+        "Напоминание и цена без комиссии"
+      ],
+      "demand_note": "Yandex suggest: онлайн запись на наращивание ресниц, записаться на наращивание ресниц онлайн, как записаться на наращивание ресниц что написать. No volume. «программа для наращивания ресниц» drifted to training courses and was not used. City queries skipped.",
+      "published_at": "2026-12-18"
+    },
+    {
+      "slug": "online-zapis-na-okrashivanie-volos",
+      "keyword": "онлайн запись на окрашивание волос",
+      "cluster": "salon-booking",
+      "category": "spheres",
+      "intent": "commercial-informational",
+      "status": "published",
+      "priority": 37,
+      "outline": [
+        "Корни и сложное окрашивание",
+        "Стрижка в тот же визит",
+        "Текст в шапке профиля",
+        "Неявка и цена без комиссии"
+      ],
+      "demand_note": "Yandex suggest: онлайн запись на окрашивание волос, записаться на окрашивание волос, как записаться на окрашивание волос текст. No volume. Named-stylist and city queries skipped. Distinct from existing haircut post.",
+      "published_at": "2026-12-18"
+    },
+    {
+      "slug": "online-zapis-na-zamenu-masla",
+      "keyword": "онлайн запись на замену масла",
+      "cluster": "autoservice",
+      "category": "spheres",
+      "intent": "commercial",
+      "status": "published",
+      "priority": 38,
+      "outline": [
+        "Короткий слот на подъёмник",
+        "Два поста",
+        "Ссылка водителю",
+        "Склад масла вне кабинета, цена без комиссии"
+      ],
+      "demand_note": "Google suggest: запись на замену масла, онлайн запись на замену масла. Yandex also returned «в двигателе». No volume. Not a parts-warehouse claim.",
+      "published_at": "2026-12-18"
     }
   ]
 }
